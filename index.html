@@ -310,7 +310,8 @@ let anon=false;
 const dn=s=>anon?(CODE[s]||s):s;
 const dh=h=>h==='無'?'無':h.split('＋').map(dn).join('＋');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let cfg={...PRESET,...(store.get('cfg9')||{})};
+const FIXED={cfg:{...PRESET,d6at:0.8,d6low:0.8,d3w:0.75,d4s:0.5},rules:JSON.parse(JSON.stringify(D.rules))};
+let cfg={...FIXED.cfg,...(store.get('cfg9')||{})};
 let rules=store.get('rules9')||JSON.parse(JSON.stringify(D.rules));
 let selIsl=0;
 anon=true;
@@ -485,12 +486,12 @@ ${lyEx(r)}
 <li>本頁的權重、換分數值、D2 例子和 6-5 是否計分，會隨「分數試算」與「D2 聯外傳輸規則」分頁的設定即時更新；方法與原則的文字是固定的。</li></ul>`}
 
 // ---- 參數版本 ----
-const BUILTIN={'v9 預設':{cfg:{...PRESET},rules:JSON.parse(JSON.stringify(D.rules))}};
+const BUILTIN={'12/21 定版':FIXED,'v9 預設':{cfg:{...PRESET},rules:JSON.parse(JSON.stringify(D.rules))}};
 let vers=store.get('vers9')||{};
-let verSel=store.get('verSel9')||'v9 預設';
+let verSel=store.get('verSel9')||'12/21 定版';
 const allVers=()=>({...BUILTIN,...vers});
 const same=(v)=>JSON.stringify(v.cfg)===JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,cfg[k]])))&&JSON.stringify(v.rules)===JSON.stringify(rules);
-function verUI(){const A=allVers();if(!A[verSel])verSel='v9 預設';
+function verUI(){const A=allVers();if(!A[verSel])verSel='12/21 定版';
   $('ver').innerHTML=Object.keys(A).map(n=>`<option value="${n.replace(/"/g,'&quot;')}"${n===verSel?' selected':''}>${n}${BUILTIN[n]?'（固定）':''}</option>`).join('');
   $('vdel').disabled=!!BUILTIN[verSel];$('vstate').textContent=same(A[verSel])?'目前參數與此版本相同。':'目前參數已調整，與此版本不同。'}
 function applyVer(n){const v=allVers()[n];if(!v)return;cfg={...PRESET,...v.cfg};rules=JSON.parse(JSON.stringify(v.rules));verSel=n;store.set('verSel9',n);
@@ -500,7 +501,7 @@ $('vapply').onclick=()=>applyVer($('ver').value);
 $('vsave').onclick=()=>{const n=$('vname').value.trim();if(!n){$('copied').textContent='請先輸入版本名稱';return}
   if(BUILTIN[n]){$('copied').textContent='這個名稱是固定版本，請換一個名稱';return}
   vers[n]={cfg:Object.fromEntries(KEYS.map(k=>[k,cfg[k]])),rules:JSON.parse(JSON.stringify(rules))};store.set('vers9',vers);verSel=n;store.set('verSel9',n);$('vname').value='';$('copied').textContent=`已儲存版本「${n}」（只存在這個瀏覽器）`;verUI()};
-$('vdel').onclick=()=>{const n=$('ver').value;if(BUILTIN[n])return;delete vers[n];store.set('vers9',vers);verSel='v9 預設';$('copied').textContent=`已刪除版本「${n}」`;verUI()};
+$('vdel').onclick=()=>{const n=$('ver').value;if(BUILTIN[n])return;delete vers[n];store.set('vers9',vers);verSel='12/21 定版';$('copied').textContent=`已刪除版本「${n}」`;verUI()};
 $('vimp').onclick=()=>{try{const o=JSON.parse($('vin').value);if(!o.cfg)throw 0;cfg={...PRESET,...o.cfg};if(o.rules)rules=o.rules;delete $('rtbl').tBodies[0].dataset.built;bind();upd();$('copied').textContent='已匯入參數';$('vin').value=''}catch(e){$('copied').textContent='格式不正確，請貼上「複製參數」得到的完整文字'}};
 
 // ---- 九大推動方向 ----
