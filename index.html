@@ -118,6 +118,7 @@ section+section{margin-top:30px}
 td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:light-dark(#fbd9bd,#4d2c14)}
 #ptbl td,#pmat td{white-space:normal}
 .gp{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}.gp .pb{height:10px;background:var(--pale);border-radius:3px}.gp .pb div{height:100%;background:var(--red);border-radius:3px}.gp b{text-align:right;color:var(--red);font-variant-numeric:tabular-nums}
+.ls{display:block;font-size:12px;font-weight:400;color:var(--mut);line-height:1.3}.ls.hi{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
@@ -188,9 +189,14 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
     <div class="wts" id="wts"></div>
   </section>
   <section>
-    <h2>構面分數</h2>
+    <h2>構面分數<small>各構面 0～1 的實際表現</small></h2>
     <div class="scroll"><table id="tbl"><thead><tr><th class="l">島</th><th>D1 機房</th><th>D2 聯外</th><th>D3 衛星</th><th>D4 中斷</th><th>D5 營運</th><th>D6 電力</th><th>總分</th></tr></thead><tbody></tbody></table></div>
-    <p class="note">紅字為 0.6 以下的構面分數。資料來源：三家業者問卷處理後題項分數、109 年普查常住人口；D2 現況依「D2 聯外傳輸計分規則」表單（三家合計條數）。</p>
+    <p class="note">構面分數為該構面各題分數的平均（0～1，1＝滿分），紅字為 0.6 以下。資料來源：三家業者問卷處理後題項分數、109 年普查常住人口；D2 現況依「D2 聯外傳輸計分規則」表單（三家合計條數）。</p>
+  </section>
+  <section>
+    <h2>構面失分<small>總分 100 分中，各構面少掉幾分</small></h2>
+    <div class="scroll"><table id="ltbl"><thead><tr><th class="l">島</th><th>D1 機房</th><th>D2 聯外</th><th>D3 衛星</th><th>D4 中斷</th><th>D5 營運</th><th>D6 電力</th><th>距 100 分</th><th class="l">失分最多的題目</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">失分＝100 × 構面權重 × (1 − 構面分數)，已乘上權重，各構面相加等於 100 減總分；紅字為 3 分以上。例如某島 D1 分數 0.70、D1 權重 22%，失分約 100 × 0.22 × 0.30 ＝ 6.6 分。</p>
   </section>
 </div>
 </div>
@@ -213,10 +219,6 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
   <div class="sum" id="gsum"></div>
   <div id="gpol" style="margin-bottom:18px"></div>
   <div id="glist"></div>
-  <section>
-    <h2>12 島各構面失分</h2>
-    <div class="scroll"><table id="gtbl"><thead><tr><th class="l">島</th><th>總分</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>D5</th><th>D6</th><th>失分最多的題目</th></tr></thead><tbody></tbody></table></div>
-  </section>
 </div>
 
 <div class="panel band" id="t4" hidden>
@@ -366,7 +368,7 @@ function gapsView(r){
   $('gsum').innerHTML=`<span>${dn(NS[i])}總分 <b>${r.S[i].toFixed(2)}</b></span><span>距滿分 <b style="color:var(--red)">${tot.toFixed(2)}</b> 分</span><span>共 <b>${g.length}</b> 個未滿分項目</span>`;
   $('glist').innerHTML=g.length?g.map(x=>`<div class="gap"><span class="dm">${x.d}</span><span class="tx"><b>${x.d==='D2'?'聯外傳輸 '+x.q:x.q+' '+x.label}</b>${polChip(x)}<small>${x.d==='D2'?d2Why(x):'目前題項分數 '+f2(x.score)+'（'+DNAME[x.d]+'）'}</small></span>
     <span class="pt"><b>−${x.lost.toFixed(2)}</b> 分<div class="pb"><div style="width:${100*x.lost/mx}%"></div></div></span></div>`).join(''):'<p>所有項目皆已滿分。</p>';
-  $('gtbl').tBodies[0].innerHTML=NS.map((n,k)=>{const by=DIMS.map(d=>r.gaps[k].filter(x=>x.d===d).reduce((s,x)=>s+x.lost,0));const top=r.gaps[k][0];
+  if($('gtbl'))$('gtbl').tBodies[0].innerHTML=NS.map((n,k)=>{const by=DIMS.map(d=>r.gaps[k].filter(x=>x.d===d).reduce((s,x)=>s+x.lost,0));const top=r.gaps[k][0];
     return `<tr><td class="l">${dn(n)}</td><td><b>${r.S[k].toFixed(2)}</b></td>${by.map(v=>`<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`).join('')}<td class="l">${top?(top.d==='D2'?'D2 '+top.q:top.q+' '+top.label.slice(0,14)+'…')+'（−'+top.lost.toFixed(2)+'）':''}</td></tr>`}).join('')}
 function upd(){store.set('cfg9',cfg);store.set('rules9',rules);
   const r=compute(D,cfg,rules);$('ptxt').textContent=cfg.partial;
@@ -375,6 +377,8 @@ function upd(){store.set('cfg9',cfg);store.set('rules9',rules);
   $('rows').innerHTML=ord.map(i=>`<div class="row"><span class="nm">${dn(NS[i])}</span><div class="track"><div class="fill${r.S[i]<80?' low':''}" style="width:${pos(r.S[i])}%"></div><div class="line80" style="left:${pos(80)}%"></div></div><span class="sc">${r.S[i].toFixed(2)}</span></div>`).join('');
   $('wts').innerHTML=DIMS.map((d,k)=>`<div class="wt"><span>${d} ${DNAME[d]}</span><b>${(r.w[k]*100).toFixed(1)}%</b><div class="bar"><div style="width:${r.w[k]*100/0.45}%"></div></div></div>`).join('');
   $('tbl').tBodies[0].innerHTML=ord.map(i=>`<tr><td class="l">${dn(NS[i])}</td>${r.X[i].map(x=>`<td${x<0.6?' class="z"':''}>${f2(x)}</td>`).join('')}<td><b>${r.S[i].toFixed(2)}</b></td></tr>`).join('')+`<tr class="avg"><td class="l"><b>12 島平均</b></td>${DIMS.map((_,k)=>`<td><b>${f2(mean(r.X.map(x=>x[k])))}</b></td>`).join('')}<td><b>${mean(r.S).toFixed(2)}</b></td></tr>`;
+  {const LB=NS.map((_,i)=>DIMS.map(d=>r.gaps[i].filter(g=>g.d===d).reduce((s,g)=>s+g.lost,0)));
+  $('ltbl').tBodies[0].innerHTML=ord.map(i=>{const by=LB[i],top=r.gaps[i][0];return `<tr><td class="l">${dn(NS[i])}</td>${by.map(v=>`<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`).join('')}<td><b>−${(100-r.S[i]).toFixed(2)}</b></td><td class="l">${top?(top.d==='D2'?'D2 '+top.q:top.q+' '+top.label.slice(0,14)+'…')+'（−'+top.lost.toFixed(2)+'）':''}</td></tr>`}).join('')+`<tr class="avg"><td class="l"><b>12 島平均</b></td>${DIMS.map((_,k)=>`<td><b>−${mean(LB.map(x=>x[k])).toFixed(2)}</b></td>`).join('')}<td><b>−${(100-mean(r.S)).toFixed(2)}</b></td><td></td></tr>`}
   rulesTable(r);gapsView(r);itemsView(r);rulesView(r);polView(r);gapPolSummary(r);riskView(r);verUI()}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab)});
@@ -553,14 +557,16 @@ function polView(r){
   const P=POL.filter(p=>p[3].length);
   $('pmat').tHead.innerHTML=`<tr><th class="l">島</th><th>總分</th>${P.map(p=>`<th>方向 ${p[0]}</th>`).join('')}<th class="l">最主要的方向</th></tr>`;
   $('pmat').tBodies[0].innerHTML=NS.map((s,i)=>{const t=topPol(lost[i],1)[0];return `<tr><td class="l">${dn(s)}</td><td><b>${r.S[i].toFixed(2)}</b></td>${P.map(p=>{const v=lost[i][p[0]]||0;return `<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`}).join('')}<td class="l">${t?pname(+t[0]):'—'}</td></tr>`}).join('')}
-function gapPolSummary(r){const i=selIsl,o=polLost(r,i),T=topPol(o,9),mx=T.length?T[0][1]:1;
-  $('gpol').innerHTML=T.length?`<h3>${dn(NS[i])}各推動方向可補回的分數${exCommon?'（不含共通缺口 1-3、3-4）':''}</h3>`+T.map(([n,v])=>`<div class="gp"><span>${pname(+n)}</span><div class="pb"><div style="width:${100*v/mx}%"></div></div><b>−${v.toFixed(2)}</b></div>`).join(''):''}
+function gapPolSummary(r){const i=selIsl,o=polLost(r,i);
+  const T=POL.map(p=>[p[0],o[p[0]]||0]).sort((a,b)=>b[1]-a[1]||a[0]-b[0]),mx=Math.max(T[0][1],0.01);
+  $('gpol').innerHTML=`<h3>${dn(NS[i])}各推動方向可補回的分數${exCommon?'（不含共通缺口 1-3、3-4）':''}</h3>`+T.map(([n,v])=>`<div class="gp"><span>${pname(+n)}</span><div class="pb"><div style="width:${100*v/mx}%"></div></div><b>${v>0.005?'−'+v.toFixed(2):'−0'}</b></div>`).join('')}
 const polChip=g=>{const p=polOf(g);return p?`<span class="chip">方向 ${p}｜${POL[p-1][1]}</span>`:''};
 
 
 // ---- 災害風險 ----
 const RISK={typh:[3,3,4,1,1,1,1,1,1,3,4,5],flood:[1.54,0.63,0.96,4.92,2.7139,1.22,0.68,0.05,0.39,2.7146,0.26,0.00]};
-const LV=[['極高',5],['中高',3],['中低',1],['高',4],['中',2],['低',0.5],['無',0]];
+const LV=[['極高',5],['中高',3],['中低',1],['高',4],['中',2],['低',0],['無',0]];
+const hasCut=e=>lvW(e.lvl)>0;
 const lvW=s=>{const x=LV.find(([k])=>s.startsWith(k));return x?x[1]:0};
 function rankAvg(v){return v.map(x=>{const lt=v.filter(y=>y<x).length,eq=v.filter(y=>y===x).length;return lt+(eq+1)/2})}
 const popRange=p=>p<2000?'未滿 2,000':p<5000?'2,000～4,999':p<10000?'5,000～9,999':'1 萬以上';
@@ -583,13 +589,15 @@ function riskView(r){
 
 <h2>2016–2026 年重大災害與通訊衝擊紀錄</h2>
 <label class="chk"><input type="checkbox" id="inclNon"${inclNon?' checked':''}>納入海纜斷纜、電網過載等非自然事件</label>
-<div class="scroll"><table><thead><tr><th class="l">島</th><th>10 年重大事件數</th><th>中高以上通訊衝擊</th><th>通訊衝擊加權值</th>${anon?'':'<th class="l">核心災害型態</th>'}</tr></thead><tbody>
-${NS.map((n,i)=>`<tr><td class="l"><b>${dn(n)}</b></td><td>${EXT.ev10[i]}</td><td>${EXT.hi10[i]}</td><td>${expW[i]}</td>${anon?'':`<td class="l">${EXT.core[i]}</td>`}</tr>`).join('')}</tbody></table></div>
-<p class="note">通訊衝擊加權值＝該島經歷事件的衝擊等級加總：極高 5、高 4、中高 3、中 2、中低 1、低 0.5、無 0。一個事件影響多島時，每島各計一次。</p>
-<details><summary style="cursor:pointer;color:var(--navy);font-weight:700;min-height:36px">展開 ${evs.length} 筆事件明細</summary>
+<h3>量化分析：有通訊中斷或受損紀錄的事件（${evs.filter(hasCut).length} 筆）</h3>
+<div class="scroll"><table><thead><tr><th class="l">島</th><th>有通訊影響的事件數</th><th>中高以上通訊衝擊</th><th>通訊衝擊加權值</th></tr></thead><tbody>
+${NS.map((n,i)=>{const es=evs.filter(e=>hasCut(e)&&e.isl.includes(n));return `<tr><td class="l"><b>${dn(n)}</b></td><td>${es.length}</td><td>${es.filter(e=>lvW(e.lvl)>=3).length}</td><td>${expW[i]}</td></tr>`}).join('')}</tbody></table></div>
+<p class="note">只計入報導中有通訊中斷、斷訊或基地臺受損紀錄的事件，衝擊等級換算為：極高 5、高 4、中高 3、中 2、中低 1；一個事件影響多島時，每島各計一次。沒有通訊中斷紀錄的島，加權值為 0。</p>
+<details><summary style="cursor:pointer;color:var(--navy);font-weight:700;min-height:36px">展開 ${evs.filter(hasCut).length} 筆有通訊影響的事件</summary>
 <div class="scroll"><table><thead><tr><th class="l">日期</th><th class="l">影響島嶼</th><th class="l">類型</th>${anon?'':'<th class="l">事件</th><th class="l">通訊影響</th>'}<th class="l">衝擊等級</th></tr></thead><tbody>
-${evs.map(e=>`<tr><td class="l">${e.date}</td><td class="l">${e.isl.map(dn).join('、')}</td><td class="l">${e.type}</td>${anon?'':`<td class="l">${e.name}</td><td class="l" style="white-space:normal;min-width:18em">${e.comm}</td>`}<td class="l">${anon?e.lvl.split('（')[0]:e.lvl}</td></tr>`).join('')}</tbody></table></div></details>
-
+${evs.filter(hasCut).map(e=>`<tr><td class="l">${e.date}</td><td class="l">${e.isl.map(dn).join('、')}</td><td class="l">${e.type}</td>${anon?'':`<td class="l">${e.name}</td><td class="l" style="white-space:normal;min-width:18em">${e.comm}</td>`}<td class="l">${anon?e.lvl.split('（')[0]:e.lvl}</td></tr>`).join('')}</tbody></table></div></details>
+<h3>文字敘述：未造成通訊中斷的災害事件（${evs.filter(e=>!hasCut(e)).length} 筆，不計分）</h3>
+<ul>${evs.filter(e=>!hasCut(e)).map(e=>`<li>${e.date.slice(0,4)} 年，${e.isl.map(dn).join('、')}：${anon?e.type:e.name+'（'+e.type+'）'}${anon?'，未有通訊中斷紀錄。':'。'+e.comm+'。'}</li>`).join('')}</ul>
 <h2>風險分數</h2>
 <div class="ctl" style="max-width:520px"><label for="hzMode">危害性的依據</label><select id="hzMode"><option value="mix"${hzMode==='mix'?' selected':''}>綜合：風雨潛勢＋10 年通訊衝擊紀錄</option><option value="pot"${hzMode==='pot'?' selected':''}>風雨潛勢：近 3 年颱風＋淹水潛勢（座談會版本）</option><option value="exp"${hzMode==='exp'?' selected':''}>10 年通訊衝擊紀錄（實際經歷的災害）</option></select></div>
 <div class="ex"><b>危害性（${hzName}）：</b>風雨潛勢＝颱風中心經過 50 公里內的次數（2023 年 6 月～2026 年 12 月）與 24 小時 650 毫米降雨淹水面積占比，各自排名後平均再排名；10 年通訊衝擊紀錄＝上表的通訊衝擊加權值排名。<br>
