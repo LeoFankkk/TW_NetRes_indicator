@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>韌性分數參數試算</title>
+<meta name="claude:search" content="離島通訊韌性指標的參數試算工具。D2 聯外傳輸依各島需求條數計分，可直接編輯每島每個方向的海纜、微波、路由合計需求與現況、轉接樞紐；調整 D1、D3、D4、D6 換分參數，即時以 D-CRITIC 重算 12 島分數與構面權重；列出每島距滿分缺在哪些題目、各失去幾分，條列每一題的題目與計分後數值，並以一般讀者能懂的文字說明計分規則。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f24);--ink:light-dark(#14161f,#eef0f8);--mut:light-dark(#5b6070,#a3a9bf);--navy:light-dark(#001179,#8ea0ff);--pale:light-dark(#d6dff0,#1b2550);--red:light-dark(#ba3d41,#ff7a7e);--line:light-dark(#dde2ee,#27305a);--card:light-dark(#f4f6fb,#121834)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--navy);color:light-dark(#fff,#0b0f24)}
+header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:900}
+header p{margin:8px 0 0;max-width:75ch;opacity:.9}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 36px;margin-top:18px}
+.kpi b{display:block;font-size:clamp(26px,4vw,38px);line-height:1;font-weight:900}
+.kpi span{font-size:14px;opacity:.85}
+header .anon{margin-top:16px;border-color:light-dark(#fff,#0b0f24);color:light-dark(#fff,#0b0f24)}
+header .anon:hover,header .anon[aria-pressed=true]{background:light-dark(#fff,#0b0f24);color:var(--navy)}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);border-bottom:2px solid var(--navy)}
+nav.tabs button{border:none;border-radius:8px 8px 0 0;min-height:46px;padding:0 18px;font-weight:700}
+nav.tabs button[aria-selected=true]{background:var(--navy);color:var(--bg)}
+.panel{max-width:1240px;margin:0 auto}
+.panel[hidden]{display:none}
+.wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--card);border-radius:10px;padding:18px;align-self:start}
+@media(min-width:901px){aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+h2{font-size:20px;margin:0 0 10px;color:var(--navy);font-weight:900}
+h2 small{font-size:14px;font-weight:500;color:var(--mut);margin-left:6px}
+h3{font-size:15px;margin:18px 0 6px;color:var(--navy);display:flex;gap:8px;align-items:center}
+h3::before{content:"";width:8px;height:8px;background:var(--navy);flex:none}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+button.on,button:hover{background:var(--navy);color:var(--bg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;margin:8px 0}
+.ctl label{font-size:14px;grid-column:1/-1}
+.ctl small{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--navy);height:32px}
+input[type=number],select{font:inherit;font-size:16px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--navy);flex:none}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
+.row .nm{font-weight:700;white-space:nowrap}
+.track{position:relative;height:26px;background:var(--pale);border-radius:3px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--navy);border-radius:3px;transition:width .25s}
+.fill.low{background:var(--red)}
+.ghost{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
+.line80{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--red)}
+.sc{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.dl{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut)}
+.dl.up{color:var(--navy)}.dl.dn{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin:10px 0 0}
+.legend i{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:4px}
+.wts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
+.wt{background:var(--card);border-radius:8px;padding:10px 12px}
+.wt b{display:block;font-size:26px;font-weight:900;color:var(--navy);line-height:1.1}
+.wt span{font-size:13px;color:var(--mut)}
+.wt .bar{height:6px;background:var(--pale);margin-top:6px;border-radius:3px}
+.wt .bar div{height:100%;background:var(--navy);border-radius:3px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{background:var(--navy);color:var(--bg);font-weight:700;padding:8px;text-align:right;white-space:nowrap}
+th.l,td.l{text-align:left}
+td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td.z{color:var(--red);font-weight:700}
+tr.avg td{border-top:2px solid var(--navy);background:var(--card)}
+td.grp{border-top:2px solid var(--navy)}
+td.off{opacity:.45}
+.rt input[type=number]{width:4.2em;min-height:36px;text-align:right}
+.rt select{width:auto;min-height:36px}
+.rt input[type=checkbox]{width:20px;height:20px;accent-color:var(--navy)}
+section+section{margin-top:30px}
+.note{font-size:13px;color:var(--mut);margin-top:8px;max-width:80ch}
+.isl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.isl button{min-height:40px;padding:0 12px}
+.gap{display:grid;grid-template-columns:3.2em minmax(0,1fr) 9em;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.gap .dm{font-weight:900;color:var(--navy)}
+.gap .tx b{font-weight:700}
+.gap .tx small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.gap .pt{text-align:right;font-variant-numeric:tabular-nums}
+.gap .pt b{font-size:18px;color:var(--red)}
+.gap .pb{height:6px;background:var(--pale);border-radius:3px;margin-top:4px}
+.gap .pb div{height:100%;background:var(--red);border-radius:3px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:4px 0 12px;font-size:15px}
+#glist{margin-bottom:34px}
+.sum b{font-size:24px;font-weight:900;color:var(--navy)}
+.qc{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.qc h4{margin:0;font-size:16px;line-height:1.5}
+.qc h4 span{color:var(--navy);font-weight:900;margin-right:8px}
+.qc .meta{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:2px 10px;font-size:14px;margin:8px 0;color:var(--ink)}
+.qc .meta dt{color:var(--mut)}
+.qc .meta dd{margin:0}
+.qg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:6px}
+@media(max-width:900px){.qg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.qg div{background:var(--card);border-radius:6px;padding:4px 2px;text-align:center;font-size:12px;color:var(--mut);line-height:1.3}
+.qg div b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.qg div.lo b{color:var(--red)}
+.qg div.na b{font-size:13px;color:var(--mut)}
+.qc details{margin-top:8px;font-size:14px}
+.qc summary{cursor:pointer;color:var(--navy);font-weight:700;min-height:32px;display:flex;align-items:center}
+.qc .warn{font-size:13px;color:var(--red);margin-top:6px}
+.prose{max-width:860px}
+.prose h2{font-size:22px;margin:28px 0 10px}
+.prose h2:first-child{margin-top:0}
+.prose p,.prose li{line-height:1.75}
+.prose ol,.prose ul{padding-left:1.4em}
+.prose table{margin:10px 0 16px}
+.prose td{white-space:normal;text-align:left}
+.prose th{text-align:left}
+.prose .ex{background:var(--card);border-left:4px solid var(--navy);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>韌性分數參數試算</h1>
+  <p>調整參數或 D2 聯外傳輸的各島需求條數，12 島分數、排名與 D-CRITIC 構面權重即時重算；分數為絕對分數。</p>
+  <div class="kpis">
+    <div class="kpi"><b id="k80">–</b><span>島達 80 分以上</span></div>
+    <div class="kpi"><b id="kmin">–</b><span>最低分</span></div>
+    <div class="kpi"><b id="kmax">–</b><span>最高分</span></div>
+  </div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="t1" type="button">分數試算</button>
+  <button role="tab" aria-selected="false" data-tab="t2" type="button">D2 聯外傳輸規則</button>
+  <button role="tab" aria-selected="false" data-tab="t3" type="button">每島缺口</button>
+  <button role="tab" aria-selected="false" data-tab="t4" type="button">題項資料</button>
+  <button role="tab" aria-selected="false" data-tab="t5" type="button">計分規則說明</button>
+</nav>
+
+<div class="panel band" id="t1">
+<div class="wrap">
+<aside>
+  <h2>參數</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="reset" type="button">回到預設</button><button id="copy" type="button">複製參數</button></div>
+  <p id="copied" style="font-size:13px;color:var(--mut);margin:6px 0 0;min-height:1.2em"></p>
+  <h3>D2 聯外傳輸</h3>
+  <div class="ctl"><label for="partial">只有 1 條但未達需求時的分數</label><input type="range" id="partial" min="0.5" max="1" step="0.05"><input type="number" id="partial_n" min="0.5" max="1" step="0.05"><small>需求條數、現況與轉接樞紐在「D2 聯外傳輸規則」分頁編輯。</small></div>
+  <h3>D1 機房與基地臺</h3>
+  <div class="ctl"><label for="p14">1-4 關鍵機房有 1 座</label><input type="range" id="p14" min="0.5" max="1" step="0.05"><input type="number" id="p14_n" min="0.5" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p16">1-6 可替代備援機房有 1 座</label><input type="range" id="p16" min="0.3" max="1" step="0.05"><input type="number" id="p16_n" min="0.3" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p19a">1-9 機房間骨幹鏈路 1 條</label><input type="range" id="p19a" min="0.5" max="1" step="0.05"><input type="number" id="p19a_n" min="0.5" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p19b">1-9 機房間骨幹鏈路 2–3 條</label><input type="range" id="p19b" min="0.5" max="1" step="0.05"><input type="number" id="p19b_n" min="0.5" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p110">1-10 單一骨幹中斷後部分維持</label><input type="range" id="p110" min="0.3" max="1" step="0.05"><input type="number" id="p110_n" min="0.3" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p111a">1-11／1-12 實體分離約 1/3</label><input type="range" id="p111a" min="0.3" max="1" step="0.05"><input type="number" id="p111a_n" min="0.3" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p111b">1-11／1-12 實體分離約 2/3</label><input type="range" id="p111b" min="0.3" max="1" step="0.05"><input type="number" id="p111b_n" min="0.3" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p116a">1-16／1-17 新建、改建需求：選項 2</label><input type="range" id="p116a" min="0" max="1" step="0.05"><input type="number" id="p116a_n" min="0" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p116b">1-16／1-17：選項 3</label><input type="range" id="p116b" min="0" max="1" step="0.05"><input type="number" id="p116b_n" min="0" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p116c">1-16／1-17：選項 4</label><input type="range" id="p116c" min="0" max="1" step="0.05"><input type="number" id="p116c_n" min="0" max="1" step="0.05"><small>業者層級換分後再平均；選項 1 固定為 1 分。</small></div>
+  <div class="ctl"><label for="hsbf">1-14 高抗災基地臺：有站的起始分</label><input type="range" id="hsbf" min="0.5" max="1" step="0.05"><input type="number" id="hsbf_n" min="0.5" max="1" step="0.05"><small>取三家最大座數 ÷ 常住人口；有站＝起始分＋其餘依有站島 Min-Max；沒有站＝0。</small></div>
+  <h3>D3 緊急衛星調度</h3>
+  <div class="ctl"><label for="d3w">「是否能於 24 小時內完成」題的比重</label><input type="range" id="d3w" min="0" max="1" step="0.05"><input type="number" id="d3w_n" min="0" max="1" step="0.05"><small>其餘比重給「極端情境下維持比例」題（3-3、3-4）。</small></div>
+  <h3>D4 重大通訊中斷</h3>
+  <div class="ctl"><label for="d4s">每發生 1 起，次數題扣分</label><input type="range" id="d4s" min="0" max="1" step="0.05"><input type="number" id="d4s_n" min="0" max="1" step="0.05"></div>
+  <h3>D6 備援電力</h3>
+  <div class="ctl"><label for="d6at">6-1／6-2 達 72 小時的分數</label><input type="range" id="d6at" min="0.5" max="1" step="0.05"><input type="number" id="d6at_n" min="0.5" max="1" step="0.05"></div>
+  <div class="ctl"><label for="d6low">未達門檻的係數</label><input type="range" id="d6low" min="0.3" max="1" step="0.05"><input type="number" id="d6low_n" min="0.3" max="1" step="0.05"><small>未達門檻＝係數 × 時數 ÷ 門檻；0 小時一律 0 分。</small></div>
+  <div class="ctl"><label for="d64T">6-4 滿分門檻（日）</label><input type="range" id="d64T" min="1" max="7" step="1"><input type="number" id="d64T_n" min="1" max="7" step="1"></div>
+  <label class="chk"><input type="checkbox" id="ex65">6-5 優先供油協議不計分</label>
+</aside>
+<div>
+  <section>
+    <h2>12 島韌性分數<small>紅虛線＝80 分</small></h2>
+    <div class="rows" id="rows"></div>
+    <div class="legend"><span><i style="background:var(--navy)"></i>80 分以上</span><span><i style="background:var(--red)"></i>未達 80 分</span></div>
+  </section>
+  <section>
+    <h2>構面權重（D-CRITIC）</h2>
+    <div class="wts" id="wts"></div>
+  </section>
+  <section>
+    <h2>構面分數</h2>
+    <div class="scroll"><table id="tbl"><thead><tr><th class="l">島</th><th>D1 機房</th><th>D2 聯外</th><th>D3 衛星</th><th>D4 中斷</th><th>D5 營運</th><th>D6 電力</th><th>總分</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">紅字為 0.6 以下的構面分數。資料來源：三家業者問卷處理後題項分數、109 年普查常住人口；D2 現況依「D2 聯外傳輸計分規則」表單（三家合計條數）。</p>
+  </section>
+</div>
+</div>
+</div>
+
+<div class="panel band" id="t2" hidden>
+  <h2>D2 聯外傳輸規則<small>可直接修改，分數即時重算</small></h2>
+  <p class="note" style="margin-top:0">每列是一個島的一個方向。勾選「計分」的方向才計分。每一項依需求條數計分：達到需求＝1，只有 1 條但未達需求＝<span id="ptxt"></span>，0 條＝0；需求填 0＝不看這一項。方向分數＝各項平均；有轉接樞紐的方向再乘上樞紐係數（樞紐島對臺灣的方向分數；有兩個樞紐島時，兩島對臺灣任一條通即可）。島的 D2＝各計分方向的平均。</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="rreset" type="button">回到表單的設定</button></div>
+  <div class="scroll rt"><table id="rtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th>計分</th><th>海纜需求</th><th>微波需求</th><th>路由合計需求</th><th>海纜現況</th><th>微波現況</th><th class="l">轉接樞紐</th><th>方向分數</th><th>樞紐係數</th><th>計入樞紐</th><th>島 D2</th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<div class="panel band" id="t3" hidden>
+  <h2>每島缺口<small>距 100 分缺在哪裡</small></h2>
+  <p class="note" style="margin-top:0">每一題失去的分數＝100 × 構面權重 × 該題在構面中的比重 × (1 − 題項分數)，全部加起來剛好等於 100 減總分。這是以目前權重估算；補齊某一題後各島資料改變，D-CRITIC 權重也會跟著變。</p>
+  <div class="isl" id="islbtn"></div>
+  <div class="sum" id="gsum"></div>
+  <div id="glist"></div>
+  <section>
+    <h2>12 島各構面失分</h2>
+    <div class="scroll"><table id="gtbl"><thead><tr><th class="l">島</th><th>總分</th><th>D1</th><th>D2</th><th>D3</th><th>D4</th><th>D5</th><th>D6</th><th>失分最多的題目</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<div class="panel band" id="t4" hidden>
+  <h2>題項資料<small>每一題的題目、業者合併方式、計分方式，以及三家合併與計分後的數值</small></h2>
+  <p class="note" style="margin-top:0">格子內為三家業者合併、並依目前規則計分後的題項分數（0～1，1＝最具韌性），會隨左側參數即時更新；「不適用」表示三家皆沒有該設施，不納入該構面平均。</p>
+  <div class="isl" id="dimbtn"></div>
+  <div id="qlist"></div>
+</div>
+
+<div class="panel band" id="t5" hidden>
+  <div id="rules" class="prose"></div>
+</div>
+<script>
+const D={"isl": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ", "Ｃ", "Ｊ", "Ｌ", "Ｄ", "Ｆ", "Ｇ", "Ｅ"], "short": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ", "Ｃ", "Ｊ", "Ｌ", "Ｄ", "Ｆ", "Ｇ", "Ｅ"], "pop": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "items": {"1-1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-3": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "1-4": [1.0, 0.0, 0.0, 1.0, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.0], "1-6": [1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "1-7": [0.5, 1.0, 1.0, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-9": [1.0, 1.0, 0.8, 1.0, 1.0, 0.6, 0.6, 0.6, 0.6, 1.0, 1.0, 1.0], "1-10": [1.0, 1.0, 0.5, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0], "1-11": [1.0, 0.66, 0.66, 1.0, 1.0, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 1.0], "1-12": [1.0, 0.66, 0.66, 1.0, 0.66, 0.0, 0.0, 0.0, 0.0, 0.66, 0.66, 1.0], "1-14": [0.0975, 0.3656, 0.0, 0.0573, 0.3847, 0.0933, 0.4574, 0.2162, 0.1989, 0.4331, 1.0, 0.0581], "1-16": [0.6633, 0.6633, 0.55, 0.6633, 0.6633, 0.6633, 0.55, 0.55, 0.6633, 0.55, 0.7733, 0.33], "1-17": [0.7767, 0.7767, 0.6633, 0.6633, 0.7767, 0.7767, 0.7767, 0.6633, 0.7767, 0.7767, 0.7767, 0.6633], "3-1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "3-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "3-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0], "3-4": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "4-1-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-7": [0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-8": [0.8, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-9": [0.8, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-10": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-7": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0], "4-2-8": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0], "4-2-9": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0], "4-2-10": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-1": [0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667], "5-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.6667, 0.6667, 1.0], "5-3": [0.6667, 0.6667, 0.6667, 1.0, 1.0, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 1.0], "5-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-6": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-7": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "6-1": [0.8, null, null, 0.8, null, 0.6, 0.7417, 1.0, 0.6, null, null, 1.0], "6-2": [0.825, 1.0, 1.0, 0.6667, 0.8417, 0.6, 0.7417, 1.0, 0.6, 0.7833, 1.0, 1.0], "6-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "6-4": [0.4457, 1.0, 1.0, 0.3171, 0.4629, 0.2571, 0.3771, 1.0, 0.2571, 0.4114, 1.0, 1.0], "6-5": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "6-6": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}, "dim": {"1-1": "D1", "1-2": "D1", "1-3": "D1", "1-4": "D1", "1-6": "D1", "1-7": "D1", "1-9": "D1", "1-10": "D1", "1-11": "D1", "1-12": "D1", "1-14": "D1", "1-16": "D1", "1-17": "D1", "3-1": "D3", "3-2": "D3", "3-3": "D3", "3-4": "D3", "4-1-2": "D4", "4-1-3": "D4", "4-1-4": "D4", "4-1-5": "D4", "4-1-7": "D4", "4-1-8": "D4", "4-1-9": "D4", "4-1-10": "D4", "4-2-2": "D4", "4-2-3": "D4", "4-2-4": "D4", "4-2-5": "D4", "4-2-7": "D4", "4-2-8": "D4", "4-2-9": "D4", "4-2-10": "D4", "5-1": "D5", "5-2": "D5", "5-3": "D5", "5-4": "D5", "5-5": "D5", "5-6": "D5", "5-7": "D5", "6-1": "D6", "6-2": "D6", "6-3": "D6", "6-4": "D6", "6-5": "D6", "6-6": "D6"}, "label": {"1-1": "貴公司在該島之4G以上行動網路人口涵蓋率是否達95%（頻率使用費…", "1-2": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，可否被其他實體…", "1-3": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，是否有雲端核網…", "1-4": "貴公司在該島有幾座海纜登陸站以外之關鍵基礎設施電信傳輸機房（包含…", "1-6": "若上述電信傳輸機房遭破壞導致服務中斷，可否被其他機房接手替代主要…", "1-7": "若該區規模最大或層級最高機房之主要傳輸設備受損無法修復，必須更換…", "1-9": "該區（島內）規模最大的任兩座電信傳輸機房實體骨幹鏈路數為何？", "1-10": "若該區（島內）容量最大的單一骨幹鏈路因外力發生單點中斷，仍可維持…", "1-11": "主用與備援鏈路實體分離比例為何？", "1-12": "承上題，實體分離的備援鏈路中，有多少長度比例是用不同管道、橋梁、…", "1-14": "貴公司於該島現有幾座定點式高抗災基地臺？（數量須包含政府補助建置…", "1-16": "依網路配置與需求評估，該島「全新建置」定點式高抗災基地臺（不含既…", "1-17": "綜合網路配置、通訊需求及地點條件，該島將現有一般基地臺「改建」為…", "3-1": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成衛星行動…", "3-2": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成可攜式衛…", "3-3": "極端情境下，若須於24小時內完成調度，以衛星行動基地臺車維持本區…", "3-4": "極端情境下，若須於24小時內完成調度，以可攜式衛星終端設備維持本…", "4-1-2": "固網的可歸責的重大通訊中斷事件共發生幾次？", "4-1-3": "固網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "4-1-4": "固網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何…", "4-1-5": "固網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損…", "4-1-7": "固網的不可歸責的重大通訊中斷事件共發生幾次？", "4-1-8": "固網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少…", "4-1-9": "固網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為…", "4-1-10": "固網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時…", "4-2-2": "行網的可歸責的重大通訊中斷事件共發生幾次？", "4-2-3": "行網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "4-2-4": "行網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何…", "4-2-5": "行網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損…", "4-2-7": "行網的不可歸責的重大通訊中斷事件共發生幾次？", "4-2-8": "行網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少…", "4-2-9": "行網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為…", "4-2-10": "行網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時…", "5-1": "貴公司營運持續管理計畫（Business Continuity …", "5-2": "營運持續管理計畫是否包含複合災害情境，以在最壞的情況下對應多種危…", "5-3": "該島所適用之營運持續管理計畫，是否詳細說明該島覆蓋地區與網路承載…", "5-4": "該年度期間內（2025年7月1日至2026年6月30日）發生電信…", "5-5": "該年度期間內（2025年7月1日至2026年6月30日）因事故或…", "5-6": "是否對當地社區及第一線工作人員進行有關緊急應變通信設備使用與維護…", "5-7": "在平時或應急需使用的資訊通信技術中，是否已確定緊急情況下的特殊措…", "6-1": "該島關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）…", "6-2": "該島非關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電…", "6-3": "當發生災害或通訊中斷時，該島是否具常備之可攜式發電機，或能於24…", "6-4": "在運輸中斷且無法補充燃料與電池的極端情境下，若僅維持民眾基本維生…", "6-5": "自行儲備之備用供電或油料不足時，是否有跟外部合約廠商（如中油）簽…", "6-6": "該年度期間內（2025年7月1日至2026年6月30日），該島受…"}, "op": {"1-16": [[0.66, 0.33, 1.0], [0.66, 0.33, 1.0], [0.66, 0.33, 0.66], [0.66, 0.33, 1.0], [0.66, 0.33, 1.0], [0.66, 0.33, 1.0], [0.66, 0.33, 0.66], [0.66, 0.33, 0.66], [0.66, 0.33, 1.0], [0.66, 0.66, 0.33], [0.66, 0.66, 1.0], [0.66, 0.33, 0.0]], "1-17": [[1.0, 0.33, 1.0], [1.0, 0.33, 1.0], [1.0, 0.33, 0.66], [1.0, 0.33, 0.66], [1.0, 0.33, 1.0], [1.0, 0.33, 1.0], [1.0, 0.33, 1.0], [1.0, 0.33, 0.66], [1.0, 0.33, 1.0], [1.0, 0.33, 1.0], [1.0, 0.33, 1.0], [1.0, 0.33, 0.66]]}, "hsb": [[0.0002420166354592584, 0, 0], [0.0005733944954128441, 0, 0], [0.0, 0, 0], [0.00014265787471468426, 0, 0], [0.0007755946225439503, 0, 0], [0.000292654375182909, 0, 0], [0.0010758472296933835, 0, 0], [0.001017293997965412, 0, 0], [0.0004679457182966776, 0, 0], [0.0016299918500407497, 0, 0], [0.0020909566126502874, 0, 0], [0.00027344818156959256, 0, 0]], "hours": {"6-1": [120.00000000000001, null, null, 120.00000000000001, null, 72.0, 106.00800000000001, 168.0, 72.0, null, null, 168.0], "6-2": [125.99999999999999, 168.0, 168.0, 88.008, 130.008, 72.0, 106.00800000000001, 168.0, 72.0, 115.992, 168.0, 168.0], "6-4": [5.199833333333333, 7.0, 7.0, 3.6994999999999996, 5.4005, 2.9995, 4.399500000000001, 7.0, 2.9995, 4.799666666666667, 7.0, 7.0]}, "rules": [["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", false, 0, 0, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 2, 0, 1, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 2, 0, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", false, 0, 0, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 2, 0, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 1, 2, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 2, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 2, 0, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 2, 0, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 1, 2, 0, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 0, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]]};
+const QDATA={"1-1": {"text": "貴公司在該島之4G以上行動網路人口涵蓋率是否達95%（頻率使用費折扣標準）？", "form": "是／否", "merge": "取最佳 (單一業者有達到95%即達到)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "1-2": {"text": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，可否被其他實體核網機房接手替代主要流量處理功能？", "form": "單選題", "merge": "取最佳 (單一業者有備援核網機房即為有)", "std": "（0、0.8、1）", "opts": "(1) 無法藉由其他機房替代、(2) 有1個備援機房可替代、(3) 有2個以上備援機房可替代", "raw": []}, "1-3": {"text": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，是否有雲端核網可接手替代維持必要流量處理功能？", "form": "單選題", "merge": "取最佳 (單一業者有備援核網雲端機房即為有)", "std": "（0、0.8、1）", "opts": "(1)無雲端核網可替代、(2)僅部分核網功能上雲，部分替代、 (3)有雲端核網，緊急時刻可接手替代維持必要流量處理功能", "raw": []}, "1-4": {"text": "貴公司在該島有幾座海纜登陸站以外之關鍵基礎設施電信傳輸機房（包含使用同企業集團機房）？", "form": "數值", "merge": "加總 (該地區的總機房數)", "std": "分級(0 個=0、1 個=0.8、2 個以上=1)", "opts": "", "raw": []}, "1-6": {"text": "若上述電信傳輸機房遭破壞導致服務中斷，可否被其他機房接手替代主要流量處理功能？", "form": "單選題", "merge": "取最佳 (該地區災時的機房備援情境)", "std": "（0、0.8、1）", "opts": "(1) 無法藉由其他機房替代、(2) 有1個備援機房可替代、(3) 有2個以上備援機房可替代", "raw": []}, "1-7": {"text": "若該區規模最大或層級最高機房之主要傳輸設備受損無法修復，必須更換時，預估恢復正常服務平均所需時間屬於下列哪一級距？", "form": "單選題", "merge": "取最壞 (該地區災時最常平均恢復時間)", "std": "（1、0.75、0.5、0.25、0）", "opts": "(1) 未達4小時、(2) 4小時～未達12小時、(3) 12小時～未達48小時、(4) 48小時～未達72小時、(5) 72小時以上 此級距參考各行動網路業者之行動寬頻服務契約", "raw": []}, "1-9": {"text": "該區（島內）規模最大的任兩座電信傳輸機房實體骨幹鏈路數為何？", "form": "單選題", "merge": "取最佳", "std": "（0、0.8、0.9、1）", "opts": "(1) 該區(島內)僅一座以下電信傳輸機房、(2) 1條、(3) 2-3條、(4) 4條以上", "raw": []}, "1-10": {"text": "若該區（島內）容量最大的單一骨幹鏈路因外力發生單點中斷，仍可維持的容量比例為何？", "form": "單選題", "merge": "取最佳", "std": "（1、0.8、0）", "opts": "(1) 幾乎可完全維持不受影響、(2) 影響不超過50%、(3) 影響超過50%", "raw": []}, "1-11": {"text": "主用與備援鏈路實體分離比例為何？", "form": "單選題", "merge": "取最佳", "std": "（0、0.6、0.8、1）", "opts": "(1) 未達25%、(2) 25%～未達50%、(3) 50%～未達90%、(4) 90%以上", "raw": []}, "1-12": {"text": "承上題，實體分離的備援鏈路中，有多少長度比例是用不同管道、橋梁、隧道？", "form": "單選題", "merge": "取最佳", "std": "（0、0.6、0.8、1）", "opts": "(1) 未達25%、(2) 25%～未達50%、(3) 50%～未達90%、(4) 90%以上", "raw": []}, "1-14": {"text": "貴公司於該島現有幾座定點式高抗災基地臺？（數量須包含政府補助建置及業者自行建置之定點式高亢災基地台）", "form": "數值", "merge": "取最大 (業者互相共用高抗災基地臺，取三家中座數最多者)", "std": "級距(0 座=0、1 座=0.8、2 座以上=1)", "opts": "", "raw": []}, "1-16": {"text": "依網路配置與需求評估，該島「全新建置」定點式高抗災基地臺（不含既有基地臺改建）的迫切程度屬於下列哪一級距？", "form": "單選題", "merge": "平均 (三業者平均的迫切程度)", "std": "（1、0.8、0.6、0）", "opts": "(1) 已完備，現階段無需求、(2) 需求低，可列入長期規劃、(3) 有明確需求，宜於1-3年內辦理、 (4) 有1年內之立即需求，否則將影響災時通訊", "raw": []}, "1-17": {"text": "綜合網路配置、通訊需求及地點條件，該島將現有一般基地臺「改建」為定點式高抗災基地臺的迫切程度屬於下列哪一級距？", "form": "單選題", "merge": "平均 (三業者平均的迫切程度)", "std": "（1、0.8、0.6、0）", "opts": "(1) 已完備，現階段無需求、(2) 需求低，可列入長期規劃、(3) 有明確需求，宜於1-3年內辦理、 (4) 有1年內之立即需求，否則將影響災時通訊", "raw": []}, "3-1": {"text": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成衛星行動基地臺車的調度？", "form": "是／否", "merge": "取最佳 (假設可跨業者漫遊，單一業者即可代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-2": {"text": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成可攜式衛星終端設備的調度？", "form": "是／否", "merge": "取最佳 (假設可跨業者漫遊，單一業者即可代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-3": {"text": "極端情境下，若須於24小時內完成調度，以衛星行動基地臺車維持本區域內具通訊服務之各離島用戶基本維生需求，貴公司衛星行動基地臺車數量是否足夠？", "form": "是／否", "merge": "取最佳 (假設可跨業者漫遊，單一業者即可代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-4": {"text": "極端情境下，若須於24小時內完成調度，以可攜式衛星終端設備維持本區域內具通訊服務之各離島用戶基本維生需求，貴公司可攜式衛星終端設備數量是否足夠？", "form": "是／否", "merge": "取最佳 (假設可跨業者漫遊，單一業者即可代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "4-1-2": {"text": "固網的可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-1-3": {"text": "固網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最壞  (該島最差的業者，發生重大通訊中斷事件平均有多糟)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-4": {"text": "固網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最壞  (該島單次最糟事件就恢復時間來看，可以有多糟)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-5": {"text": "固網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最壞  (該島單次最糟事件就用戶小時損失來看，可以有多糟)", "std": "Min-Max", "opts": "", "raw": []}, "4-1-7": {"text": "固網的不可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-1-8": {"text": "固網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最壞  (該島最差的業者，發生重大通訊中斷事件平均有多糟)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-9": {"text": "固網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最壞  (該島單次最糟事件就恢復時間來看，可以有多糟)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-10": {"text": "固網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最壞  (該島單次最糟事件就用戶小時損失來看，可以有多糟)", "std": "Min-Max", "opts": "", "raw": []}, "4-2-2": {"text": "行網的可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-2-3": {"text": "行網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最壞  (該島發生的重大通訊中斷事件平均有多糟)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-4": {"text": "行網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最壞  (該島單次最糟事件就恢復時間來看，可以有多糟)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-5": {"text": "行網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最壞  (該島單次最糟事件就用戶小時損失來看，可以有多糟)", "std": "Min-Max", "opts": "", "raw": []}, "4-2-7": {"text": "行網的不可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-2-8": {"text": "行網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最壞  (該島發生的重大通訊中斷事件平均有多糟)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-9": {"text": "行網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最壞  (該島單次最糟事件就恢復時間來看，可以有多糟)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-10": {"text": "行網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最壞  (該島單次最糟事件就用戶小時損失來看，可以有多糟)", "std": "Min-Max", "opts": "", "raw": []}, "5-1": {"text": "貴公司營運持續管理計畫（Business Continuity Plan, BCP）是否針對本區曾經或經常發生的災害類型規劃因應作為？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-2": {"text": "營運持續管理計畫是否包含複合災害情境，以在最壞的情況下對應多種危害？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-3": {"text": "該島所適用之營運持續管理計畫，是否詳細說明該島覆蓋地區與網路承載能力、特殊優先服務等情形？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-4": {"text": "該年度期間內（2025年7月1日至2026年6月30日）發生電信中斷事故或執行跨媒介備援切換演練，切換啟動任一備援傳輸系統（如微波、衛星等備援機制）的次數為何？", "form": "數值", "merge": "取最佳  (該島只要有一業者演練一次，就代表全島有演練過)", "std": "是否(是=1、否=0)  (只要有演練過就是1，否則為0)", "opts": "", "raw": []}, "5-5": {"text": "該年度期間內（2025年7月1日至2026年6月30日）因事故或演練，實際發生服務優先級切換的次數為何？", "form": "數值", "merge": "取最佳  (該島只要有一業者演練一次，就代表全島有演練過)", "std": "是否(是=1、否=0)  (只要有演練過就是1，否則為0)", "opts": "", "raw": []}, "5-6": {"text": "是否對當地社區及第一線工作人員進行有關緊急應變通信設備使用與維護的培訓，並確保當地第一線應變者知道預先設置的設備存放位置？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-7": {"text": "在平時或應急需使用的資訊通信技術中，是否已確定緊急情況下的特殊措施，包括確定要更換的設備、在需要時快速採購設備的來源、確定冗餘的備用系統以及物流能力？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "6-1": {"text": "該島關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）平均可持續正常傳輸供電之時數為何？", "form": "數值", "merge": "取最佳", "std": "0 小時=0；未達 72 小時=0.9×時數÷72；達 72 小時=0.9；超過依最大值加至 1", "opts": "", "raw": []}, "6-2": {"text": "該島非關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）平均可持續正常傳輸供電之時數為何？", "form": "數值", "merge": "取最佳", "std": "0 小時=0；未達 72 小時=0.9×時數÷72；達 72 小時=0.9；超過依最大值加至 1", "opts": "", "raw": []}, "6-3": {"text": "當發生災害或通訊中斷時，該島是否具常備之可攜式發電機，或能於24小時內完成可攜式發電機之調度？", "form": "是／否", "merge": "取最佳", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "6-4": {"text": "在運輸中斷且無法補充燃料與電池的極端情境下，若僅維持民眾基本維生通訊，貴公司既有自備電力及油料（不含外部廠商）預估可支撐該島通訊運作幾日？", "form": "數值", "merge": "取最佳", "std": "0 日=0；未達 3 日=0.9×日數÷3；達 3 日=1（12 島最大值即 3 日）", "opts": "", "raw": []}, "6-5": {"text": "自行儲備之備用供電或油料不足時，是否有跟外部合約廠商（如中油）簽訂額外的優先供應協議？", "form": "是／否", "merge": "—", "std": "不計分", "opts": "", "raw": []}, "6-6": {"text": "該年度期間內（2025年7月1日至2026年6月30日），該島受通報之通訊中斷事件中，肇因為電力中斷之比例為何？", "form": "數值", "merge": "取最壞", "std": "百分比尺度(0-100)", "opts": "", "raw": []}, "2-1-2": {"text": "該島與本島間，由貴公司建置可提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (該離島的海纜數量)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-1-7": {"text": "該島連線至臺灣本島間的微波路由總數？", "form": "數值", "merge": "加總 (該離島的微波總數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-2-2": {"text": "該島與其他離島縣市間，由貴公司建置可提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (該離島的海纜數量)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-2-7": {"text": "該島連線至其他離島縣市間的微波路由總數？", "form": "數值", "merge": "加總 (該離島的微波總數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-3-2": {"text": "該島與同縣之其他離島間，由貴公司建置可獨立提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (該離島的海纜數量)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-3-7": {"text": "該島與同縣之其他離島間微波路由總數？", "form": "數值", "merge": "加總 (該離島的微波總數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}};
+const DIMS=['D1','D2','D3','D4','D5','D6'];
+const DNAME={D1:'機房與基地臺',D2:'聯外傳輸',D3:'緊急衛星調度',D4:'重大通訊中斷',D5:'營運持續管理',D6:'備援電力'};
+const HUBS=['無','Ａ','Ｂ','Ｃ＋Ｄ'];
+const mean=a=>{const v=a.filter(x=>x!==null&&x!==undefined&&!Number.isNaN(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+function remap(arr,keys,vals){return arr.map(v=>{if(v===null)return null;let k=0,b=1e9;keys.forEach((x,i)=>{if(Math.abs(x-v)<b){b=Math.abs(x-v);k=i}});return vals[k]})}
+function dcor(x,y){const n=x.length;const A=v=>{const d=v.map(a=>v.map(b=>Math.abs(a-b)));const rm=d.map(r=>r.reduce((s,z)=>s+z,0)/n);const g=rm.reduce((s,z)=>s+z,0)/n;return d.map((r,i)=>r.map((z,j)=>z-rm[i]-rm[j]+g))};
+  const a=A(x),b=A(y);let ab=0,aa=0,bb=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){ab+=a[i][j]*b[i][j];aa+=a[i][j]**2;bb+=b[i][j]**2}
+  const den=Math.sqrt(aa*bb);return den===0?0:Math.sqrt(Math.max(ab,0)/den)}
+// D2：各島需求條數制（rules：[島,方向,納入,海纜需求,微波需求,路由合計需求,海纜現況,微波現況,轉接樞紐]）
+function d2Rules(rules,p){
+  const it=(have,need)=>need===0?null:(have>=need?1:(have===0?0:p+(1-p)*(have-1)/(need-1)));
+  const rows=rules.map(r=>{const [isl,dir,inc,nc,nm,nt,hc,hm,hub]=r;
+    const items={'海纜':it(hc,nc),'微波':it(hm,nm),'路由合計':it(hc+hm,nt)};
+    const v=Object.values(items).filter(x=>x!==null);
+    return {isl,dir,inc,need:[nc,nm,nt],have:[hc,hm],hub,items,score:(inc&&v.length)?mean(v):null}});
+  const tw=(i,d)=>{const x=rows.find(r=>r.isl===i&&r.dir===d);return x&&x.score!==null?x.score:0};
+  const hv={'Ａ':tw('Ａ','對臺灣'),'Ｂ':tw('Ｂ','對臺灣'),'Ｃ＋Ｄ':1-(1-tw('Ｃ','對臺灣'))*(1-tw('Ｄ','對臺灣'))};
+  rows.forEach(r=>{r.hubf=hv[r.hub]??1;r.final=r.score===null?null:r.score*r.hubf});
+  return rows}
+function compute(D,c,rules){
+  const it={};for(const q in D.items)it[q]=D.items[q].slice();
+  it['1-4']=remap(it['1-4'],[0,0.75,1],[0,c.p14,1]);
+  it['1-6']=remap(it['1-6'],[0,0.5,1],[0,c.p16,1]);
+  it['1-9']=remap(it['1-9'],[0,0.6,0.8,1],[0,c.p19a,c.p19b,1]);
+  it['1-10']=remap(it['1-10'],[1,0.5,0],[1,c.p110,0]);
+  for(const q of['1-11','1-12'])it[q]=remap(it[q],[0,0.33,0.66,1],[0,c.p111a,c.p111b,1]);
+  for(const q of['1-16','1-17'])it[q]=D.op[q].map(r=>mean(remap(r,[1,0.66,0.33,0],[1,c.p116a,c.p116b,c.p116c])));
+  {const pc=D.hsb.map((r,i)=>Math.max(...r)/D.pop[i]);const pos=pc.filter(x=>x>0);const lo=Math.min(...pos),hi=Math.max(...pos);
+   it['1-14']=pc.map(x=>x>0?c.hsbf+(1-c.hsbf)*(hi>lo?(x-lo)/(hi-lo):1):0)}
+  for(const q in it){const p=q.split('-');if(p[0]==='4'&&(p[2]==='2'||p[2]==='7'))it[q]=it[q].map(v=>v===null?null:Math.max(0,1-c.d4s*(v<0.5?1:0)))}
+  for(const q of['6-1','6-2']){const h=D.hours[q],MX=Math.max(...h.filter(x=>x!==null));
+    it[q]=h.map(x=>{if(x===null)return null;if(x<=0)return 0;if(x<72-1e-9)return c.d6low*x/72;if(MX<=72+1e-9)return 1;return c.d6at+(1-c.d6at)*(x-72)/(MX-72)})}
+  it['6-4']=D.hours['6-4'].map(x=>{if(x===null)return null;if(x<=0)return 0;if(x<c.d64T-1e-9)return c.d6low*x/c.d64T;return 1});
+  if(c.ex65)delete it['6-5'];
+  const w3=c.d3w,cf={'3-1':w3/2,'3-2':w3/2,'3-3':(1-w3)/2,'3-4':(1-w3)/2};
+  const rows=d2Rules(rules,c.partial);
+  const d2=D.short.map(s=>mean(rows.filter(r=>r.isl===s&&r.inc&&r.final!==null).map(r=>r.final)));
+  const X=D.isl.map((n,i)=>DIMS.map(d=>{
+    if(d==='D2')return d2[i];
+    if(d==='D3')return Object.keys(cf).reduce((s,q)=>s+cf[q]*it[q][i],0);
+    return mean(Object.keys(it).filter(q=>D.dim[q]===d).map(q=>it[q][i]))}));
+  const col=k=>X.map(r=>r[k]);
+  const sd=DIMS.map((_,k)=>{const v=col(k),m=mean(v);return Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1))});
+  const M=DIMS.map((_,i)=>DIMS.map((_,j)=>dcor(col(i),col(j))));
+  const C=sd.map((s,i)=>s*(6-M[i].reduce((a,b)=>a+b,0)));const sc=C.reduce((a,b)=>a+b,0);
+  const w=C.map(x=>x/sc);const S=X.map(r=>100*r.reduce((s,x,k)=>s+x*w[k],0));
+  // 缺口：每一題（D2 為每一方向）距滿分所失去的分數＝100×構面權重×該題在構面中的比重×(1−題項分數)
+  const gaps=D.isl.map((n,i)=>{const g=[];
+    DIMS.forEach((d,k)=>{
+      if(d==='D2'){const rs=rows.filter(r=>r.isl===D.short[i]&&r.inc&&r.final!==null);
+        rs.forEach(r=>{const lost=100*w[k]*(1-r.final)/rs.length;if(lost>1e-6)g.push({d,q:r.dir,label:'',score:r.final,lost,d2:r})});return}
+      if(d==='D3'){for(const q in cf){const v=it[q][i];const lost=100*w[k]*cf[q]*(1-v);if(lost>1e-6)g.push({d,q,label:D.label[q],score:v,lost})}return}
+      const qs=Object.keys(it).filter(q=>D.dim[q]===d&&it[q][i]!==null);
+      qs.forEach(q=>{const v=it[q][i];const lost=100*w[k]*(1-v)/qs.length;if(lost>1e-6)g.push({d,q,label:D.label[q],score:v,lost})})});
+    return g.sort((a,b)=>b.lost-a.lost)});
+  return {S,X,w,sd,it,rows,gaps}}
+const PRESET={partial:0.75,p14:0.8,p16:0.8,p19a:0.8,p19b:0.9,p110:0.8,p111a:0.6,p111b:0.8,p116a:0.8,p116b:0.6,p116c:0.4,hsbf:0.75,d6at:0.9,d6low:0.9,d64T:3,d3w:0.6,d4s:1,ex65:true};
+
+
+const KEYS=Object.keys(PRESET);
+const NS=['Ａ','Ｈ','Ｋ','Ｂ','Ｉ','Ｃ','Ｊ','Ｌ','Ｄ','Ｆ','Ｇ','Ｅ'];
+const CODE={'Ａ':'Ａ','Ｂ':'Ｂ','Ｃ':'Ｃ','Ｄ':'Ｄ','Ｅ':'Ｅ','Ｆ':'Ｆ','Ｇ':'Ｇ','Ｈ':'Ｈ','Ｉ':'Ｉ','Ｊ':'Ｊ','Ｋ':'Ｋ','Ｌ':'Ｌ'};
+const ITYPE=[];
+let anon=false;
+const dn=s=>anon?(CODE[s]||s):s;
+const dh=h=>h==='無'?'無':h.split('＋').map(dn).join('＋');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cfg={...PRESET,...(store.get('cfg9')||{})};
+let rules=store.get('rules9')||JSON.parse(JSON.stringify(D.rules));
+let selIsl=0;
+anon=true;
+const $=id=>document.getElementById(id);
+const f2=x=>x===null||x===undefined?'–':x.toFixed(2);
+function bind(){KEYS.forEach(k=>{const el=$(k);if(!el)return;
+  if(el.type==='checkbox'){el.checked=!!cfg[k];el.onchange=()=>{cfg[k]=el.checked;upd()};return}
+  const n=$(k+'_n');el.value=cfg[k];n.value=cfg[k];
+  el.oninput=()=>{cfg[k]=+el.value;n.value=el.value;upd()};
+  n.onchange=()=>{const v=Math.min(+n.max,Math.max(+n.min,+n.value||0));cfg[k]=v;el.value=v;n.value=v;upd()}})}
+function rulesTable(r){
+  const tb=$('rtbl').tBodies[0];
+  if(!tb.dataset.built){tb.innerHTML=rules.map((x,i)=>{const first=i===0||rules[i-1][0]!==x[0];
+    const num=(j)=>`<input type="number" min="0" max="20" step="1" data-i="${i}" data-j="${j}" value="${x[j]}" aria-label="${dn(x[0])} ${x[1]}">`;
+    return `<tr data-r="${i}"><td class="l${first?' grp':''}">${first?dn(x[0]):''}</td><td class="l${first?' grp':''}">${x[1]}</td>
+    <td class="${first?'grp':''}"><input type="checkbox" data-i="${i}" data-j="2" ${x[2]?'checked':''} aria-label="${dn(x[0])} ${x[1]} 計分"></td>
+    ${[3,4,5,6,7].map(j=>`<td class="${first?'grp':''}">${num(j)}</td>`).join('')}
+    <td class="l${first?' grp':''}"><select data-i="${i}" data-j="8" aria-label="${dn(x[0])} ${x[1]} 轉接樞紐">${HUBS.map(h=>`<option value="${h}"${h===x[8]?' selected':''}>${dh(h)}</option>`).join('')}</select></td>
+    <td class="sd${first?' grp':''}"></td><td class="hf${first?' grp':''}"></td><td class="fn${first?' grp':''}"></td><td class="d2${first?' grp':''}"></td></tr>`}).join('');
+    tb.dataset.built=1;
+    tb.addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,j=+t.dataset.j;if(Number.isNaN(i))return;
+      rules[i][j]=t.type==='checkbox'?t.checked:(t.tagName==='SELECT'?t.value:Math.max(0,Math.round(+t.value||0)));upd()})}
+  r.rows.forEach((x,i)=>{const tr=tb.rows[i];tr.querySelector('.sd').textContent=f2(x.score);tr.querySelector('.hf').textContent=x.hub==='無'?'':f2(x.hubf);
+    tr.querySelector('.fn').textContent=f2(x.final);
+    tr.querySelectorAll('td').forEach((td,k)=>{if(k>0)td.classList.toggle('off',!x.inc)});
+    const first=i===0||rules[i-1][0]!==rules[i][0];tr.querySelector('.d2').innerHTML=first?`<b>${f2(r.X[NS.indexOf(x.isl)][1])}</b>`:''})}
+function d2Why(g){const x=g.d2,parts=[];
+  const nm=['海纜','微波','路由合計'],hv=[x.have[0],x.have[1],x.have[0]+x.have[1]];
+  nm.forEach((k,j)=>{const s=x.items[k];if(s!==null&&s<1)parts.push(`${k}需 ${x.need[j]} 條，現有 ${hv[j]} 條（${f2(s)}）`)});
+  if(x.hubf<1-1e-9)parts.push(`乘樞紐係數 ${f2(x.hubf)}（${dh(x.hub)}對臺灣未滿分）`);
+  return parts.join('；')}
+function gapsView(r){
+  $('islbtn').innerHTML=NS.map((n,i)=>`<button type="button" class="${i===selIsl?'on':''}" data-i="${i}">${dn(n)}</button>`).join('');
+  const i=selIsl,g=r.gaps[i],tot=100-r.S[i],mx=Math.max(...g.map(x=>x.lost),0.01);
+  $('gsum').innerHTML=`<span>${dn(NS[i])}總分 <b>${r.S[i].toFixed(2)}</b></span><span>距滿分 <b style="color:var(--red)">${tot.toFixed(2)}</b> 分</span><span>共 <b>${g.length}</b> 個未滿分項目</span>`;
+  $('glist').innerHTML=g.length?g.map(x=>`<div class="gap"><span class="dm">${x.d}</span><span class="tx"><b>${x.d==='D2'?'聯外傳輸 '+x.q:x.q+' '+x.label}</b><small>${x.d==='D2'?d2Why(x):'目前題項分數 '+f2(x.score)+'（'+DNAME[x.d]+'）'}</small></span>
+    <span class="pt"><b>−${x.lost.toFixed(2)}</b> 分<div class="pb"><div style="width:${100*x.lost/mx}%"></div></div></span></div>`).join(''):'<p>所有項目皆已滿分。</p>';
+  $('gtbl').tBodies[0].innerHTML=NS.map((n,k)=>{const by=DIMS.map(d=>r.gaps[k].filter(x=>x.d===d).reduce((s,x)=>s+x.lost,0));const top=r.gaps[k][0];
+    return `<tr><td class="l">${dn(n)}</td><td><b>${r.S[k].toFixed(2)}</b></td>${by.map(v=>`<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`).join('')}<td class="l">${top?(top.d==='D2'?'D2 '+top.q:top.q+' '+top.label.slice(0,14)+'…')+'（−'+top.lost.toFixed(2)+'）':''}</td></tr>`}).join('')}
+function upd(){store.set('cfg9',cfg);store.set('rules9',rules);
+  const r=compute(D,cfg,rules);$('ptxt').textContent=cfg.partial;
+  $('k80').textContent=r.S.filter(s=>s>=80).length+'/12';$('kmin').textContent=Math.min(...r.S).toFixed(1);$('kmax').textContent=Math.max(...r.S).toFixed(1);
+  const ord=r.S.map((s,i)=>i).sort((a,b)=>r.S[b]-r.S[a]);const lo=40;const pos=v=>Math.max(0,(v-lo)/(100-lo)*100);
+  $('rows').innerHTML=ord.map(i=>`<div class="row"><span class="nm">${dn(NS[i])}</span><div class="track"><div class="fill${r.S[i]<80?' low':''}" style="width:${pos(r.S[i])}%"></div><div class="line80" style="left:${pos(80)}%"></div></div><span class="sc">${r.S[i].toFixed(2)}</span></div>`).join('');
+  $('wts').innerHTML=DIMS.map((d,k)=>`<div class="wt"><span>${d} ${DNAME[d]}</span><b>${(r.w[k]*100).toFixed(1)}%</b><div class="bar"><div style="width:${r.w[k]*100/0.45}%"></div></div></div>`).join('');
+  $('tbl').tBodies[0].innerHTML=ord.map(i=>`<tr><td class="l">${dn(NS[i])}</td>${r.X[i].map(x=>`<td${x<0.6?' class="z"':''}>${f2(x)}</td>`).join('')}<td><b>${r.S[i].toFixed(2)}</b></td></tr>`).join('')+`<tr class="avg"><td class="l"><b>12 島平均</b></td>${DIMS.map((_,k)=>`<td><b>${f2(mean(r.X.map(x=>x[k])))}</b></td>`).join('')}<td><b>${mean(r.S).toFixed(2)}</b></td></tr>`;
+  rulesTable(r);gapsView(r);itemsView(r);rulesView(r)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab)});
+$('islbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;selIsl=+b.dataset.i;upd()};
+$('reset').onclick=()=>{cfg={...PRESET};bind();upd()};
+$('rreset').onclick=()=>{rules=JSON.parse(JSON.stringify(D.rules));const tb=$('rtbl').tBodies[0];delete tb.dataset.built;upd()};
+$('copy').onclick=()=>{const t=JSON.stringify({cfg,rules});(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='已複製參數與 D2 規則',()=>$('copied').textContent='無法複製，請手動記下參數')};
+
+
+const QD=QDATA;
+const D2Q={'2-1-2':'對臺灣 海纜','2-1-7':'對臺灣 微波','2-2-2':'對他縣 海纜','2-2-7':'對他縣 微波','2-3-2':'對同縣 海纜','2-3-7':'對同縣 微波'};
+function stdText(q,c){const p=q.split('-');
+  const m={
+  '1-1':'是＝1、否＝0',
+  '1-2':'選項換分：(1) 無法替代＝0、(2) 有 1 個備援機房＝0.5、(3) 2 個以上＝1',
+  '1-3':'選項換分：(1) 無雲端核網＝0、(2) 部分功能上雲＝0.5、(3) 有雲端核網可接手＝1',
+  '1-4':`三家機房數加總後分級：0 座＝0、1 座＝${c.p14}、2 座以上＝1`,
+  '1-6':`選項換分：無法替代＝0、有 1 個備援機房＝${c.p16}、2 個以上＝1；該業者在島上沒有機房時剔除`,
+  '1-7':'未達 4 小時＝1、4～未達 12 小時＝0.75、12～未達 48 小時＝0.5、48～未達 72 小時＝0.25、72 小時以上＝0；沒有機房時剔除',
+  '1-9':`島內僅一座以下機房＝0、1 條＝${c.p19a}、2～3 條＝${c.p19b}、4 條以上＝1`,
+  '1-10':`幾乎不受影響＝1、影響不超過 50%＝${c.p110}、影響超過 50%＝0；1-9 選「僅一座以下機房」時剔除`,
+  '1-11':`未達 25%＝0、25%～未達 50%＝${c.p111a}、50%～未達 90%＝${c.p111b}、90% 以上＝1`,
+  '1-14':`取三家中座數最多者，除以常住人口；有站＝${c.hsbf}，其餘 ${(1-c.hsbf).toFixed(2)} 依有站各島的每人座數 Min-Max 分配；沒有站＝0`,
+  '1-16':`各業者選項換分：(1)＝1、(2)＝${c.p116a}、(3)＝${c.p116b}、(4)＝${c.p116c}，再取三家平均`,
+  '6-1':`0 小時＝0；未達 72 小時＝${c.d6low}×時數÷72；達 72 小時＝${c.d6at}；超過 72 小時依 12 島最大值線性加至 1；填「無」時剔除`,
+  '6-3':'是＝1、否＝0',
+  '6-4':`0 日＝0；未達 ${c.d64T} 日＝${c.d6low}×日數÷${c.d64T}；${c.d64T} 日以上＝1`,
+  '6-5':c.ex65?'不計分（業者回報此類協議不可行）':'是＝1、否＝0',
+  '6-6':'百分比（0～100）換算為 0～1'};
+  if(m[q])return m[q];
+  if(q==='1-12')return m['1-11'];if(q==='1-17')return m['1-16'];if(q==='6-2')return m['6-1'].replace('；填「無」時剔除','');
+  if(p[0]==='2')return '三家條數加總；依「D2 聯外傳輸規則」分頁的各島需求條數計分';
+  if(p[0]==='3')return `是＝1、否＝0；D3 構面分數中，3-1、3-2 各占 ${(c.d3w/2*100).toFixed(0)}%，3-3、3-4 各占 ${((1-c.d3w)/2*100).toFixed(0)}%`;
+  if(p[0]==='4'){if(p[2]==='2'||p[2]==='7')return `三家次數加總：0 起＝1，每發生 1 起扣 ${c.d4s}（最低 0）`;
+    if(p[2]==='5'||p[2]==='10')return '用戶小時損失：沒有事件＝1，有事件者依 12 島最大值 Min-Max';
+    return '沿用 1-7 級距：沒有事件＝1、未達 4 小時＝0.8、4～未達 12 小時＝0.6、12～未達 48 小時＝0.4、48～未達 72 小時＝0.2、72 小時以上＝0'}
+  if(p[0]==='5')return '是＝1、否＝0';
+  return QD[q].std}
+let qBuilt=false,dimSel='D1';
+function itemsView(r){
+  if(!qBuilt){
+    $('dimbtn').innerHTML=DIMS.map(d=>`<button type="button" data-d="${d}">${d} ${DNAME[d]}</button>`).join('');
+    $('dimbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;dimSel=b.dataset.d;showDim()};
+    $('qlist').innerHTML=Object.keys(QD).map(q=>{const x=QD[q],d=q.startsWith('2-')?'D2':D.dim[q];
+      const raw=`<div class="scroll"><table><thead><tr><th class="l">業者</th>${NS.map(n=>`<th>${dn(n)}</th>`).join('')}</tr></thead><tbody>${['A','B','C'].map((o,k)=>`<tr><td class="l">業者 ${o}</td>${x.raw.map(rw=>`<td>${rw[k]===null?'—':rw[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      const warn=q==='1-4'?'<p class="warn">B 業者的 1-4 機房數經確認更正為 0（6 格），計分以更正後為準。</p>':(d==='D2'?'<p class="warn">D2 以「D2 聯外傳輸規則」分頁的現況條數計分（含後續確認的更正'+(anon?'':'，例如Ｈ對臺灣海纜 1 條')+'）。</p>':'');
+      return `<article class="qc" data-d="${d}" data-q="${q}"><h4><span>${q}${d==='D2'?'（'+D2Q[q]+'）':''}</span>${x.text}</h4>
+        <dl class="meta"><dt>作答形式</dt><dd>${x.form||'—'}</dd>${x.opts?`<dt>選項</dt><dd>${x.opts}</dd>`:''}<dt>業者合併</dt><dd>${x.merge||'—'}</dd><dt>計分方式</dt><dd class="std"></dd></dl>
+        <div class="qg"></div>${warn}</article>`}).join('');
+    qBuilt=true;showDim()}
+  document.querySelectorAll('#qlist .qc').forEach(el=>{const q=el.dataset.q;el.querySelector('.std').textContent=stdText(q,cfg);
+    const g=el.querySelector('.qg');
+    if(q.startsWith('2-')){const k=q.split('-')[1],typ=q.endsWith('-2')?0:1,dir={1:'對臺灣',2:'對他縣',3:'對同縣'}[k];
+      g.innerHTML=NS.map(n=>{const row=rules.find(x=>x[0]===n&&x[1]===dir);const v=row?row[6+typ]:0;return `<div>${dn(n)}<b>${v}</b></div>`}).join('');return}
+    if(!(q in r.it)){g.innerHTML=NS.map(n=>`<div class="na">${dn(n)}<b>不計分</b></div>`).join('');return}
+    g.innerHTML=NS.map((n,i)=>{const v=r.it[q][i];return v===null?`<div class="na">${dn(n)}<b>不適用</b></div>`:`<div class="${v<0.6?'lo':''}">${dn(n)}<b>${v.toFixed(2)}</b></div>`}).join('')})}
+function showDim(){document.querySelectorAll('#dimbtn button').forEach(b=>b.classList.toggle('on',b.dataset.d===dimSel));
+  document.querySelectorAll('#qlist .qc').forEach(el=>el.hidden=el.dataset.d!==dimSel)}
+function lyEx(r){const ly=r.rows.find(x=>x.isl==='Ｉ'&&x.dir==='對同縣'),km=r.rows.find(x=>x.isl==='Ｂ'&&x.dir==='對臺灣');
+  if(!ly||ly.score===null||!km||km.score===null)return '';
+  return `<div class="ex">例：${dn('Ｉ')}往${dn('Ｂ')}現有微波 ${ly.have[1]} 條（需求 ${ly.need[1]} 條），方向分數 ${f2(ly.score)}；但要經${dn('Ｂ')}轉接，${dn('Ｂ')}對臺灣的分數是 ${f2(km.score)}（海纜現有 ${km.have[0]} 條、需求 ${km.need[0]} 條；微波現有 ${km.have[1]} 條、需求 ${km.need[1]} 條），所以${dn('Ｉ')}這個方向＝${f2(ly.score)} × ${f2(km.score)}＝${f2(ly.final)}。</div>`}
+function rulesView(r){const c=cfg,w=r.w.map(x=>(x*100).toFixed(1)+'%');
+  $('rules').innerHTML=`
+<h2>一、這個指標在衡量什麼</h2>
+<p>本指標評估 5 縣市 12 個離島（${anon?'以代碼 Ａ～Ｌ 表示':'Ａ、Ｈ、Ｋ、Ｂ、Ｉ、Ｃ、Ｊ、Ｌ、Ｄ、Ｆ、Ｇ、Ｅ'}）的公眾電信網路韌性，也就是發生災害或設施損壞時，島上通訊能不能撐住、多快恢復。資料來自三家電信業者填答的問卷，依六個面向（構面）計分：</p>
+<table><thead><tr><th>構面</th><th>看什麼</th><th>目前權重</th></tr></thead><tbody>
+<tr><td>D1 機房與基地臺</td><td>島上機房數量、機房間骨幹鏈路、備援機房、高抗災基地臺</td><td>${w[0]}</td></tr>
+<tr><td>D2 聯外傳輸</td><td>島嶼對外的海纜與微波路由是否足夠</td><td>${w[1]}</td></tr>
+<tr><td>D3 緊急衛星調度</td><td>災時能否在 24 小時內調度衛星行動基地臺車與可攜式衛星設備</td><td>${w[2]}</td></tr>
+<tr><td>D4 重大通訊中斷</td><td>過去一年重大中斷事件的次數與恢復時間</td><td>${w[3]}</td></tr>
+<tr><td>D5 營運持續管理</td><td>營運持續計畫、演練與緊急應變準備</td><td>${w[4]}</td></tr>
+<tr><td>D6 備援電力</td><td>機房斷電後備援電力可撐多久、可攜式發電機</td><td>${w[5]}</td></tr></tbody></table>
+<p>D7 資通安全因 12 島的填答完全相同，無法區分各島差異，留待文字說明，不納入計分。</p>
+
+<h2>二、從問卷到分數的步驟</h2>
+<ol>
+<li><b>整理填答：</b>統一單位與格式，並套用經業者確認的更正（例如 B 業者 1-4 機房數更正為 0）。</li>
+<li><b>處理跳題：</b>以設施存在為前提的題目（例如「機房被破壞時多久能恢復」），如果該業者在島上沒有這項設施，就不納入計算（剔除），而不是給 0 分。數量題則是「沒有就是 0」。</li>
+<li><b>補上漏答：</b>應答而未答的題目採保守補值：是否題補「否」、數量題補 0、選擇題補最低分的選項。</li>
+<li><b>每家業者各自換算成 0～1 分：</b>1 分代表最具韌性。換算方式見第三節與「題項資料」分頁。</li>
+<li><b>三家合併成一個島的分數：</b>依題目性質，取三家最好、最差、平均或加總（見第四節）。</li>
+<li><b>算構面分數：</b>同一構面內各題分數取平均（D2、D3 另有算法，見第五、六節）。</li>
+<li><b>算權重與總分：</b>以 D-CRITIC 方法依資料決定六個構面的權重，總分＝100 × Σ（構面權重 × 構面分數）。</li>
+</ol>
+
+<h2>三、計分原則：有就給高分，沒有就是 0</h2>
+<p>本版採「絕對分數」，不把 12 島互相比較後再拉開。只要具備某項設施或能力，就先給一個不錯的基礎分；達到更完整的程度才給滿分。完全沒有，就是 0 分。</p>
+<div class="ex">例：1-4 島上的關鍵傳輸機房，沒有＝0、有 1 座＝${c.p14}、2 座以上＝1。<br>例：6-1 關鍵機房備援電力，未達 72 小時＝${c.d6low}×時數÷72，達 72 小時＝${c.d6at}，撐得更久再往上加到 1。<br>例：1-14 高抗災基地臺，沒有＝0；有＝至少 ${c.hsbf}，每人座數越多越接近 1。</div>
+
+<h2>四、三家業者怎麼合併</h2>
+<table><thead><tr><th>方式</th><th>用在哪類題目</th><th>理由</th></tr></thead><tbody>
+<tr><td>取最好</td><td>能力類題目，例如有沒有備援機房、能否 24 小時內調度衛星設備、備援電力時數</td><td>災時可跨業者漫遊，只要有一家做得到，島上居民就有通訊可用</td></tr>
+<tr><td>取最差</td><td>後果與恢復時間類，例如機房損壞恢復時間、中斷事件最長時長</td><td>反映島上最脆弱的一環</td></tr>
+<tr><td>平均</td><td>1-16、1-17 基地臺新建與改建需求、營運持續計畫題組</td><td>反映三家整體的準備程度</td></tr>
+<tr><td>加總或取最大</td><td>設施數量與事件次數；高抗災基地臺取三家最多者</td><td>數量看全島總量；高抗災基地臺多為業者共站，加總會重複計算</td></tr></tbody></table>
+
+<h2>五、D2 聯外傳輸：依各島需要的路由條數計分</h2>
+<p>每個島對外需要的路由不同：人口多的本島需要海纜與微波雙重備援，小島有微波就足夠。因此 D2 不用同一把尺，而是先替每個島的每個方向（對臺灣、對同縣其他島、對其他縣市）訂出需要的條數，再看現況達到多少。</p>
+<ul>
+<li>每一項（海纜、微波，或不分媒介的路由合計）：達到需求＝1；只有 1 條但未達需求＝${c.partial}；0 條＝0；需求填 0 表示不看這一項。</li>
+<li>方向分數＝該方向各項分數的平均。</li>
+<li>要經過主島轉接才能連回臺灣的方向，再乘上主島（樞紐）對臺灣的分數。${anon?'可經兩個樞紐島轉接的島，兩個樞紐任一條對臺灣路由通即可。':'Ｊ、Ｌ可經Ｃ或Ｄ轉接，兩島任一條通即可。'}</li>
+<li>島的 D2＝各計分方向分數的平均。</li>
+</ul>
+${lyEx(r)}
+<p>各島的需求與現況可在「D2 聯外傳輸規則」分頁查看與修改。登陸站不另外計分，因為它是海纜的一部分。</p>
+
+<h2>六、D3 緊急衛星調度</h2>
+<p>四題都是「是＝1、否＝0」，三家取最好。D3 分數中，「能否 24 小時內完成調度」的兩題（3-1、3-2）合占 ${(c.d3w*100).toFixed(0)}%，「極端情境下能否維持本區通訊」的兩題（3-3、3-4）合占 ${((1-c.d3w)*100).toFixed(0)}%。</p>
+
+<h2>七、構面權重怎麼決定（D-CRITIC）</h2>
+<p>權重不是人為指定，而是由資料決定，看兩件事：</p>
+<ol><li><b>差異大小：</b>一個構面在 12 島之間的分數差距越大，越能區分各島韌性，權重越高。12 島分數都一樣的構面，權重會趨近 0。</li>
+<li><b>是否與其他構面重複：</b>和其他構面的高低排序越不相似，代表提供越多獨特資訊，權重越高。</li></ol>
+<p>因此，當某個構面各島都接近滿分時，它的權重就會下降。</p>
+
+<h2>八、不計分的題目</h2>
+<table><thead><tr><th>題目</th><th>原因</th></tr></thead><tbody>
+<tr><td>1-5 機房失效直接影響人數</td><td>各業者對「該區」的填答範圍不一致，所選級距多反映各島用戶規模，無法可靠衡量</td></tr>
+<tr><td>6-5 與外部廠商簽訂優先供油協議</td><td>${c.ex65?'業者回報此類協議實務上不可行':'（目前已設定為計分）'}</td></tr>
+<tr><td>D7 資通安全</td><td>12 島填答相同，無法區分差異，留待文字說明</td></tr>
+<tr><td>2-x-1、2-x-3、2-x-6 等前導題</td><td>只用來判斷是否有該方向的設施，不單獨計分</td></tr></tbody></table>
+
+<h2>九、怎麼讀這份結果</h2>
+<ul><li>分數是絕對分數，80 分以上表示該島主要韌性項目大多已具備；未達的部分可在「每島缺口」分頁看到缺在哪裡、各少幾分。</li>
+<li>權重會隨資料變動。補齊某個島的缺口後，各構面差異改變，權重也會跟著調整。</li>
+<li>本頁的權重、換分數值、D2 例子和 6-5 是否計分，會隨「分數試算」與「D2 聯外傳輸規則」分頁的設定即時更新；方法與原則的文字是固定的。</li></ul>`}
+
+bind();upd();
+</script>
+</body>
+</html>
