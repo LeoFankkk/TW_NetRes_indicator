@@ -200,6 +200,9 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
   <p class="note" style="margin-top:0">每列是一個島的一個方向。勾選「計分」的方向才計分。每一項依需求條數計分：達到需求＝1，只有 1 條但未達需求＝<span id="ptxt"></span>，0 條＝0；需求填 0＝不看這一項。方向分數＝各項平均；有轉接樞紐的方向再乘上樞紐係數（樞紐島對臺灣的方向分數；有兩個樞紐島時，兩島對臺灣任一條通即可）。島的 D2＝各計分方向的平均。</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="rreset" type="button">回到表單的設定</button></div>
   <div class="scroll rt"><table id="rtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th>計分</th><th>海纜需求</th><th>微波需求</th><th>路由合計需求</th><th>海纜現況</th><th>微波現況</th><th class="l">轉接樞紐</th><th>方向分數</th><th>樞紐係數</th><th>計入樞紐</th><th>島 D2</th></tr></thead><tbody></tbody></table></div>
+  <section style="margin-top:30px"><h2>各島 D2 需求一覽<small>只列計分的方向，隨上表即時更新</small></h2>
+  <div class="scroll"><table id="reqtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th class="l">需求</th><th class="l">現況</th><th class="l">轉接</th><th class="l">達成情形</th><th>方向分數（計入轉接）</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">「路由合計」不分海纜或微波，兩者條數相加。轉接方向的分數會再乘上轉接樞紐對臺灣的分數。</p></section>
 </div>
 
 <div class="panel band" id="t3" hidden>
@@ -311,8 +314,9 @@ const dn=s=>anon?(CODE[s]||s):s;
 const dh=h=>h==='無'?'無':h.split('＋').map(dn).join('＋');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const FIXED={cfg:{...PRESET,d6at:0.8,d6low:0.8,d3w:0.75,d4s:0.5},rules:JSON.parse(JSON.stringify(D.rules))};
-let cfg={...FIXED.cfg,...(store.get('cfg9')||{})};
-let rules=store.get('rules9')||JSON.parse(JSON.stringify(D.rules));
+const V1221_3={cfg:{...FIXED.cfg},rules:[["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", false, 0, 0, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 2, 0, 1, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 2, 0, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", false, 0, 0, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 2, 0, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 1, 1, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 2, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 2, 0, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 2, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 2, 0, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 2, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 1, 1, 2, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 2, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]]};
+let cfg={...V1221_3.cfg,...(store.get('cfg9')||{})};
+let rules=store.get('rules9')||JSON.parse(JSON.stringify(V1221_3.rules));
 let selIsl=0;
 anon=true;
 const $=id=>document.getElementById(id);
@@ -322,7 +326,7 @@ function bind(){KEYS.forEach(k=>{const el=$(k);if(!el)return;
   const n=$(k+'_n');el.value=cfg[k];n.value=cfg[k];
   el.oninput=()=>{cfg[k]=+el.value;n.value=el.value;upd()};
   n.onchange=()=>{const v=Math.min(+n.max,Math.max(+n.min,+n.value||0));cfg[k]=v;el.value=v;n.value=v;upd()}})}
-function rulesTable(r){
+function rulesTable(r){setTimeout(()=>reqTable(r));
   const tb=$('rtbl').tBodies[0];
   if(!tb.dataset.built){tb.innerHTML=rules.map((x,i)=>{const first=i===0||rules[i-1][0]!==x[0];
     const num=(j)=>`<input type="number" min="0" max="20" step="1" data-i="${i}" data-j="${j}" value="${x[j]}" aria-label="${dn(x[0])} ${x[1]}">`;
@@ -338,6 +342,16 @@ function rulesTable(r){
     tr.querySelector('.fn').textContent=f2(x.final);
     tr.querySelectorAll('td').forEach((td,k)=>{if(k>0)td.classList.toggle('off',!x.inc)});
     const first=i===0||rules[i-1][0]!==rules[i][0];tr.querySelector('.d2').innerHTML=first?`<b>${f2(r.X[NS.indexOf(x.isl)][1])}</b>`:''})}
+function reqTable(r){
+  const out=[];let last='';
+  r.rows.forEach((x,i)=>{if(!x.inc)return;const nm=['海纜','微波','路由合計（不限媒介）'],hv=[x.have[0],x.have[1],x.have[0]+x.have[1]];
+    const need=nm.map((k,j)=>x.need[j]>0?`${k} ${x.need[j]} 條`:'').filter(Boolean).join('、')||'未設需求';
+    const have=`海纜 ${x.have[0]} 條、微波 ${x.have[1]} 條`;
+    const short=nm.map((k,j)=>x.need[j]>hv[j]?`${k.replace('（不限媒介）','')}缺 ${x.need[j]-hv[j]} 條`:'').filter(Boolean);
+    const hubTxt=x.hub!=='無'?`經${dh(x.hub)}轉接`:'—';
+    const ok=x.score!==null&&short.length===0;
+    out.push(`<tr><td class="l">${x.isl!==last?'<b>'+dn(x.isl)+'</b>':''}</td><td class="l">${x.dir}</td><td class="l">${need}</td><td class="l">${have}</td><td class="l">${hubTxt}</td><td class="l">${x.score===null?'—':ok?(x.hubf<1-1e-9?'需求達標；轉接樞紐對臺灣未滿分':'達標'):short.join('、')}</td><td>${f2(x.final)}</td></tr>`);last=x.isl});
+  $('reqtbl').tBodies[0].innerHTML=out.join('')}
 function d2Why(g){const x=g.d2,parts=[];
   const nm=['海纜','微波','路由合計'],hv=[x.have[0],x.have[1],x.have[0]+x.have[1]];
   nm.forEach((k,j)=>{const s=x.items[k];if(s!==null&&s<1)parts.push(`${k}需 ${x.need[j]} 條，現有 ${hv[j]} 條（${f2(s)}）`)});
@@ -486,12 +500,12 @@ ${lyEx(r)}
 <li>本頁的權重、換分數值、D2 例子和 6-5 是否計分，會隨「分數試算」與「D2 聯外傳輸規則」分頁的設定即時更新；方法與原則的文字是固定的。</li></ul>`}
 
 // ---- 參數版本 ----
-const BUILTIN={'12/21 定版':FIXED,'v9 預設':{cfg:{...PRESET},rules:JSON.parse(JSON.stringify(D.rules))}};
+const BUILTIN={'v1221-3':V1221_3,'12/21 定版':FIXED,'v9 預設':{cfg:{...PRESET},rules:JSON.parse(JSON.stringify(D.rules))}};
 let vers=store.get('vers9')||{};
-let verSel=store.get('verSel9')||'12/21 定版';
+let verSel=store.get('verSel9')||'v1221-3';
 const allVers=()=>({...BUILTIN,...vers});
 const same=(v)=>JSON.stringify(v.cfg)===JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,cfg[k]])))&&JSON.stringify(v.rules)===JSON.stringify(rules);
-function verUI(){const A=allVers();if(!A[verSel])verSel='12/21 定版';
+function verUI(){const A=allVers();if(!A[verSel])verSel='v1221-3';
   $('ver').innerHTML=Object.keys(A).map(n=>`<option value="${n.replace(/"/g,'&quot;')}"${n===verSel?' selected':''}>${n}${BUILTIN[n]?'（固定）':''}</option>`).join('');
   $('vdel').disabled=!!BUILTIN[verSel];$('vstate').textContent=same(A[verSel])?'目前參數與此版本相同。':'目前參數已調整，與此版本不同。'}
 function applyVer(n){const v=allVers()[n];if(!v)return;cfg={...PRESET,...v.cfg};rules=JSON.parse(JSON.stringify(v.rules));verSel=n;store.set('verSel9',n);
@@ -501,7 +515,7 @@ $('vapply').onclick=()=>applyVer($('ver').value);
 $('vsave').onclick=()=>{const n=$('vname').value.trim();if(!n){$('copied').textContent='請先輸入版本名稱';return}
   if(BUILTIN[n]){$('copied').textContent='這個名稱是固定版本，請換一個名稱';return}
   vers[n]={cfg:Object.fromEntries(KEYS.map(k=>[k,cfg[k]])),rules:JSON.parse(JSON.stringify(rules))};store.set('vers9',vers);verSel=n;store.set('verSel9',n);$('vname').value='';$('copied').textContent=`已儲存版本「${n}」（只存在這個瀏覽器）`;verUI()};
-$('vdel').onclick=()=>{const n=$('ver').value;if(BUILTIN[n])return;delete vers[n];store.set('vers9',vers);verSel='12/21 定版';$('copied').textContent=`已刪除版本「${n}」`;verUI()};
+$('vdel').onclick=()=>{const n=$('ver').value;if(BUILTIN[n])return;delete vers[n];store.set('vers9',vers);verSel='v1221-3';$('copied').textContent=`已刪除版本「${n}」`;verUI()};
 $('vimp').onclick=()=>{try{const o=JSON.parse($('vin').value);if(!o.cfg)throw 0;cfg={...PRESET,...o.cfg};if(o.rules)rules=o.rules;delete $('rtbl').tBodies[0].dataset.built;bind();upd();$('copied').textContent='已匯入參數';$('vin').value=''}catch(e){$('copied').textContent='格式不正確，請貼上「複製參數」得到的完整文字'}};
 
 // ---- 九大推動方向 ----
