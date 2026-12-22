@@ -389,6 +389,8 @@ function paramText(){const n=($('vname').value.trim()||verSel||'未命名').slic
 $('copy').onclick=()=>{const t=paramText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='已複製參數與 D2 規則，可直接貼給計畫團隊',()=>{$('vin').value=t;$('vin').closest('details').open=true;$('vin').select();$('copied').textContent='瀏覽器不允許自動複製，已把參數放在下方文字框，請按 Ctrl+C（Mac：⌘+C）複製'})};
 $('vtxt').onclick=()=>{const t=paramText(),o=JSON.parse(t);const d=new Date(),pad=x=>String(x).padStart(2,'0');
   const fn=`韌性參數_${o.name.replace(/[^\p{L}\p{N}._-]+/gu,'_')}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+  if(window.claude&&window.claude.use){claude.use('downloads').then(dl=>{if(!dl){$('copied').textContent='這個檢視模式不能下載，請改用「複製參數」';return}
+    return dl.save({filename:fn,data:new Blob([t],{type:'text/plain;charset=utf-8'})}).then(()=>$('copied').textContent='已匯出 '+fn)}).catch(()=>$('copied').textContent='未下載檔案，可改用「複製參數」');return}
   try{const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);$('copied').textContent='已匯出 '+fn}
   catch(e){$('copied').textContent='無法下載檔案，請改用「複製參數」'}};
 
