@@ -148,7 +148,8 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
   <div class="ctl"><label for="ver">參數版本</label><select id="ver"></select><small id="vstate"></small></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="vapply" type="button">套用此版本</button><button id="vdel" type="button">刪除此版本</button></div>
   <div class="ctl" style="margin-top:12px"><label for="vname">把目前參數存成新版本</label><input id="vname" type="text" placeholder="例如：12/21 定版" style="grid-column:1/-1;font:inherit;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="vsave" type="button">儲存版本</button><button id="copy" type="button">複製參數</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="vsave" type="button">儲存版本</button><button id="copy" type="button">複製參數</button><button id="vtxt" type="button">匯出 txt</button></div>
+  <small style="display:block;color:var(--mut);font-size:13px;margin-top:4px">調整好參數後，可複製或匯出成 txt 檔傳給計畫團隊；對方用「匯入參數」即可還原。</small>
   <div id="vcloudbox" hidden style="margin-top:10px"><button id="vcloud" type="button" style="width:100%">設為正式版本（存到雲端）</button><small style="display:block;color:var(--mut);font-size:13px;margin-top:4px">用上方輸入的名稱（空白則用目前選的版本名稱）把目前參數存成正式版本；所有開啟這頁的人都看得到，Claude 推上 GitHub 時會用這一版。</small></div>
   <details style="margin-top:10px;font-size:14px"><summary style="cursor:pointer;color:var(--navy);font-weight:700;min-height:32px">匯入參數</summary>
     <textarea id="vin" rows="4" style="width:100%;font:13px/1.4 monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:6px" placeholder="貼上「複製參數」得到的文字"></textarea>
@@ -384,7 +385,12 @@ document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab)});
 $('islbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;selIsl=+b.dataset.i;upd()};
 $('rreset').onclick=()=>{rules=JSON.parse(JSON.stringify(D.rules));const tb=$('rtbl').tBodies[0];delete tb.dataset.built;upd()};
-$('copy').onclick=()=>{const t=JSON.stringify({cfg,rules});(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='已複製參數與 D2 規則',()=>$('copied').textContent='無法複製，請手動記下參數')};
+function paramText(){const n=($('vname').value.trim()||verSel||'未命名').slice(0,60);return JSON.stringify({name:n,exportedAt:new Date().toISOString(),cfg,rules},null,1)}
+$('copy').onclick=()=>{const t=paramText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='已複製參數與 D2 規則，可直接貼給計畫團隊',()=>{$('vin').value=t;$('vin').closest('details').open=true;$('vin').select();$('copied').textContent='瀏覽器不允許自動複製，已把參數放在下方文字框，請按 Ctrl+C（Mac：⌘+C）複製'})};
+$('vtxt').onclick=()=>{const t=paramText(),o=JSON.parse(t);const d=new Date(),pad=x=>String(x).padStart(2,'0');
+  const fn=`韌性參數_${o.name.replace(/[^\p{L}\p{N}._-]+/gu,'_')}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+  try{const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);$('copied').textContent='已匯出 '+fn}
+  catch(e){$('copied').textContent='無法下載檔案，請改用「複製參數」'}};
 
 
 const QD=QDATA;
@@ -527,7 +533,7 @@ $('vsave').onclick=()=>{const n=$('vname').value.trim();if(!n){$('copied').textC
   if(BUILTIN[n]){$('copied').textContent='這個名稱是固定版本，請換一個名稱';return}
   vers[n]={cfg:Object.fromEntries(KEYS.map(k=>[k,cfg[k]])),rules:JSON.parse(JSON.stringify(rules))};store.set('vers9',vers);verSel=n;store.set('verSel9',n);$('vname').value='';$('copied').textContent=`已儲存版本「${n}」（只存在這個瀏覽器）`;verUI()};
 $('vdel').onclick=()=>{const n=$('ver').value;if(BUILTIN[n])return;delete vers[n];store.set('vers9',vers);verSel=DEFV;$('copied').textContent=`已刪除版本「${n}」`;verUI()};
-$('vimp').onclick=()=>{try{const o=JSON.parse($('vin').value);if(!o.cfg)throw 0;cfg={...PRESET,...o.cfg};if(o.rules)rules=o.rules;delete $('rtbl').tBodies[0].dataset.built;bind();upd();$('copied').textContent='已匯入參數';$('vin').value=''}catch(e){$('copied').textContent='格式不正確，請貼上「複製參數」得到的完整文字'}};
+$('vimp').onclick=()=>{try{const o=JSON.parse($('vin').value);if(!o.cfg)throw 0;cfg={...PRESET,...o.cfg};if(o.rules){const IC=Object.fromEntries(Object.entries(CODE).map(([k,v])=>[v,k]));rules=o.rules.map(x=>{const y=x.slice();y[0]=IC[y[0]]||y[0];if(typeof y[8]==='string')y[8]=y[8].replace(/[Ａ-Ｌ]/g,c=>IC[c]||c);return y})}delete $('rtbl').tBodies[0].dataset.built;bind();upd();$('copied').textContent='已匯入參數';$('vin').value=''}catch(e){$('copied').textContent='格式不正確，請貼上「複製參數」得到的完整文字'}};
 
 // ---- 九大推動方向 ----
 const POL=[
@@ -571,19 +577,25 @@ const lvW=s=>{const x=LV.find(([k])=>s.startsWith(k));return x?x[1]:0};
 function rankAvg(v){return v.map(x=>{const lt=v.filter(y=>y<x).length,eq=v.filter(y=>y===x).length;return lt+(eq+1)/2})}
 const popRange=p=>p<2000?'未滿 2,000':p<5000?'2,000～4,999':p<10000?'5,000～9,999':'1 萬以上';
 let hzMode=store.get('hz9')||'mix',inclNon=store.get('non9');if(inclNon===null)inclNon=true;let prMode=store.get('pr9')||'risk';
+const LVN=['低','中低','中','中高','高'],lvTxt=l=>LVN[l-1],lvC=l=>l>=5?' class="h3"':l===4?' class="h2"':'';
+const lvTyph=t=>Math.min(5,Math.max(1,t)),lvFlood=f=>f>=2?1:0;
+const lvExp=w=>w>=15?5:w>=10?4:w>=5?3:w>=1?2:1;
+const lvPop=p=>p>=30000?5:p>=5000?4:p>=3000?3:p>=1500?2:1;
+const lvScore=s=>s>=91?1:s>=89?2:s>=87?3:s>=85?4:5;
+const lvRisk=g=>g>=3.6?5:g>=3?4:g>=2.4?3:g>=1.8?2:1;
 function riskView(r){
   const evs=EXT.events.filter(e=>inclNon||e.nat==='是');
   const expW=NS.map(n=>evs.filter(e=>e.isl.includes(n)).reduce((s,e)=>s+lvW(e.lvl),0));
-  const rt=rankAvg(RISK.typh),rf=rankAvg(RISK.flood),Hpot=rankAvg(rt.map((x,i)=>(x+rf[i])/2)),Hexp=rankAvg(expW);
-  const H=hzMode==='pot'?Hpot:hzMode==='exp'?Hexp:rankAvg(Hpot.map((x,i)=>(x+Hexp[i])/2));
-  const V=rankAvg(r.S.map(s=>Math.round((100-s)*1e6)/1e6)),E=rankAvg(D.popRank),P=H.map((h,i)=>h*V[i]*E[i]);
-  const ord=P.map((_,i)=>i).sort((a,b)=>P[b]-P[a]);const c=v=>v>=9?' class="h3"':v>=5?' class="h2"':'';
+  const Hpot=NS.map((_,i)=>Math.min(5,lvTyph(RISK.typh[i])+lvFlood(RISK.flood[i]))),Hexp=expW.map(lvExp);
+  const H=hzMode==='pot'?Hpot:hzMode==='exp'?Hexp:Hpot.map((x,i)=>Math.floor((x+Hexp[i])/2+0.5));
+  const V=r.S.map(lvScore),E=D.pop.map(lvPop),P=H.map((h,i)=>h*V[i]*E[i]),RL=P.map(p=>lvRisk(Math.cbrt(p)));
   const lost=NS.map((_,i)=>polLost(r,i));
-  const pord=P.map((_,i)=>i).sort((a,b)=>P[b]-P[a]||r.S[a]-r.S[b]);const mH=mean(H);
+  const pord=P.map((_,i)=>i).sort((a,b)=>P[b]-P[a]||r.S[a]-r.S[b]);const ord=pord;const mH=mean(H);
   const PD=POL.filter(p=>p[3].length).map(([n,nm])=>{const raw=lost.reduce((s,o)=>s+(o[n]||0),0),hw=lost.reduce((s,o,i)=>s+(o[n]||0)*H[i]/mH,0);
     const top=NS.map((_,i)=>[i,(lost[i][n]||0)*H[i]]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]).slice(0,3);return {n,nm,raw,hw,top}}).sort((a,b)=>b.hw-a.hw);
   const f=dn('Ｆ'),m=anon?'四座轉接與樞紐島':dn('Ｃ')+'等四島';
-  const hzName={pot:'風雨潛勢（近 3 年颱風＋淹水潛勢）',exp:'10 年通訊衝擊紀錄',mix:'綜合（風雨潛勢與 10 年通訊衝擊紀錄的排名平均）'}[hzMode];
+  const hzName={pot:'風雨潛勢',exp:'10 年通訊衝擊紀錄',mix:'綜合：風雨潛勢與 10 年通訊衝擊紀錄'}[hzMode];
+  const T=l=>`<td${lvC(l)}>${lvTxt(l)}</td>`;
   $('risk').innerHTML=`<h2>災害風險<small>風險＝危害性 × 脆弱性 × 暴露性</small></h2>
 <p>離島通訊面對兩類主要威脅：一是<b>颱風與豪雨</b>帶來的強風、淹水、坍方與停電；二是<b>海纜斷纜</b>，對外海纜一旦全斷，可能長時間只剩低頻寬的微波可用。地震在 2016–2026 年間未造成離島通訊中斷。</p>
 
@@ -598,31 +610,36 @@ ${NS.map((n,i)=>{const es=evs.filter(e=>hasCut(e)&&e.isl.includes(n));return `<t
 ${evs.filter(hasCut).map(e=>`<tr><td class="l">${e.date}</td><td class="l">${e.isl.map(dn).join('、')}</td><td class="l">${e.type}</td>${anon?'':`<td class="l">${e.name}</td><td class="l" style="white-space:normal;min-width:18em">${e.comm}</td>`}<td class="l">${anon?e.lvl.split('（')[0]:e.lvl}</td></tr>`).join('')}</tbody></table></div></details>
 <h3>文字敘述：未造成通訊中斷的災害事件（${evs.filter(e=>!hasCut(e)).length} 筆，不計分）</h3>
 <ul>${evs.filter(e=>!hasCut(e)).map(e=>`<li>${e.date.slice(0,4)} 年，${e.isl.map(dn).join('、')}：${anon?e.type:e.name+'（'+e.type+'）'}${anon?'，未有通訊中斷紀錄。':'。'+e.comm+'。'}</li>`).join('')}</ul>
-<h2>風險分數</h2>
+<h2>風險等級</h2>
 <div class="ctl" style="max-width:520px"><label for="hzMode">危害性的依據</label><select id="hzMode"><option value="mix"${hzMode==='mix'?' selected':''}>綜合：風雨潛勢＋10 年通訊衝擊紀錄</option><option value="pot"${hzMode==='pot'?' selected':''}>風雨潛勢：近 3 年颱風＋淹水潛勢（座談會版本）</option><option value="exp"${hzMode==='exp'?' selected':''}>10 年通訊衝擊紀錄（實際經歷的災害）</option></select></div>
-<div class="ex"><b>危害性（${hzName}）：</b>風雨潛勢＝颱風中心經過 50 公里內的次數（2023 年 6 月～2026 年 12 月）與 24 小時 650 毫米降雨淹水面積占比，各自排名後平均再排名；10 年通訊衝擊紀錄＝上表的通訊衝擊加權值排名。<br>
-<b>脆弱性：</b>100 減去韌性分數後排名，與「分數試算」的目前結果連動。<b>暴露性：</b>常住人口排名。<br>
-三項都在 12 島間由低到高給 1～12 分（同分取平均名次），三項相乘後排序。</div>
-<div class="scroll"><table><thead><tr><th>排序</th><th class="l">島</th><th>颱風次數</th><th>淹水占比</th><th>通訊衝擊加權</th><th>危害性</th><th>韌性分數</th><th>脆弱性</th><th>常住人口</th><th>暴露性</th><th>風險分數</th></tr></thead><tbody>
-${ord.map((i,k)=>`<tr><td>${k+1}</td><td class="l"><b>${dn(NS[i])}</b></td><td>${RISK.typh[i]}</td><td>${RISK.flood[i].toFixed(2)}%</td><td>${expW[i]}</td><td${c(H[i])}>${H[i]}</td><td>${r.S[i].toFixed(2)}</td><td${c(V[i])}>${V[i]}</td><td>—</td><td${c(E[i])}>${E[i]}</td><td><b>${+P[i].toFixed(1)}</b></td></tr>`).join('')}
+<div class="ex">危害性、脆弱性、暴露性都分成<b>低、中低、中、中高、高</b>五級，依實際數值的意義判定，各級的島數不一定相同：<br>
+<b>危害性（${hzName}）</b><br>
+・風雨潛勢：依颱風中心經過 50 公里內的次數（2023 年 6 月～2026 年 12 月）分級，1 次為低、2 次中低、3 次中、4 次中高、5 次以上為高；24 小時 650 毫米降雨的淹水面積占比達 2% 以上者再提高一級。<br>
+・10 年通訊衝擊紀錄：依上表通訊衝擊加權值分級，0 為低、1～4 中低、5～9 中、10～14 中高、15 以上為高。<br>
+・綜合：上述兩者的平均，遇半級時往高的一級取。<br>
+<b>脆弱性：</b>依韌性分數分級，91 分以上為低、89～未滿 91 中低、87～未滿 89 中、85～未滿 87 中高、未滿 85 為高，與「分數試算」的目前結果連動。<br>
+<b>暴露性：</b>依常住人口分級，3 萬人以上為高（兩座縣治本島）、5,000～3 萬中高、3,000～4,999 中、1,500～2,999 中低、未滿 1,500 為低。<br>
+<b>風險等級：</b>三項分級相乘後排序；等級依三項的幾何平均判定（3.6 以上為高、3～未滿 3.6 中高、2.4～未滿 3 中、1.8～未滿 2.4 中低、其餘為低）。</div>
+<div class="scroll"><table><thead><tr><th>排序</th><th class="l">島</th><th>颱風次數</th><th>淹水占比</th><th>通訊衝擊加權</th><th>危害性</th><th>韌性分數</th><th>脆弱性</th><th>常住人口</th><th>暴露性</th><th>風險等級</th></tr></thead><tbody>
+${ord.map((i,k)=>`<tr><td>${k+1}</td><td class="l"><b>${dn(NS[i])}</b></td><td>${RISK.typh[i]}</td><td>${RISK.flood[i].toFixed(2)}%</td><td>${expW[i]}</td>${T(H[i])}<td>${r.S[i].toFixed(2)}</td>${T(V[i])}<td>—</td>${T(E[i])}<td${lvC(RL[i])}><b>${lvTxt(RL[i])}</b></td></tr>`).join('')}
 </tbody></table></div>
-<p class="note">深橘＝該項 9～12 分，淺橘＝5～8 分。資料來源：12 島嶼單元災害資料（2016–2026，颱風路徑、淹水潛勢、重大災害通訊明細）；109 年人口及住宅普查常住人口；韌性分數為本頁目前結果。</p>
+<p class="note">深橘＝高，淺橘＝中高。風險等級相同時，依三項相乘的結果排序，再相同時韌性分數較低者在前。資料來源：12 島嶼單元災害資料（2016–2026，颱風路徑、淹水潛勢、重大災害通訊明細）；109 年人口及住宅普查常住人口；韌性分數為本頁目前結果。</p>
 
 <h2>投入優先順序</h2>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" id="prRisk" class="${prMode==='risk'?'on':''}">依風險：各島投入順序</button><button type="button" id="prHz" class="${prMode==='hz'?'on':''}">依危害性：推動方向優先順序</button></div>
-${prMode==='risk'?`<div class="scroll"><table><thead><tr><th>優先</th><th class="l">島</th><th>風險分數</th><th>危害性</th><th>脆弱性</th><th>暴露性</th><th>韌性分數</th></tr></thead><tbody>
-${pord.map((i,k)=>`<tr><td>${k+1}</td><td class="l"><b>${dn(NS[i])}</b></td><td><b>${+P[i].toFixed(1)}</b></td><td>${H[i]}</td><td>${V[i]}</td><td>${E[i]}</td><td>${r.S[i].toFixed(2)}</td></tr>`).join('')}
+${prMode==='risk'?`<div class="scroll"><table><thead><tr><th>優先</th><th class="l">島</th><th>風險等級</th><th>危害性</th><th>脆弱性</th><th>暴露性</th><th>韌性分數</th></tr></thead><tbody>
+${pord.map((i,k)=>`<tr><td>${k+1}</td><td class="l"><b>${dn(NS[i])}</b></td><td${lvC(RL[i])}><b>${lvTxt(RL[i])}</b></td>${T(H[i])}${T(V[i])}${T(E[i])}<td>${r.S[i].toFixed(2)}</td></tr>`).join('')}
 </tbody></table></div>
 <p class="note">依風險排序：同時考慮災害、韌性不足與影響人數，只用來決定資源先投入哪些島（區域間的投資優先性），不比較推動方案。同分時韌性分數較低者優先。</p>`:`<label class="chk"><input type="checkbox" class="exc"${exCommon?' checked':''}>統計推動方向時不含 1-3 雲端核網、3-4 可攜式衛星終端（12 島共通缺口）</label>
 <div class="scroll"><table><thead><tr><th>優先</th><th class="l">推動方向</th><th>危害加權失分</th><th>12 島合計失分</th><th class="l">危害下最需要的島（危害性，失分）</th></tr></thead><tbody>
-${PD.map((d,k)=>`<tr><td>${k+1}</td><td class="l"><b>${pname(d.n)}</b></td><td><b>${d.hw<0.005?'0':'−'+d.hw.toFixed(2)}</b></td><td>${d.raw<0.005?'0':'−'+d.raw.toFixed(2)}</td><td class="l" style="white-space:normal">${d.top.map(([i])=>dn(NS[i])+'（'+H[i]+'，−'+(lost[i][d.n]||0).toFixed(2)+'）').join('、')||'—'}</td></tr>`).join('')}
+${PD.map((d,k)=>`<tr><td>${k+1}</td><td class="l"><b>${pname(d.n)}</b></td><td><b>${d.hw<0.005?'0':'−'+d.hw.toFixed(2)}</b></td><td>${d.raw<0.005?'0':'−'+d.raw.toFixed(2)}</td><td class="l" style="white-space:normal">${d.top.map(([i])=>dn(NS[i])+'（危害性'+lvTxt(H[i])+'，−'+(lost[i][d.n]||0).toFixed(2)+'）').join('、')||'—'}</td></tr>`).join('')}
 </tbody></table></div>
-<p class="note">依危害性排序推動方案：每島在該方向的失分乘以該島危害性 ÷ 12 島平均危害性後加總，面對災害越多的島，其缺口在方案排序中越重；不受人口多寡影響。失分以目前權重估算。方向 4 在問卷中沒有直接對應的題目，因此不列。</p>`}
+<p class="note">依危害性排序推動方案：每島在該方向的失分乘以該島危害性級數（低＝1 至高＝5）÷ 12 島平均級數後加總，面對災害越多的島，其缺口在方案排序中越重；不受人口多寡影響。失分以目前權重估算。方向 4 在問卷中沒有直接對應的題目，因此不列。</p>`}
 
 <h2>解讀時的限制</h2>
-<ul><li><b>排序只代表相對位置：</b>風險分數不代表風險差距的大小，也不代表災害發生的機率。</li>
-<li><b>排名會放大微小差距：</b>例如兩島的淹水面積占比只差千分之一（2.7146% 與 2.7139%），卻差一個名次。</li>
-<li><b>颱風次數區辨度有限：</b>近 3 年的次數只有 1、3、4、5 次四種，半數島並列。</li>
+<ul><li><b>分級是判定，不是測量：</b>各級的切點依數值的實際意義設定（例如兩座縣治本島人口遠高於其他島），調整切點會改變部分島的等級。</li>
+<li><b>風險等級只代表相對優先：</b>不代表災害發生的機率或損失大小。</li>
+<li><b>颱風次數區辨度有限：</b>近 3 年的次數只有 1、3、4、5 次四種，半數島為 1 次。</li>
 <li><b>事件紀錄取自公開報導：</b>小型或未見報的通訊中斷可能未被收錄，衝擊等級為依報導內容的判定。</li>
 <li><b>脆弱性可能重複計入災害：</b>韌性分數中的 D4 重大通訊中斷本身就受過去災害影響。</li></ul>`;
   $('hzMode').onchange=e=>{hzMode=e.target.value;store.set('hz9',hzMode);upd()};
