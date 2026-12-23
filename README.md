@@ -7,4 +7,4 @@
 | 可調整參數 | [`index.html`](https://leofankkk.github.io/TW_NetRes_indicator/) | 可以調整計分參數、D2 聯外線路需求，以及災害風險的權重與分級標準，結果即時重算 |
 | 固定參數 | [`fixed.html`](https://leofankkk.github.io/TW_NetRes_indicator/fixed.html) | 只顯示正式參數的結果，不能調整 |
 
-分頁包括韌性分數、各島失分原因、九大推動方向、災害風險、D2 聯外線路需求、問卷題目與得分、計分方法說明。
+分頁依序為韌性分數、D2 聯外線路、問卷題目與得分、各島失分原因、設施連通脆弱度、災害風險、九大推動方向、版本儲存（僅可調整版）、計分方法說明。

@@ -22,6 +22,9 @@ header .anon{margin-top:0}header.band{display:flex;flex-wrap:wrap;align-items:ce
 .kpi span{font-size:14px;opacity:.85}
 header .anon{margin-top:16px;border-color:light-dark(#fff,#0b0f24);color:light-dark(#fff,#0b0f24)}
 header .anon:hover,header .anon[aria-pressed=true]{background:light-dark(#fff,#0b0f24);color:var(--navy)}
+.mps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.mps span{flex-basis:100%;font-size:13px;color:var(--mut)}.mps i{font-style:normal;color:var(--mut)}.mps button{min-height:38px;font-size:14px;padding:0 12px}.mps [aria-pressed=true]{background:var(--navy);color:var(--bg)}.mpc .rklead{margin:4px 0}.mpc .note{margin:0 0 8px}
+.pset{margin:20px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.pset>summary{cursor:pointer;color:var(--navy);font-weight:700;font-size:17px;padding:14px 18px}.psb{padding:4px 18px 18px}.pst{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--card);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:15px}.pst span{flex:1 1 260px}#verT button{min-height:36px;font-size:14px;padding:0 12px}
+.setc{columns:2 340px;column-gap:16px}.setc .d2box{break-inside:avoid;margin-bottom:16px}.setb{background:var(--card);border-radius:12px;padding:14px 18px;margin:12px 0 24px}.setr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}.setl{display:grid;gap:4px;flex:0 1 360px;font-weight:700;font-size:14px}.setl select,.setl input{font:inherit;font-weight:400;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}.setb p{margin:6px 0 10px;font-size:14px;min-height:1.4em}.setb summary{cursor:pointer;color:var(--navy);font-weight:700;min-height:36px;font-size:14px}.setb textarea{display:block;width:100%;font:13px/1.4 monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin:0 0 8px}#vcloud{background:var(--navy);color:var(--bg);font-weight:700}button:disabled{opacity:.45;cursor:default}
 nav.tabs{display:flex;gap:4px;flex-wrap:wrap;padding:0 max(clamp(16px,2.6vw,44px),calc((100% - 1680px)/2));border-bottom:2px solid var(--navy)}
 nav.tabs button{border:none;border-radius:8px 8px 0 0;min-height:46px;padding:0 18px;font-weight:700}
 nav.tabs button[aria-selected=true]{background:var(--navy);color:var(--bg)}
@@ -126,16 +129,14 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
 #ptbl td,#pmat td{white-space:normal}
 .gp{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}.gp .pb{height:10px;background:var(--pale);border-radius:3px}.gp .pb div{height:100%;background:var(--red);border-radius:3px}.gp b{text-align:right;color:var(--red);font-variant-numeric:tabular-nums}
 .ls{display:block;font-size:12px;font-weight:400;color:var(--mut);line-height:1.3}.ls.hi{color:var(--red);font-weight:700}
-#t2 .d2box .ctl input[type=range],#rreset{display:none}
-#t2 input,#t2 select{border:0;background:none;padding:0;min-height:0;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1;appearance:none;-moz-appearance:textfield;pointer-events:none}
-#t2 input::-webkit-inner-spin-button{display:none}#t2 input[type=checkbox]{appearance:auto}#t2 .ctl input[type=number]{font-weight:700;grid-column:1/-1;text-align:left}
+#setScore,#setD2,#rkAdj,#t8,[data-tab=t8]{display:none!important}
 </style>
 </head>
 <body>
 <header class="band">
   <div class="ttl">
   <h1>離島通訊韌性分數</h1>
-  <p>評估 12 個離島的電信網路遇到災害時的韌性。本頁採用正式參數（v1223-1），不能調整；各島依同一套標準計分，滿分 100 分。</p>
+  <p>評估 12 個離島的電信網路遇到災害時的韌性。本頁採用正式參數（v1223-3），不能調整；各島依同一套標準計分，滿分 100 分。</p>
   </div>
   <div class="kpis">
     <div class="kpi"><b id="k80">–</b><span>島達 80 分以上</span></div>
@@ -145,60 +146,48 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
 </header>
 <nav class="tabs" role="tablist">
   <button role="tab" aria-selected="true" data-tab="t1" type="button">韌性分數</button>
-  <button role="tab" aria-selected="false" data-tab="t3" type="button">各島失分原因</button>
-  <button role="tab" aria-selected="false" data-tab="t6" type="button">九大推動方向</button>
-  <button role="tab" aria-selected="false" data-tab="t7" type="button">災害風險</button>
-  <button role="tab" aria-selected="false" data-tab="t2" type="button">D2 聯外線路需求</button>
+  <button role="tab" aria-selected="false" data-tab="t2" type="button">D2 聯外線路</button>
   <button role="tab" aria-selected="false" data-tab="t4" type="button">問卷題目與得分</button>
+  <button role="tab" aria-selected="false" data-tab="t3" type="button">各島失分原因</button>
+  <button role="tab" aria-selected="false" data-tab="t9" type="button">設施連通脆弱度</button>
+  <button role="tab" aria-selected="false" data-tab="t7" type="button">災害風險</button>
+  <button role="tab" aria-selected="false" data-tab="t6" type="button">九大推動方向</button>
+  <button role="tab" aria-selected="false" data-tab="t8" type="button">版本儲存</button>
   <button role="tab" aria-selected="false" data-tab="t5" type="button">計分方法說明</button>
 </nav>
 
 <div class="panel band" id="t1">
-<div class="wrap" style="grid-template-columns:minmax(0,1fr)">
-<aside hidden>
-  <h2>計分設定<small>只看結果時不需要調整</small></h2>
-  <div class="ctl"><label for="ver">選擇設定版本</label><select id="ver"></select><small id="vstate"></small></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="vapply" type="button">套用此版本</button><button id="vdel" type="button">刪除此版本</button></div>
-  <div class="ctl" style="margin-top:12px"><label for="vname">把目前參數存成新版本</label><input id="vname" type="text" placeholder="例如：12/21 定版" style="grid-column:1/-1;font:inherit;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="vsave" type="button">儲存版本</button><button id="copy" type="button">複製參數</button><button id="vtxt" type="button">匯出 txt</button></div>
-  <small style="display:block;color:var(--mut);font-size:13px;margin-top:4px">調整好參數後，可複製或匯出成 txt 檔傳給計畫團隊；對方用「匯入參數」即可還原。</small>
-  <div id="vcloudbox" hidden style="margin-top:10px"><button id="vcloud" type="button" style="width:100%">設為正式版本（存到雲端）</button><small style="display:block;color:var(--mut);font-size:13px;margin-top:4px">用上方輸入的名稱（空白則用目前選的版本名稱）把目前參數存成正式版本；所有開啟這頁的人都看得到，更新公開版網頁時也會用這一版。</small></div>
-  <details style="margin-top:10px;font-size:14px"><summary style="cursor:pointer;color:var(--navy);font-weight:700;min-height:32px">匯入參數</summary>
-    <textarea id="vin" rows="4" style="width:100%;font:13px/1.4 monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-top:6px" placeholder="貼上「複製參數」得到的文字"></textarea>
-    <button id="vimp" type="button" style="margin-top:6px">匯入並套用</button></details>
-  <p id="copied" style="font-size:13px;color:var(--mut);margin:6px 0 0;min-height:1.2em"></p>
-  <h3>D2 聯外通訊</h3>
-  <p class="note" style="margin:0">D2 的設定（各方向的權重、未完全達到需求時的分數、需求條數）都在「D2 聯外線路需求」分頁調整。</p>
-  <h3>D1 網路基礎設施</h3>
+<div>
+<div>
+  <section>
+    <h2>12 島韌性分數<small>滿分 100 分，紅色虛線為 80 分；長條圖由 40 分起繪製</small></h2>
+    <p class="rklead" id="lead1"></p>
+    <div class="rows" id="rows"></div>
+    <div class="legend"><span><i style="background:var(--navy)"></i>80 分以上</span><span><i style="background:var(--red)"></i>未達 80 分</span></div>
+  </section>
+  <details class="pset" id="setScore"><summary>調整計分參數</summary><div class="psb"><div class="pst" data-pst="score" role="status"></div><div><p class="note" style="margin-top:0">設定各題達到不同程度時的分數（0～1 分）。六個構面的權重由 D-CRITIC 方法自動計算，不能手動調整。</p><div class="setc"><div class="d2box">  <h3>D1 網路基礎設施</h3>
   <div class="ctl"><label for="p14">1-4 只有 1 座關鍵機房時的分數</label><input type="range" id="p14" min="0.5" max="1" step="0.05"><input type="number" id="p14_n" min="0.5" max="1" step="0.05"></div>
   <div class="ctl"><label for="p16">1-6 只有 1 座備援機房可替代時的分數</label><input type="range" id="p16" min="0.3" max="1" step="0.05"><input type="number" id="p16_n" min="0.3" max="1" step="0.05"></div>
-  <div class="ctl"><label for="p19a">1-9 機房之間只有 1 條主要線路時的分數</label><input type="range" id="p19a" min="0.5" max="1" step="0.05"><input type="number" id="p19a_n" min="0.5" max="1" step="0.05"></div>
-  <div class="ctl"><label for="p19b">1-9 機房之間有 2～3 條主要線路時的分數</label><input type="range" id="p19b" min="0.5" max="1" step="0.05"><input type="number" id="p19b_n" min="0.5" max="1" step="0.05"></div>
-  <div class="ctl"><label for="p110">1-10 中斷 1 條主要線路，容量影響不超過 50% 時的分數</label><input type="range" id="p110" min="0.3" max="1" step="0.05"><input type="number" id="p110_n" min="0.3" max="1" step="0.05"></div>
-  <div class="ctl"><label for="p111a">1-11、1-12 約 1/3 的線路走不同路徑時的分數</label><input type="range" id="p111a" min="0.3" max="1" step="0.05"><input type="number" id="p111a_n" min="0.3" max="1" step="0.05"></div>
-  <div class="ctl"><label for="p111b">1-11、1-12 約 2/3 的線路走不同路徑時的分數</label><input type="range" id="p111b" min="0.3" max="1" step="0.05"><input type="number" id="p111b_n" min="0.3" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p19a">1-9 機房之間只有 1 條骨幹鏈路時的分數</label><input type="range" id="p19a" min="0.5" max="1" step="0.05"><input type="number" id="p19a_n" min="0.5" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p19b">1-9 機房之間有 2～3 條骨幹鏈路時的分數</label><input type="range" id="p19b" min="0.5" max="1" step="0.05"><input type="number" id="p19b_n" min="0.5" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p110">1-10 容量最大的骨幹鏈路中斷，容量影響不超過 50% 時的分數</label><input type="range" id="p110" min="0.3" max="1" step="0.05"><input type="number" id="p110_n" min="0.3" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p111a">1-11、1-12 比例為 25%～未達 50%（選項 2）時的分數</label><input type="range" id="p111a" min="0.3" max="1" step="0.05"><input type="number" id="p111a_n" min="0.3" max="1" step="0.05"></div>
+  <div class="ctl"><label for="p111b">1-11、1-12 比例為 50%～未達 90%（選項 3）時的分數</label><input type="range" id="p111b" min="0.3" max="1" step="0.05"><input type="number" id="p111b_n" min="0.3" max="1" step="0.05"></div>
   <div class="ctl"><label for="p116a">1-16、1-17 新建或改建需求低（選項 2）的分數</label><input type="range" id="p116a" min="0" max="1" step="0.05"><input type="number" id="p116a_n" min="0" max="1" step="0.05"></div>
   <div class="ctl"><label for="p116b">1-16、1-17 需在 1～3 年內辦理（選項 3）的分數</label><input type="range" id="p116b" min="0" max="1" step="0.05"><input type="number" id="p116b_n" min="0" max="1" step="0.05"></div>
   <div class="ctl"><label for="p116c">1-16、1-17 需在 1 年內辦理（選項 4）的分數</label><input type="range" id="p116c" min="0" max="1" step="0.05"><input type="number" id="p116c_n" min="0" max="1" step="0.05"><small>三家業者各自換算分數後再平均；已完備、沒有需求（選項 1）固定為 1 分。</small></div>
-  <div class="ctl"><label for="hsbf">1-14 有設置高抗災基地臺時的基本分</label><input type="range" id="hsbf" min="0.5" max="1" step="0.05"><input type="number" id="hsbf_n" min="0.5" max="1" step="0.05"><small>以三家業者中最多的座數除以常住人口來比較。有設置的島先得基本分，其餘分數依每人座數在有設置的島之間的高低換算（Min-Max）；沒有設置為 0 分。</small></div>
-  <h3>D3 異質應變網路整合</h3>
+  <div class="ctl"><label for="hsbf">1-14 有設置高抗災基地臺時的基礎分</label><input type="range" id="hsbf" min="0.5" max="1" step="0.05"><input type="number" id="hsbf_n" min="0.5" max="1" step="0.05"><small>以三家業者中最多的座數除以常住人口來比較。有設置的島先得基礎分，其餘分數依每人座數在有設置的島之間的高低換算（Min-Max）；沒有設置為 0 分。</small></div>
+</div><div class="d2box">  <h3>D3 異質應變網路整合</h3>
   <div class="ctl"><label for="d3w">「能否在 24 小時內完成調度」兩題（3-1、3-2）的比重</label><input type="range" id="d3w" min="0" max="1" step="0.05"><input type="number" id="d3w_n" min="0" max="1" step="0.05"><small>其餘比重給「極端情境下數量是否足夠」兩題（3-3、3-4）。</small></div>
-  <h3>D4 服務可用性</h3>
-  <div class="ctl"><label for="d4s">重大通訊中斷每發生 1 起扣幾分</label><input type="range" id="d4s" min="0" max="1" step="0.05"><input type="number" id="d4s_n" min="0" max="1" step="0.05"></div>
-  <h3>D6 電力相依性</h3>
+</div><div class="d2box">  <h3>D4 服務可用性</h3>
+  <div class="ctl"><label for="d4s">重大通訊中斷每發生 1 起的扣分</label><input type="range" id="d4s" min="0" max="1" step="0.05"><input type="number" id="d4s_n" min="0" max="1" step="0.05"></div>
+</div><div class="d2box">  <h3>D6 電力相依性</h3>
   <div class="ctl"><label for="d6at">6-1／6-2 達 72 小時、6-4 達門檻日數的分數</label><input type="range" id="d6at" min="0.5" max="1" step="0.05"><input type="number" id="d6at_n" min="0.5" max="1" step="0.05"></div>
   <div class="ctl"><label for="d6low">未達門檻時最多可得的分數</label><input type="range" id="d6low" min="0.3" max="1" step="0.05"><input type="number" id="d6low_n" min="0.3" max="1" step="0.05"><small>未達門檻時，分數＝這個數值 × 時數（或日數）÷ 門檻；0 小時一律 0 分。</small></div>
   <div class="ctl"><label for="d64T">6-4 門檻（日）</label><input type="range" id="d64T" min="1" max="7" step="1"><input type="number" id="d64T_n" min="1" max="7" step="1"></div>
   <label class="chk"><input type="checkbox" id="mm64">6-4 超過門檻後，日數越長分數越高，12 島中最長者為 1 分（不勾選時，達到門檻就是 1 分）</label>
   <label class="chk"><input type="checkbox" id="ex65">6-5 優先供油協議不計分</label>
-</aside>
-<div>
-  <section>
-    <h2>12 島韌性分數<small>滿分 100 分，紅色虛線為 80 分</small></h2>
-    <p class="rklead" id="lead1"></p>
-    <div class="rows" id="rows"></div>
-    <div class="legend"><span><i style="background:var(--navy)"></i>80 分以上</span><span><i style="background:var(--red)"></i>未達 80 分</span></div>
-  </section>
+</div></div></div></div></details>
   <section>
     <h2>六個構面的權重<small>構面是評分的面向；權重越高，對總分的影響越大。權重以 D-CRITIC 方法依 12 島的得分算出</small></h2>
     <div class="wts" id="wts"></div>
@@ -206,10 +195,10 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
   <section>
     <h2>各島在六個構面的得分<small>0～1 分，1 分為滿分</small></h2>
     <div class="scroll"><table id="tbl"><thead><tr><th class="l">島</th><th>D1<br>網路基礎設施</th><th>D2<br>聯外通訊</th><th>D3<br>異質應變網路整合</th><th>D4<br>服務可用性</th><th>D5<br>營運持續管理</th><th>D6<br>電力相依性</th><th>總分</th></tr></thead><tbody></tbody></table></div>
-    <p class="note">每個構面的得分是該構面各題分數的平均，紅字為未滿 0.6 分。資料來源：三家業者的問卷填答（經整理與計分）、109 年普查常住人口；D2 的現有線路為三家業者合計的條數，取自「D2 聯外通訊計分規則」表單。</p>
+    <p class="note">每個構面的得分是該構面各題分數的平均，其中 D2 為各方向、D3 為各題的加權平均；紅字為未滿 0.6 分。資料來源：三家業者的問卷填答（經整理與計分）、109 年普查常住人口；D2 的現有線路為三家業者合計的條數，列於「D2 聯外線路」。</p>
   </section>
   <section>
-    <h2>各島在六個構面失去的分數<small>滿分 100 分中，各構面少了幾分</small></h2>
+    <h2>各島在六個構面失去的分數<small>各構面的失分，以總分 100 分計</small></h2>
     <div class="scroll"><table id="ltbl"><thead><tr><th class="l">島</th><th>D1<br>網路基礎設施</th><th>D2<br>聯外通訊</th><th>D3<br>異質應變網路整合</th><th>D4<br>服務可用性</th><th>D5<br>營運持續管理</th><th>D6<br>電力相依性</th><th>距 100 分</th><th class="l">失分最多的題目</th></tr></thead><tbody></tbody></table></div>
     <p class="note">失分＝100 × 構面權重 × (1 − 構面得分)，六個構面的失分相加，等於 100 減總分；紅字為失分 3 分以上。例如某島 D1 得分 0.70、D1 權重 22%，失分約 100 × 0.22 × 0.30 ＝ 6.6 分。</p>
   </section>
@@ -218,42 +207,43 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
 </div>
 
 <div class="panel band" id="t2" hidden>
-  <h2>D2 聯外線路需求<small>各島需要幾條對外線路、現在有幾條</small></h2>
-  <p>離島要靠<b>海纜</b>（鋪在海底的通訊纜線）或<b>微波</b>（以無線電波傳送）對外連線，每一條對外線路在問卷中稱為一條「路由」。這一頁設定每座島往各個方向需要幾條線路，再和現有條數比較，算出 D2 聯外通訊的分數（0～1，1 為滿分）。方向分三種：「對臺灣」是連到臺灣本島，「對同縣」是連到同縣市的其他離島，「對他縣」是連到其他離島縣市。</p>
-  <h2>計分設定與結果</h2>
-  <div class="d2top">
-  <div class="d2box"><h3>各方向的權重（重要程度）</h3>
+  <h2>D2 聯外線路<small>各島的需求條數與現有條數</small></h2>
+  <p>離島要靠<b>海纜</b>（鋪在海底的通訊纜線）或<b>微波</b>（以無線電波傳送）對外連線，每一條聯外線路在問卷中稱為一條「路由」。比較每座島在各方向的需求條數與現有條數，即可算出 D2 聯外通訊的分數。方向分三種：「對臺灣」是連到臺灣本島，「對同縣」是連到同縣市的其他離島，「對他縣」是連到其他離島縣市。</p>
+  <section style="margin-top:30px"><h2>各島聯外線路的需求與現況<small>只列計分的方向</small></h2>
+  <div class="scroll"><table id="reqtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th class="l">需求</th><th class="l">現況</th><th class="l">轉接</th><th class="l">是否達到需求</th><th>計入轉接後<br>方向分數</th><th>方向權重</th><th>占全島 D2<br>分數的比重</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">「海纜與微波合計」表示不限種類，兩者條數相加達到需求即可。須經其他島轉接的方向，分數會再乘上樞紐島對臺灣的分數。</p></section>
+  <details class="pset" id="setD2"><summary>調整聯外線路需求與給分方式</summary><div class="psb"><div class="pst" data-pst="d2" role="status"></div><div>  <div class="d2top">
+  <div class="d2box"><h3>各方向的權重</h3>
   <div class="ctl"><label for="wTW">對臺灣的權重</label><input type="range" id="wTW" min="0" max="1" step="0.05"><input type="number" id="wTW_n" min="0" max="1" step="0.05"></div>
   <div class="ctl"><label for="wSame" id="lSame">對同縣的權重</label><input type="range" id="wSame" min="0" max="1" step="0.05"><input type="number" id="wSame_n" min="0" max="1" step="0.05"></div>
   <div class="ctl"><label for="wOther" id="lOther">對他縣的權重</label><input type="range" id="wOther" min="0" max="1" step="0.05"><input type="number" id="wOther_n" min="0" max="1" step="0.05"></div>
   <p class="note">全島的 D2 分數是各方向分數的加權平均：把每個方向的分數乘上權重後相加，再除以權重合計。只有一個計分方向的島，不受權重影響。</p></div>
-  <div class="d2box"><h3>條數不足時給幾分</h3>
+  <div class="d2box"><h3>條數不足時的分數</h3>
   <div class="ctl"><label for="pEither">海纜、微波各需要 1 條，但只有其中一種時的分數</label><input type="range" id="pEither" min="0" max="1" step="0.05"><input type="number" id="pEither_n" min="0" max="1" step="0.05"><small>兩種都有＝1，都沒有＝0。</small></div>
   <div class="ctl"><label for="partial">同一種線路需要 2 條以上，但只有 1 條時的分數</label><input type="range" id="partial" min="0" max="1" step="0.05"><input type="number" id="partial_n" min="0" max="1" step="0.05"><small>例如需要微波 2 條、現有 1 條。</small></div>
   <button id="rreset" type="button" style="margin-top:8px">把 D2 設定還原成所選的參數版本</button></div>
-  <div class="d2box"><h3>目前結果</h3><p class="note" style="margin:0 0 6px">D2 在韌性分數中占的權重：<b id="d2w"></b></p>
-  <div class="scroll"><table id="d2sum"><thead><tr><th>名次</th><th class="l">島</th><th>D2 分數</th><th>韌性分數</th></tr></thead><tbody></tbody></table></div></div>
   </div>
   <h2>各島各方向的需求與現況</h2>
-  <p class="note" style="margin-top:0">每一列是一座島的一個方向，只有勾選「計分」的方向才計分。現有條數達到需求得 1 分；同一種線路需要 2 條以上但只有 1 條，得 <span id="ptxt"></span> 分；海纜、微波各需要 1 條但只有其中一種，得 <span id="petxt"></span> 分；一條都沒有得 0 分。需求填 0 表示不看這一項。如果要經過其他島轉接才能連到臺灣，負責轉接的島稱為樞紐島，這個方向的分數要再乘上樞紐島對臺灣的分數；有兩個樞紐島時，只要其中一島能連到臺灣即可。</p>
-  <div class="scroll rt"><table id="rtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th>計分</th><th>海纜需求</th><th>微波需求</th><th>合計需求<br><small>不分海纜或微波</small></th><th>現有海纜</th><th>現有微波</th><th class="l">經哪座島轉接</th><th>方向分數</th><th>樞紐島<br>對臺灣分數</th><th>計入轉接後<br>方向分數</th><th>方向權重</th><th>全島<br>D2 分數</th></tr></thead><tbody></tbody></table></div>
-  <section style="margin-top:30px"><h2>各島還缺幾條對外線路<small>只列計分的方向</small></h2>
-  <div class="scroll"><table id="reqtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th class="l">需求</th><th class="l">現況</th><th class="l">轉接</th><th class="l">是否達到需求</th><th>計入轉接後<br>方向分數</th><th>方向權重</th><th>占全島 D2<br>分數的比重</th></tr></thead><tbody></tbody></table></div>
-  <p class="note">「海纜與微波合計」表示不限種類，兩者條數相加達到需求即可。要經其他島轉接的方向，分數會再乘上樞紐島對臺灣的分數。</p></section>
+  <p class="note" style="margin-top:0">每一列是一座島的一個方向，只有勾選「計分」的方向才計分。現有條數達到需求得 1 分；同一種線路需要 2 條以上但只有 1 條，得 <span id="ptxt"></span> 分；海纜、微波各需要 1 條但只有其中一種，得 <span id="petxt"></span> 分；一條都沒有得 0 分。需求填 0 表示不評估這一項。須經樞紐島轉接才能連到臺灣的方向，分數會再乘上樞紐島對臺灣的分數；有兩個樞紐島時，只要其中一島能連到臺灣即可。</p>
+  <div class="scroll rt"><table id="rtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th>計分</th><th>海纜需求</th><th>微波需求</th><th>合計需求<br><small>不分海纜或微波</small></th><th>現有海纜</th><th>現有微波</th><th class="l">轉接樞紐島</th><th>方向分數</th><th>樞紐島<br>對臺灣分數</th><th>計入轉接後<br>方向分數</th><th>方向權重</th><th>全島<br>D2 分數</th></tr></thead><tbody></tbody></table></div>
+</div></div></details>
 </div>
 
 <div class="panel band" id="t3" hidden>
-  <h2>各島失分原因<small>選一座島，看距離滿分差幾分、差在哪些題目</small></h2>
+  <h2>各島失分原因<small>選擇一座島，查看與滿分的差距及失分題目</small></h2>
   <p class="note" style="margin-top:0">題目依失分由多到少排列，全部加起來等於 100 減總分。每一題的失分＝100 × 構面權重 × 該題在構面中的比重 × (1 − 該題得分)。失分依目前的權重估算；某一題補強後，權重也會重新計算，實際增加的分數可能不同。</p>
   <div class="isl" id="islbtn"></div>
   <div class="sum" id="gsum"></div>
+  <div class="mps"><button type="button" id="polBtn" aria-pressed="false">顯示推動方向</button></div>
   <div id="gpol" style="margin-bottom:18px"></div>
   <div id="glist"></div>
 </div>
 
+<div class="panel band" id="t9" hidden><div id="cfd" class="prose"></div></div>
+
 <div class="panel band" id="t4" hidden>
-  <h2>問卷題目與得分<small>每一題問什麼、怎麼計分、各島得幾分</small></h2>
-  <p class="note" style="margin-top:0">格子內是把三家業者的填答合併成一個結果後，各島在這一題的分數（0～1，1 為滿分，越高表示韌性越好）。D2 的題目例外，格子內是現有的線路條數。「不適用」表示三家業者在該島都沒有這項設施，這一題不列入構面（評分的面向）的平均。</p>
+  <h2>問卷題目與得分<small>各題內容、計分方式與各島得分</small></h2>
+  <p class="note" style="margin-top:0">各島下方的數字，是三家業者填答合併後該島在這一題的分數（0～1，1 為滿分，越高表示韌性越好）；D2 的題目則顯示現有線路條數。「不適用」表示三家業者在該島都沒有這項設施，或依填答不納入計算，這一題不列入構面平均。</p>
   <div class="isl" id="dimbtn"></div>
   <div id="qlist"></div>
 </div>
@@ -263,25 +253,46 @@ td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:li
 </div>
 
 <div class="panel band" id="t6" hidden>
-  <h2>九大推動方向<small>各方向目前失去多少分、哪些島最需要補強</small></h2>
+  <h2>九大推動方向<small>各方向的失分，以及最需要補強的島</small></h2>
   <p class="rklead" id="lead6"></p>
   <label class="chk"><input type="checkbox" class="exc" id="exc6">不計入 12 島共通的兩項缺口：1-3 雲端核網、3-4 可攜式衛星終端</label>
-  <p class="note" style="margin-top:0">把「各島失分原因」的每一題歸到一個最相關的推動方向，再加總 12 島的失分。失分越多，表示這個方向可以改善的空間越大。失分依目前的權重估算；題目與方向的對應是初步歸類。題目內容見「問卷題目與得分」。「補強後的作用」依主要、替代、應變、緊急四層備援（PACE）的概念說明。</p>
-  <div class="scroll"><table id="ptbl"><thead><tr><th class="l">推動方向</th><th class="l">補強後的作用</th><th class="l">對應的問卷題目</th><th>12 島合計失分</th><th>有幾島在這個方向<br>失分最多</th><th class="l">失分最多的島</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:0">將「各島失分原因」的每一題歸入最相關的一個推動方向，再加總 12 島的失分。失分越多，表示這個方向的改善空間越大。失分依目前的權重估算；題目與方向的對應是初步歸類。題目內容見「問卷題目與得分」。「補強後的作用」依主要、替代、應變、緊急四層備援（PACE）的概念說明。</p>
+  <div class="scroll"><table id="ptbl"><thead><tr><th class="l">推動方向</th><th class="l">補強後的作用</th><th class="l">對應的問卷題目</th><th>12 島合計失分</th><th>以此方向失分<br>最多的島數</th><th class="l">失分最多的島</th></tr></thead><tbody></tbody></table></div>
   <section style="margin-top:30px"><h2>各島在各推動方向失去的分數</h2>
   <div class="scroll"><table id="pmat"><thead></thead><tbody></tbody></table></div>
   <p class="note">紅字為單一方向失分 3 分以上。方向 4「關鍵地點通訊韌性強化」在問卷中沒有直接對應的題目，因此不列；不列不代表沒有缺口。</p></section>
 </div>
 
+<div class="panel band" id="t8" hidden>
+  <h2>版本儲存<small>計分參數、聯外線路需求與災害風險的設定，會一併存入同一個版本</small></h2>
+  <div class="setb">
+    <div class="setr"><label class="setl"><span>使用的版本</span><select id="ver"></select></label>
+    <button id="vundo" type="button">放棄調整</button><button id="vprev" type="button" hidden>取回上次未儲存的調整</button></div>
+    <p id="vstate" role="status"></p>
+    <div class="setr"><label class="setl"><span>將目前的設定儲存為新版本</span><input id="vname" type="text" maxlength="60" placeholder="輸入版本名稱，例如 v1224-1"></label>
+    <button id="vsave" type="button">儲存於此瀏覽器</button></div>
+    <p id="copied" role="status"></p>
+    <details><summary>其他：複製、匯出、匯入、刪除版本</summary><div class="setr" style="margin:8px 0"><button id="copy" type="button">複製設定</button><button id="vtxt" type="button">匯出 txt</button><button id="vdel" type="button">刪除目前選取的版本</button></div>
+    <textarea id="vin" rows="3" aria-label="要匯入的設定" placeholder="貼上「複製設定」得到的文字"></textarea><button id="vimp" type="button">匯入並套用</button></details>
+  </div>
+  <h2>各頁設定的狀態</h2>
+  <div class="scroll"><table id="verT" style="max-width:860px"><thead><tr><th class="l">設定</th><th class="l">調整位置</th><th class="l">與所選版本比較</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
+  <p class="note">在各頁調整後，所有分頁會立即依新設定更新；確認後，再到本頁一次存成新版本，三項設定會一併儲存。</p>
+</div>
+
 <div class="panel band" id="t7" hidden>
   <div id="risk" class="prose"></div>
+  <div id="rkAdj" hidden><div class="pst" data-pst="risk" role="status"></div><div class="rkset">
+  <div class="rkside"><h2>各島結果<small>調整後立即更新</small></h2><div class="rktry" id="rkTry"></div><div class="scroll" id="rkOv"></div><p class="note" id="rkOvN"></p></div>
+  <div class="rksec"><div id="rkSet"></div></div></div></div>
 </div>
 <script>
 const LOCKED=true;
-const OFFICIAL={"name": "v1223-1", "cfg": {"d3w": 0.75, "d4s": 0.5, "d64T": 3, "d6at": 0.8, "d6low": 0.8, "ex65": true, "hsbf": 0.6, "mm64": true, "p110": 0.8, "p111a": 0.6, "p111b": 0.8, "p116a": 0.8, "p116b": 0.7, "p116c": 0.6, "p14": 0.6, "p16": 0.8, "p19a": 0.6, "p19b": 0.9, "pEither": 0.6, "partial": 0.6, "wOther": 0.6, "wSame": 0.6, "wTW": 1}, "rules": [["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", true, 1, 1, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 0, 2, 0, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 0, 2, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", true, 1, 1, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 0, 2, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 0, 0, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 0, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 0, 2, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 0, 2, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 0, 0, 2, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 0, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]]};
-const D={"isl": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ", "Ｃ", "Ｊ", "Ｌ", "Ｄ", "Ｆ", "Ｇ", "Ｅ"], "short": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ", "Ｃ", "Ｊ", "Ｌ", "Ｄ", "Ｆ", "Ｇ", "Ｅ"], "pop": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "items": {"1-1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-3": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "1-4": [1.0, 0.0, 0.0, 1.0, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.0], "1-6": [1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "1-7": [0.5, 1.0, 1.0, 0.5, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-9": [1.0, 1.0, 0.8, 1.0, 1.0, 0.6, 0.6, 0.6, 0.6, 1.0, 1.0, 1.0], "1-10": [1.0, 1.0, 0.5, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0], "1-11": [1.0, 0.66, 0.66, 1.0, 1.0, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 1.0], "1-12": [1.0, 0.66, 0.66, 1.0, 0.66, 0.0, 0.0, 0.0, 0.0, 0.66, 0.66, 1.0], "1-14": [0.0975, 0.3656, 0.0, 0.0573, 0.3847, 0.0933, 0.4574, 0.2162, 0.1989, 0.4331, 1.0, 0.0581], "1-16": [0.6633, 0.6633, 0.55, 0.6633, 0.6633, 0.6633, 0.55, 0.55, 0.6633, 0.55, 0.7733, 0.33], "1-17": [0.7767, 0.7767, 0.6633, 0.6633, 0.7767, 0.7767, 0.7767, 0.6633, 0.7767, 0.7767, 0.7767, 0.6633], "3-1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "3-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "3-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0], "3-4": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "4-1-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-7": [0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-8": [0.8, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-9": [0.8, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-10": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-7": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0], "4-2-8": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0], "4-2-9": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0], "4-2-10": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-1": [0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667], "5-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.6667, 0.6667, 1.0], "5-3": [0.6667, 0.6667, 0.6667, 1.0, 1.0, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 1.0], "5-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-6": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-7": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "6-1": [0.8, null, null, 0.8, null, 0.6, 0.7417, 1.0, 0.6, null, null, 1.0], "6-2": [0.825, 1.0, 1.0, 0.6667, 0.8417, 0.6, 0.7417, 1.0, 0.6, 0.7833, 1.0, 1.0], "6-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "6-4": [0.4457, 1.0, 1.0, 0.3171, 0.4629, 0.2571, 0.3771, 1.0, 0.2571, 0.4114, 1.0, 1.0], "6-5": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "6-6": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}, "dim": {"1-1": "D1", "1-2": "D1", "1-3": "D1", "1-4": "D1", "1-6": "D1", "1-7": "D1", "1-9": "D1", "1-10": "D1", "1-11": "D1", "1-12": "D1", "1-14": "D1", "1-16": "D1", "1-17": "D1", "3-1": "D3", "3-2": "D3", "3-3": "D3", "3-4": "D3", "4-1-2": "D4", "4-1-3": "D4", "4-1-4": "D4", "4-1-5": "D4", "4-1-7": "D4", "4-1-8": "D4", "4-1-9": "D4", "4-1-10": "D4", "4-2-2": "D4", "4-2-3": "D4", "4-2-4": "D4", "4-2-5": "D4", "4-2-7": "D4", "4-2-8": "D4", "4-2-9": "D4", "4-2-10": "D4", "5-1": "D5", "5-2": "D5", "5-3": "D5", "5-4": "D5", "5-5": "D5", "5-6": "D5", "5-7": "D5", "6-1": "D6", "6-2": "D6", "6-3": "D6", "6-4": "D6", "6-5": "D6", "6-6": "D6"}, "label": {"1-1": "貴公司在該島之4G以上行動網路人口涵蓋率是否達95%（頻率使用費…", "1-2": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，可否被其他實體…", "1-3": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，是否有雲端核網…", "1-4": "貴公司在該島有幾座海纜登陸站以外之關鍵基礎設施電信傳輸機房（包含…", "1-6": "若上述電信傳輸機房遭破壞導致服務中斷，可否被其他機房接手替代主要…", "1-7": "若該區規模最大或層級最高機房之主要傳輸設備受損無法修復，必須更換…", "1-9": "該區（島內）規模最大的任兩座電信傳輸機房實體骨幹鏈路數為何？", "1-10": "若該區（島內）容量最大的單一骨幹鏈路因外力發生單點中斷，仍可維持…", "1-11": "主用與備援鏈路實體分離比例為何？", "1-12": "承上題，實體分離的備援鏈路中，有多少長度比例是用不同管道、橋梁、…", "1-14": "貴公司於該島現有幾座定點式高抗災基地臺？（數量須包含政府補助建置…", "1-16": "依網路配置與需求評估，該島「全新建置」定點式高抗災基地臺（不含既…", "1-17": "綜合網路配置、通訊需求及地點條件，該島將現有一般基地臺「改建」為…", "3-1": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成衛星行動…", "3-2": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成可攜式衛…", "3-3": "極端情境下，若須於24小時內完成調度，以衛星行動基地臺車維持本區…", "3-4": "極端情境下，若須於24小時內完成調度，以可攜式衛星終端設備維持本…", "4-1-2": "固網的可歸責的重大通訊中斷事件共發生幾次？", "4-1-3": "固網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "4-1-4": "固網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何…", "4-1-5": "固網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損…", "4-1-7": "固網的不可歸責的重大通訊中斷事件共發生幾次？", "4-1-8": "固網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少…", "4-1-9": "固網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為…", "4-1-10": "固網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時…", "4-2-2": "行網的可歸責的重大通訊中斷事件共發生幾次？", "4-2-3": "行網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "4-2-4": "行網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何…", "4-2-5": "行網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損…", "4-2-7": "行網的不可歸責的重大通訊中斷事件共發生幾次？", "4-2-8": "行網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少…", "4-2-9": "行網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為…", "4-2-10": "行網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時…", "5-1": "貴公司營運持續管理計畫（Business Continuity …", "5-2": "營運持續管理計畫是否包含複合災害情境，以在最壞的情況下對應多種危…", "5-3": "該島所適用之營運持續管理計畫，是否詳細說明該島覆蓋地區與網路承載…", "5-4": "該年度期間內（2025年7月1日至2026年6月30日）發生電信…", "5-5": "該年度期間內（2025年7月1日至2026年6月30日）因事故或…", "5-6": "是否對當地社區及第一線工作人員進行有關緊急應變通信設備使用與維護…", "5-7": "在平時或應急需使用的資訊通信技術中，是否已確定緊急情況下的特殊措…", "6-1": "該島關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）…", "6-2": "該島非關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電…", "6-3": "當發生災害或通訊中斷時，該島是否具常備之可攜式發電機，或能於24…", "6-4": "在運輸中斷且無法補充燃料與電池的極端情境下，若僅維持民眾基本維生…", "6-5": "自行儲備之備用供電或油料不足時，是否有跟外部合約廠商（如中油）簽…", "6-6": "該年度期間內（2025年7月1日至2026年6月30日），該島受…"}, "op": {"1-16": [[1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.66], [0.66, 0.33, 0.0]], "1-17": [[1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33]]}, "hsb": [[0.11574445590839035, 0, 0], [0.2742259174311927, 0, 0], [0.0, 0, 0], [0.06822612858229775, 0, 0], [0.3709281282316442, 0, 0], [0.13996195493122623, 0, 0], [0.5145239376008607, 0, 0], [0.4865208545269583, 0, 0], [0.22379503977538606, 0, 0], [0.7795436022819886, 0, 0], [1.0, 0, 0], [0.13077659283565765, 0, 0]], "hours": {"6-1": [120.0, null, null, 120.0, null, 72.0, 106.0, 168.0, 72.0, null, null, 168.0], "6-2": [126.0, 168.0, 168.0, 88.0, 130.0, 72.0, 106.0, 168.0, 72.0, 116.0, 168.0, 168.0], "6-4": [5.2, 7.0, 7.0, 3.7, 5.4, 3.0, 4.4, 7.0, 3.0, 4.8, 7.0, 7.0]}, "rules": [["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", false, 0, 0, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 2, 0, 1, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 2, 0, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", false, 0, 0, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 2, 0, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 1, 2, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 2, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 2, 0, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 2, 0, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 1, 2, 0, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 0, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]]};
+const OFFICIAL={"name": "v1223-3", "cfg": {"partial": 0.6, "wTW": 1, "wSame": 0.6, "wOther": 0.6, "pEither": 0.6, "p14": 0.6, "p16": 0.8, "p19a": 0.6, "p19b": 0.9, "p110": 0.8, "p111a": 0.6, "p111b": 0.8, "p116a": 0.8, "p116b": 0.7, "p116c": 0.6, "hsbf": 0.6, "d6at": 0.8, "d6low": 0.8, "d64T": 3, "mm64": true, "d3w": 0.75, "d4s": 0.5, "ex65": true}, "rules": [["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", true, 1, 1, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 0, 2, 0, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 0, 2, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", true, 1, 1, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 0, 2, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 0, 0, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 0, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 0, 2, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 0, 2, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 0, 0, 2, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 0, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]], "risk": {"v": 9, "ew": 20, "vw": {"ty": [3, 2, 1, 0, 1, 3], "eq": [3, 0, 1, 0, 1, 2], "ca": [0, 3, 1, 0, 0, 0]}, "weak": [6, 12], "ex": {"ty": ["1-1", "1-2", "1-3", "1-16", "1-17", "5-3", "5-4", "5-5", "5-7", "6-6"], "eq": ["1-1", "1-2", "1-3", "1-16", "1-17", "5-3", "5-4", "5-5", "5-7", "6-6"], "ca": []}, "dims": {"ty": [1, 1, 1, 0, 1, 1], "eq": [1, 0, 1, 0, 1, 1], "ca": [0, 1, 1, 0, 0, 0]}, "cut": {"vty": [98, 91, 84, 77], "veq": [98, 91, 84, 77], "vca": [95, 90, 85, 80]}, "risk": [6, 12]}};
+const D={"isl": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ", "Ｃ", "Ｊ", "Ｌ", "Ｄ", "Ｆ", "Ｇ", "Ｅ"], "short": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ", "Ｃ", "Ｊ", "Ｌ", "Ｄ", "Ｆ", "Ｇ", "Ｅ"], "pop": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "items": {"1-1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-3": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "1-4": [1.0, 0.0, 0.0, 1.0, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.0], "1-6": [1.0, null, null, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null], "1-7": [1, null, null, 1, 1, 1, 1, 1, 1, 1, 1, null], "1-9": [1.0, 1.0, 0.8, 1.0, 1.0, 0.6, 0.6, 0.6, 0.6, 1.0, 1.0, 1.0], "1-10": [1.0, 1.0, 0.5, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0], "1-11": [1.0, 0.66, 0.66, 1.0, 1.0, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 1.0], "1-12": [1.0, 0.66, 0.66, 1.0, 0.66, 0.0, 0.0, 0.0, 0.0, 0.66, 0.66, 1.0], "1-14": [0.0975, 0.3656, 0.0, 0.0573, 0.3847, 0.0933, 0.4574, 0.2162, 0.1989, 0.4331, 1.0, 0.0581], "1-16": [0.6633, 0.6633, 0.55, 0.6633, 0.6633, 0.6633, 0.55, 0.55, 0.6633, 0.55, 0.7733, 0.33], "1-17": [0.7767, 0.7767, 0.6633, 0.6633, 0.7767, 0.7767, 0.7767, 0.6633, 0.7767, 0.7767, 0.7767, 0.6633], "3-1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "3-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "3-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0], "3-4": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "4-1-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-7": [0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-8": [0.8, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-9": [0.8, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-10": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-7": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0], "4-2-8": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0], "4-2-9": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0], "4-2-10": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-1": [0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667], "5-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.6667, 0.6667, 1.0], "5-3": [0.6667, 0.6667, 0.6667, 1.0, 1.0, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 1.0], "5-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-6": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-7": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "6-1": [0.8, null, null, 0.8, null, 0.6, 0.7417, 1.0, 0.6, null, null, 1.0], "6-2": [0.825, 1.0, 1.0, 0.6667, 0.8417, 0.6, 0.7417, 1.0, 0.6, 0.7833, 1.0, 1.0], "6-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "6-4": [0.4457, 1.0, 1.0, 0.3171, 0.4629, 0.2571, 0.3771, 1.0, 0.2571, 0.4114, 1.0, 1.0], "6-5": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "6-6": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}, "dim": {"1-1": "D1", "1-2": "D1", "1-3": "D1", "1-4": "D1", "1-6": "D1", "1-7": "D1", "1-9": "D1", "1-10": "D1", "1-11": "D1", "1-12": "D1", "1-14": "D1", "1-16": "D1", "1-17": "D1", "3-1": "D3", "3-2": "D3", "3-3": "D3", "3-4": "D3", "4-1-2": "D4", "4-1-3": "D4", "4-1-4": "D4", "4-1-5": "D4", "4-1-7": "D4", "4-1-8": "D4", "4-1-9": "D4", "4-1-10": "D4", "4-2-2": "D4", "4-2-3": "D4", "4-2-4": "D4", "4-2-5": "D4", "4-2-7": "D4", "4-2-8": "D4", "4-2-9": "D4", "4-2-10": "D4", "5-1": "D5", "5-2": "D5", "5-3": "D5", "5-4": "D5", "5-5": "D5", "5-6": "D5", "5-7": "D5", "6-1": "D6", "6-2": "D6", "6-3": "D6", "6-4": "D6", "6-5": "D6", "6-6": "D6"}, "label": {"1-1": "貴公司在該島之4G以上行動網路人口涵蓋率是否達95%（頻率使用費…", "1-2": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，可否被其他實體…", "1-3": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，是否有雲端核網…", "1-4": "貴公司在該島有幾座海纜登陸站以外之關鍵基礎設施電信傳輸機房（包含…", "1-6": "若上述電信傳輸機房遭破壞導致服務中斷，可否被其他機房接手替代主要…", "1-7": "若該區規模最大或層級最高機房之主要傳輸設備受損無法修復，必須更換…", "1-9": "該區（島內）規模最大的任兩座電信傳輸機房實體骨幹鏈路數為何？", "1-10": "若該區（島內）容量最大的單一骨幹鏈路因外力發生單點中斷，仍可維持…", "1-11": "主用與備援鏈路實體分離比例為何？", "1-12": "承上題，實體分離的備援鏈路中，有多少長度比例是用不同管道、橋梁、…", "1-14": "貴公司於該島現有幾座定點式高抗災基地臺？（數量須包含政府補助建置…", "1-16": "依網路配置與需求評估，該島「全新建置」定點式高抗災基地臺（不含既…", "1-17": "綜合網路配置、通訊需求及地點條件，該島將現有一般基地臺「改建」為…", "3-1": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成衛星行動…", "3-2": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成可攜式衛…", "3-3": "極端情境下，若須於24小時內完成調度，以衛星行動基地臺車維持本區…", "3-4": "極端情境下，若須於24小時內完成調度，以可攜式衛星終端設備維持本…", "4-1-2": "固網的可歸責的重大通訊中斷事件共發生幾次？", "4-1-3": "固網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "4-1-4": "固網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何…", "4-1-5": "固網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損…", "4-1-7": "固網的不可歸責的重大通訊中斷事件共發生幾次？", "4-1-8": "固網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少…", "4-1-9": "固網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為…", "4-1-10": "固網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時…", "4-2-2": "行網的可歸責的重大通訊中斷事件共發生幾次？", "4-2-3": "行網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "4-2-4": "行網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何…", "4-2-5": "行網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損…", "4-2-7": "行網的不可歸責的重大通訊中斷事件共發生幾次？", "4-2-8": "行網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少…", "4-2-9": "行網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為…", "4-2-10": "行網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時…", "5-1": "貴公司營運持續管理計畫（Business Continuity …", "5-2": "營運持續管理計畫是否包含複合災害情境，以在最壞的情況下對應多種危…", "5-3": "該島所適用之營運持續管理計畫，是否詳細說明該島覆蓋地區與網路承載…", "5-4": "該年度期間內（2025年7月1日至2026年6月30日）發生電信…", "5-5": "該年度期間內（2025年7月1日至2026年6月30日）因事故或…", "5-6": "是否對當地社區及第一線工作人員進行有關緊急應變通信設備使用與維護…", "5-7": "在平時或應急需使用的資訊通信技術中，是否已確定緊急情況下的特殊措…", "6-1": "該島關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）…", "6-2": "該島非關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電…", "6-3": "當發生災害或通訊中斷時，該島是否具常備之可攜式發電機，或能於24…", "6-4": "在運輸中斷且無法補充燃料與電池的極端情境下，若僅維持民眾基本維生…", "6-5": "自行儲備之備用供電或油料不足時，是否有跟外部合約廠商（如中油）簽…", "6-6": "該年度期間內（2025年7月1日至2026年6月30日），該島受…"}, "op": {"1-16": [[1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.66], [0.66, 0.33, 0.0]], "1-17": [[1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33]]}, "hsb": [[0.11574445590839035, 0, 0], [0.2742259174311927, 0, 0], [0.0, 0, 0], [0.06822612858229775, 0, 0], [0.3709281282316442, 0, 0], [0.13996195493122623, 0, 0], [0.5145239376008607, 0, 0], [0.4865208545269583, 0, 0], [0.22379503977538606, 0, 0], [0.7795436022819886, 0, 0], [1.0, 0, 0], [0.13077659283565765, 0, 0]], "hours": {"6-1": [120.0, null, null, 120.0, null, 72.0, 106.0, 168.0, 72.0, null, null, 168.0], "6-2": [126.0, 168.0, 168.0, 88.0, 130.0, 72.0, 106.0, 168.0, 72.0, 116.0, 168.0, 168.0], "6-4": [5.2, 7.0, 7.0, 3.7, 5.4, 3.0, 4.4, 7.0, 3.0, 4.8, 7.0, 7.0]}, "rules": [["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", false, 0, 0, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 2, 0, 1, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 2, 0, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", false, 0, 0, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 2, 0, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 1, 2, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 2, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 2, 0, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 2, 0, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 1, 2, 0, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 0, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]], "cnt": {"4-1-2": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "4-1-7": [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], "4-2-2": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "4-2-7": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0]}};
 const EXT={"events": [{"date": "2016", "isl": ["Ｇ", "Ｆ"], "type": "強烈颱風"}, {"date": "2016", "isl": ["Ｈ"], "type": "豪雨／暴洪"}, {"date": "2016", "isl": ["Ｂ", "Ｉ"], "type": "強烈颱風"}, {"date": "2016", "isl": ["Ｅ"], "type": "強烈颱風"}, {"date": "2016", "isl": ["Ａ", "Ｈ", "Ｋ"], "type": "中度颱風"}, {"date": "2017", "isl": ["Ｅ"], "type": "中度颱風（雙颱）"}, {"date": "2018", "isl": ["Ｄ", "Ｃ"], "type": "強烈颱風"}, {"date": "2018", "isl": ["Ａ"], "type": "淺層地震"}, {"date": "2021", "isl": ["Ｃ", "Ｊ", "Ｌ", "Ｄ"], "type": "海纜障礙"}, {"date": "2022", "isl": ["Ｃ", "Ｊ", "Ｌ", "Ｄ"], "type": "海纜全斷"}, {"date": "2022", "isl": ["Ａ"], "type": "強震波及"}, {"date": "2023", "isl": ["Ｃ", "Ｊ", "Ｌ", "Ｄ"], "type": "海纜雙斷"}, {"date": "2023", "isl": ["Ｆ"], "type": "淺層地震"}, {"date": "2023", "isl": ["Ｂ", "Ｉ"], "type": "中度颱風"}, {"date": "2023", "isl": ["Ａ", "Ｈ", "Ｋ"], "type": "中度颱風"}, {"date": "2023", "isl": ["Ｇ", "Ｆ"], "type": "中度颱風"}, {"date": "2023", "isl": ["Ｆ"], "type": "中度颱風"}, {"date": "2024", "isl": ["Ｅ"], "type": "電網過載停電"}, {"date": "2024", "isl": ["Ａ"], "type": "中度颱風"}, {"date": "2024", "isl": ["Ｅ"], "type": "強烈颱風"}, {"date": "2024", "isl": ["Ｆ", "Ｇ", "Ｃ", "Ｄ"], "type": "強烈颱風"}, {"date": "2025", "isl": ["Ｃ", "Ｊ", "Ｌ", "Ｄ"], "type": "海纜雙斷"}, {"date": "2025", "isl": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ"], "type": "海纜全斷"}, {"date": "2025", "isl": ["Ｈ", "Ｋ", "Ｆ", "Ｂ", "Ｉ"], "type": "中度颱風＋豪雨"}, {"date": "2025", "isl": ["Ｆ", "Ｇ"], "type": "中度颱風"}, {"date": "2026", "isl": ["Ｇ", "Ｆ"], "type": "淺層地震"}, {"date": "2026", "isl": ["Ｆ", "Ｅ"], "type": "強烈颱風"}]};
 const QDATA={"1-1": {"text": "貴公司在該島之4G以上行動網路人口涵蓋率是否達95%（頻率使用費折扣標準）？", "form": "是／否", "merge": "取最佳 (只要有一家業者達到 95%，就算達到)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "1-2": {"text": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，可否被其他實體核網機房接手替代主要流量處理功能？", "form": "單選題", "merge": "取最佳 (只要有一家業者有備援核網機房，就算有)", "std": "（0、0.8、1）", "opts": "(1) 無法藉由其他機房替代、(2) 有1個備援機房可替代、(3) 有2個以上備援機房可替代", "raw": []}, "1-3": {"text": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，是否有雲端核網可接手替代維持必要流量處理功能？", "form": "單選題", "merge": "取最佳 (只要有一家業者有雲端核網，就算有)", "std": "（0、0.8、1）", "opts": "(1)無雲端核網可替代、(2)僅部分核網功能上雲，部分替代、 (3)有雲端核網，緊急時刻可接手替代維持必要流量處理功能", "raw": []}, "1-4": {"text": "貴公司在該島有幾座海纜登陸站以外之關鍵基礎設施電信傳輸機房（包含使用同企業集團機房）？", "form": "數值", "merge": "加總 (三家在該島的機房總數)", "std": "分級(0 個=0、1 個=0.8、2 個以上=1)", "opts": "", "raw": []}, "1-6": {"text": "若上述電信傳輸機房遭破壞導致服務中斷，可否被其他機房接手替代主要流量處理功能？", "form": "單選題", "merge": "取最佳 (該島災時備援條件最好的業者)", "std": "（0、0.8、1）", "opts": "(1) 無法藉由其他機房替代、(2) 有1個備援機房可替代、(3) 有2個以上備援機房可替代", "raw": []}, "1-7": {"text": "若該區規模最大或層級最高機房之主要傳輸設備受損無法修復，必須更換時，預估恢復正常服務平均所需時間屬於下列哪一級距？", "form": "單選題", "merge": "取最差 (該島災時最長的平均恢復時間)", "std": "（1、0.75、0.5、0.25、0）", "opts": "(1) 未達4小時、(2) 4小時～未達12小時、(3) 12小時～未達48小時、(4) 48小時～未達72小時、(5) 72小時以上 此級距參考各行動網路業者之行動寬頻服務契約", "raw": []}, "1-9": {"text": "該區（島內）規模最大的任兩座電信傳輸機房實體骨幹鏈路數為何？", "form": "單選題", "merge": "取最佳", "std": "（0、0.8、0.9、1）", "opts": "(1) 該區(島內)僅一座以下電信傳輸機房、(2) 1條、(3) 2-3條、(4) 4條以上", "raw": []}, "1-10": {"text": "若該區（島內）容量最大的單一骨幹鏈路因外力發生單點中斷，仍可維持的容量比例為何？", "form": "單選題", "merge": "取最佳", "std": "（1、0.8、0）", "opts": "(1) 幾乎可完全維持不受影響、(2) 影響不超過50%、(3) 影響超過50%", "raw": []}, "1-11": {"text": "主用與備援鏈路實體分離比例為何？", "form": "單選題", "merge": "取最佳", "std": "（0、0.6、0.8、1）", "opts": "(1) 未達25%、(2) 25%～未達50%、(3) 50%～未達90%、(4) 90%以上", "raw": []}, "1-12": {"text": "承上題，實體分離的備援鏈路中，有多少長度比例是用不同管道、橋梁、隧道？", "form": "單選題", "merge": "取最佳", "std": "（0、0.6、0.8、1）", "opts": "(1) 未達25%、(2) 25%～未達50%、(3) 50%～未達90%、(4) 90%以上", "raw": []}, "1-14": {"text": "貴公司於該島現有幾座定點式高抗災基地臺？（數量須包含政府補助建置及業者自行建置之定點式高亢災基地台）", "form": "數值", "merge": "取最大 (業者共用高抗災基地臺，取三家中座數最多者)", "std": "級距(0 座=0、1 座=0.8、2 座以上=1)", "opts": "", "raw": []}, "1-16": {"text": "依網路配置與需求評估，該島「全新建置」定點式高抗災基地臺（不含既有基地臺改建）的迫切程度屬於下列哪一級距？", "form": "單選題", "merge": "平均 (三業者平均的迫切程度)", "std": "（1、0.8、0.6、0）", "opts": "(1) 已完備，現階段無需求、(2) 需求低，可列入長期規劃、(3) 有明確需求，宜於1-3年內辦理、 (4) 有1年內之立即需求，否則將影響災時通訊", "raw": []}, "1-17": {"text": "綜合網路配置、通訊需求及地點條件，該島將現有一般基地臺「改建」為定點式高抗災基地臺的迫切程度屬於下列哪一級距？", "form": "單選題", "merge": "平均 (三業者平均的迫切程度)", "std": "（1、0.8、0.6、0）", "opts": "(1) 已完備，現階段無需求、(2) 需求低，可列入長期規劃、(3) 有明確需求，宜於1-3年內辦理、 (4) 有1年內之立即需求，否則將影響災時通訊", "raw": []}, "3-1": {"text": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成衛星行動基地臺車的調度？", "form": "是／否", "merge": "取最佳 (災時用戶可改用其他業者的網路，只要有一家做得到，就代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-2": {"text": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成可攜式衛星終端設備的調度？", "form": "是／否", "merge": "取最佳 (災時用戶可改用其他業者的網路，只要有一家做得到，就代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-3": {"text": "極端情境下，若須於24小時內完成調度，以衛星行動基地臺車維持本區域內具通訊服務之各離島用戶基本維生需求，貴公司衛星行動基地臺車數量是否足夠？", "form": "是／否", "merge": "取最佳 (災時用戶可改用其他業者的網路，只要有一家做得到，就代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-4": {"text": "極端情境下，若須於24小時內完成調度，以可攜式衛星終端設備維持本區域內具通訊服務之各離島用戶基本維生需求，貴公司可攜式衛星終端設備數量是否足夠？", "form": "是／否", "merge": "取最佳 (災時用戶可改用其他業者的網路，只要有一家做得到，就代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "4-1-2": {"text": "固網的可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-1-3": {"text": "固網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最差 (平均恢復時間最長的業者)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-4": {"text": "固網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最差 (該島恢復最久的單次事件)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-5": {"text": "固網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最差 (該島用戶小時損失最大的單次事件)", "std": "Min-Max", "opts": "", "raw": []}, "4-1-7": {"text": "固網的不可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-1-8": {"text": "固網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最差 (平均恢復時間最長的業者)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-9": {"text": "固網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最差 (該島恢復最久的單次事件)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-10": {"text": "固網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最差 (該島用戶小時損失最大的單次事件)", "std": "Min-Max", "opts": "", "raw": []}, "4-2-2": {"text": "行網的可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-2-3": {"text": "行網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最差 (平均恢復時間最長的業者)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-4": {"text": "行網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最差 (該島恢復最久的單次事件)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-5": {"text": "行網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最差 (該島用戶小時損失最大的單次事件)", "std": "Min-Max", "opts": "", "raw": []}, "4-2-7": {"text": "行網的不可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-2-8": {"text": "行網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最差 (平均恢復時間最長的業者)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-9": {"text": "行網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最差 (該島恢復最久的單次事件)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-10": {"text": "行網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最差 (該島用戶小時損失最大的單次事件)", "std": "Min-Max", "opts": "", "raw": []}, "5-1": {"text": "貴公司營運持續管理計畫（Business Continuity Plan, BCP）是否針對本區曾經或經常發生的災害類型規劃因應作為？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-2": {"text": "營運持續管理計畫是否包含複合災害情境，以在最壞的情況下對應多種危害？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-3": {"text": "該島所適用之營運持續管理計畫，是否詳細說明該島覆蓋地區與網路承載能力、特殊優先服務等情形？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-4": {"text": "該年度期間內（2025年7月1日至2026年6月30日）發生電信中斷事故或執行跨媒介備援切換演練，切換啟動任一備援傳輸系統（如微波、衛星等備援機制）的次數為何？", "form": "數值", "merge": "取最佳  (該島只要有一業者演練一次，就代表全島有演練過)", "std": "是否(是=1、否=0)  (只要有演練過就是1，否則為0)", "opts": "", "raw": []}, "5-5": {"text": "該年度期間內（2025年7月1日至2026年6月30日）因事故或演練，實際發生服務優先級切換的次數為何？", "form": "數值", "merge": "取最佳  (該島只要有一業者演練一次，就代表全島有演練過)", "std": "是否(是=1、否=0)  (只要有演練過就是1，否則為0)", "opts": "", "raw": []}, "5-6": {"text": "是否對當地社區及第一線工作人員進行有關緊急應變通信設備使用與維護的培訓，並確保當地第一線應變者知道預先設置的設備存放位置？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-7": {"text": "在平時或應急需使用的資訊通信技術中，是否已確定緊急情況下的特殊措施，包括確定要更換的設備、在需要時快速採購設備的來源、確定冗餘的備用系統以及物流能力？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "6-1": {"text": "該島關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）平均可持續正常傳輸供電之時數為何？", "form": "數值", "merge": "取最佳", "std": "0 小時=0；未達 72 小時=0.9×時數÷72；達 72 小時=0.9；超過依最大值加至 1", "opts": "", "raw": []}, "6-2": {"text": "該島非關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）平均可持續正常傳輸供電之時數為何？", "form": "數值", "merge": "取最佳", "std": "0 小時=0；未達 72 小時=0.9×時數÷72；達 72 小時=0.9；超過依最大值加至 1", "opts": "", "raw": []}, "6-3": {"text": "當發生災害或通訊中斷時，該島是否具常備之可攜式發電機，或能於24小時內完成可攜式發電機之調度？", "form": "是／否", "merge": "取最佳", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "6-4": {"text": "在運輸中斷且無法補充燃料與電池的極端情境下，若僅維持民眾基本維生通訊，貴公司既有自備電力及油料（不含外部廠商）預估可支撐該島通訊運作幾日？", "form": "數值", "merge": "取最佳", "std": "0 日=0；未達 3 日=0.9×日數÷3；達 3 日=1（12 島最大值即 3 日）", "opts": "", "raw": []}, "6-5": {"text": "自行儲備之備用供電或油料不足時，是否有跟外部合約廠商（如中油）簽訂額外的優先供應協議？", "form": "是／否", "merge": "—", "std": "不計分", "opts": "", "raw": []}, "6-6": {"text": "該年度期間內（2025年7月1日至2026年6月30日），該島受通報之通訊中斷事件中，肇因為電力中斷之比例為何？", "form": "數值", "merge": "取最差", "std": "百分比尺度(0-100)", "opts": "", "raw": []}, "2-1-2": {"text": "該島與本島間，由貴公司建置可提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (三家在該島的海纜條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-1-7": {"text": "該島連線至臺灣本島間的微波路由總數？", "form": "數值", "merge": "加總 (三家在該島的微波條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-2-2": {"text": "該島與其他離島縣市間，由貴公司建置可提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (三家在該島的海纜條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-2-7": {"text": "該島連線至其他離島縣市間的微波路由總數？", "form": "數值", "merge": "加總 (三家在該島的微波條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-3-2": {"text": "該島與同縣之其他離島間，由貴公司建置可獨立提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (三家在該島的海纜條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-3-7": {"text": "該島與同縣之其他離島間微波路由總數？", "form": "數值", "merge": "加總 (三家在該島的微波條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}};
+for(const q in D.label)if(QDATA[q])D.label[q]=QDATA[q].text;
 const DIMS=['D1','D2','D3','D4','D5','D6'];
 const DNAME={D1:'網路基礎設施',D2:'聯外通訊',D3:'異質應變網路整合',D4:'服務可用性',D5:'營運持續管理',D6:'電力相依性'};
 const HUBS=['無','Ａ','Ｂ','Ｃ＋Ｄ'];
@@ -290,9 +301,6 @@ function remap(arr,keys,vals){return arr.map(v=>{if(v===null)return null;let k=0
 function dcor(x,y){const n=x.length;const A=v=>{const d=v.map(a=>v.map(b=>Math.abs(a-b)));const rm=d.map(r=>r.reduce((s,z)=>s+z,0)/n);const g=rm.reduce((s,z)=>s+z,0)/n;return d.map((r,i)=>r.map((z,j)=>z-rm[i]-rm[j]+g))};
   const a=A(x),b=A(y);let ab=0,aa=0,bb=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){ab+=a[i][j]*b[i][j];aa+=a[i][j]**2;bb+=b[i][j]**2}
   const den=Math.sqrt(aa*bb);return den===0?0:Math.sqrt(Math.max(ab,0)/den)}
-// D2：各島需求條數制（rules：[島,方向,納入,海纜需求,微波需求,路由合計需求,海纜現況,微波現況,轉接樞紐]）
-// 海纜、微波各需 1 條時（海纜需求＝微波需求＝1）：兩種都有＝1、只有其中一種＝c.pEither、都沒有＝0
-// 方向權重：對臺灣 c.wTW、對同縣 c.wSame、對他縣 c.wOther；島 D2＝各計分方向的加權平均
 const D2MIX='海纜與微波各 1 條';
 const d2Wt=(dir,c)=>({'對臺灣':c.wTW,'對同縣':c.wSame,'對他縣':c.wOther})[dir]??1;
 function d2Rules(rules,c){const p=c.partial;
@@ -318,7 +326,7 @@ function compute(D,c,rules){
   for(const q of['1-16','1-17'])it[q]=D.op[q].map(r=>mean(remap(r,[1,0.66,0.33,0],[1,c.p116a,c.p116b,c.p116c])));
   {const pc=D.hsb.map((r,i)=>Math.max(...r)/D.pop[i]);const pos=pc.filter(x=>x>0);const lo=Math.min(...pos),hi=Math.max(...pos);
    it['1-14']=pc.map(x=>x>0?c.hsbf+(1-c.hsbf)*(hi>lo?(x-lo)/(hi-lo):1):0)}
-  for(const q in it){const p=q.split('-');if(p[0]==='4'&&(p[2]==='2'||p[2]==='7'))it[q]=it[q].map(v=>v===null?null:Math.max(0,1-c.d4s*(v<0.5?1:0)))}
+  for(const q in it){const p=q.split('-');if(p[0]==='4'&&(p[2]==='2'||p[2]==='7'))it[q]=it[q].map((v,i)=>v===null?null:Math.max(0,1-c.d4s*D.cnt[q][i]))}
   for(const q of['6-1','6-2']){const h=D.hours[q],MX=Math.max(...h.filter(x=>x!==null));
     it[q]=h.map(x=>{if(x===null)return null;if(x<=0)return 0;if(x<72-1e-9)return c.d6low*x/72;if(MX<=72+1e-9)return 1;return c.d6at+(1-c.d6at)*(x-72)/(MX-72)})}
   const M64=Math.max(...D.hours['6-4'].filter(x=>x!==null));
@@ -346,28 +354,28 @@ function compute(D,c,rules){
       qs.forEach(q=>{const v=it[q][i];const lost=100*w[k]*(1-v)/qs.length;if(lost>1e-6)g.push({d,q,label:D.label[q],score:v,lost})})});
     return g.sort((a,b)=>b.lost-a.lost)});
   return {S,X,w,sd,it,rows,gaps}}
+const topTie=(a,v)=>a.filter((x,k)=>k<3||Math.abs(v(x)-v(a[2]))<0.005);
 const PRESET={partial:0.75,wTW:1,wSame:1,wOther:1,pEither:0.5,p14:0.8,p16:0.8,p19a:0.8,p19b:0.9,p110:0.8,p111a:0.6,p111b:0.8,p116a:0.8,p116b:0.6,p116c:0.4,hsbf:0.75,d6at:0.9,d6low:0.9,d64T:3,mm64:false,d3w:0.6,d4s:1,ex65:true};
 
 
 const KEYS=Object.keys(PRESET);
 const NS=['Ａ','Ｈ','Ｋ','Ｂ','Ｉ','Ｃ','Ｊ','Ｌ','Ｄ','Ｆ','Ｇ','Ｅ'];
 const CODE={'Ａ':'Ａ','Ｂ':'Ｂ','Ｃ':'Ｃ','Ｄ':'Ｄ','Ｅ':'Ｅ','Ｆ':'Ｆ','Ｇ':'Ｇ','Ｈ':'Ｈ','Ｉ':'Ｉ','Ｊ':'Ｊ','Ｋ':'Ｋ','Ｌ':'Ｌ'};
-
 let anon=false;
 const dn=s=>anon?(CODE[s]||s):s;
 const dh=h=>h==='無'?'無':h.split('＋').map(dn).join('＋');
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-if(LOCKED){const P=['cfg9','rules9','verSel9','vers9','pubv'],g=store.get,s=store.set;store.get=k=>P.includes(k)?null:g(k);store.set=(k,v)=>{if(!P.includes(k))s(k,v)}}
+{const P=['cfg9','rules9','verSel9','vers9','draft10','rk10'],g=store.get,s=store.set;store.get=k=>P.includes(k)?null:g(k);store.set=(k,v)=>{if(!P.includes(k))s(k,v)}}
 const FIXED={cfg:{...PRESET,d6at:0.8,d6low:0.8,d3w:0.75,d4s:0.5},rules:JSON.parse(JSON.stringify(D.rules))};
 const V1221_3={cfg:{...FIXED.cfg},rules:[["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", false, 0, 0, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 2, 0, 1, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 2, 0, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", false, 0, 0, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 2, 0, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 1, 1, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 2, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 2, 0, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 2, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 2, 0, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 2, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 1, 1, 2, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 2, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]]};
 const V1222_1={cfg:{...PRESET,partial:0.6,p14:0.6,p16:0.8,p19a:0.6,p19b:0.8,p110:0.8,p111a:0.6,p111b:0.8,p116a:0.8,p116b:0.7,p116c:0.6,hsbf:0.6,d6at:0.8,d6low:0.8,d64T:3,d3w:0.75,d4s:0.5,ex65:true},rules:JSON.parse(JSON.stringify(V1221_3.rules)).map(r=>r[0]==='Ｈ'&&r[1]==='對臺灣'?['Ｈ','對臺灣',true,0,0,2,0,1,'無']:(['Ｃ','Ｊ','Ｌ','Ｄ'].includes(r[0])?[r[0],r[1],r[2],r[3],r[4],0,r[6],r[7],r[8]]:r))};
 const V1222_4={cfg:{"d3w": 0.75, "d4s": 0.5, "d64T": 3, "d6at": 0.8, "d6low": 0.8, "ex65": true, "hsbf": 0.6, "p110": 0.8, "p111a": 0.6, "p111b": 0.8, "p116a": 0.8, "p116b": 0.7, "p116c": 0.6, "p14": 0.6, "p16": 0.8, "p19a": 0.6, "p19b": 0.9, "pEither": 0.6, "partial": 0.6, "wOther": 0.6, "wSame": 0.6, "wTW": 1},rules:[["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", true, 1, 1, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 0, 2, 0, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 0, 2, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", true, 1, 1, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 0, 2, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 0, 0, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 0, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 0, 2, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 0, 2, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 0, 0, 2, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 0, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]]};
+const V1223_3={cfg:{...V1222_4.cfg,mm64:true},rules:JSON.parse(JSON.stringify(V1222_4.rules))};
+const V1223_2={cfg:{...V1222_4.cfg,mm64:true},rules:JSON.parse(JSON.stringify(V1222_4.rules))};
 const V1223_1={cfg:{...V1222_4.cfg,mm64:true},rules:JSON.parse(JSON.stringify(V1222_4.rules))};
 const _D0=typeof OFFICIAL!=='undefined'?OFFICIAL:V1223_1;
-if(store.get('pubv')!==OFFICIAL.name){store.set('pubv',OFFICIAL.name);if(/^v122\d-\d+$/.test(store.get('verSel9')||'v1222-4'))['cfg9','rules9','verSel9'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
-let cfg={...PRESET,...(store.get('cfg9')||_D0.cfg)};
-let rules=store.get('rules9')||JSON.parse(JSON.stringify(_D0.rules));
-// 瀏覽器仍停在較早的固定版本時，只換一次到目前正式版本；自行命名的版本不受影響
+let cfg={...PRESET,..._D0.cfg};
+let rules=JSON.parse(JSON.stringify(_D0.rules));
 if(typeof OFFICIAL==='undefined'&&!store.get('mig5')){store.set('mig5',1);
   const P0={...PRESET,...V1222_4.cfg},same0=KEYS.every(k=>cfg[k]===P0[k])&&JSON.stringify(rules)===JSON.stringify(V1222_4.rules);
   if(['v1222-1','v1222-2','v1222-3'].includes(store.get('verSel9'))||[null,'v1222-4'].includes(store.get('verSel9'))&&same0){store.set('verSel9','v1223-1');cfg={...PRESET,...V1223_1.cfg};rules=JSON.parse(JSON.stringify(V1223_1.rules))}}
@@ -379,7 +387,7 @@ function bind(){KEYS.forEach(k=>{const el=$(k);if(!el)return;
   if(el.type==='checkbox'){el.checked=!!cfg[k];el.onchange=()=>{cfg[k]=el.checked;upd()};return}
   const n=$(k+'_n');el.value=cfg[k];n.value=cfg[k];
   el.oninput=()=>{cfg[k]=+el.value;n.value=el.value;upd()};
-  n.onchange=()=>{const v=Math.min(+n.max,Math.max(+n.min,+n.value||0));cfg[k]=v;el.value=v;n.value=v;upd()}})}
+  n.onchange=()=>{if(n.value.trim()===''||!isFinite(+n.value)){n.value=cfg[k];return}const v=Math.min(+n.max,Math.max(+n.min,+n.value||0));cfg[k]=v;el.value=v;n.value=v;upd()}})}
 function rulesTable(r){setTimeout(()=>reqTable(r));
   const tb=$('rtbl').tBodies[0];
   if(!tb.dataset.built){tb.innerHTML=rules.map((x,i)=>{const first=i===0||rules[i-1][0]!==x[0];
@@ -409,25 +417,25 @@ function reqTable(r){
 function d2Why(g){const x=g.d2,parts=[];
   const nm=['海纜','微波','路由合計'],hv=[x.have[0],x.have[1],x.have[0]+x.have[1]];
   const mx=x.items[D2MIX];if(mx!==undefined&&mx<1)parts.push(`海纜與微波各需 1 條，現有海纜 ${hv[0]} 條、微波 ${hv[1]} 條，得 ${f2(mx)} 分`);
-  nm.forEach((k,j)=>{const s=x.items[k];if(s!==undefined&&s!==null&&s<1)parts.push(`${k}需 ${x.need[j]} 條，現有 ${hv[j]} 條，得 ${f2(s)} 分`)});
+  nm.forEach((k,j)=>{const s=x.items[k];if(s!==undefined&&s!==null&&s<1)parts.push(`${j===2?'海纜與微波合計':k}需 ${x.need[j]} 條，現有 ${hv[j]} 條，得 ${f2(s)} 分`)});
   if(x.hubf<1-1e-9)parts.push(`需經${dh(x.hub)}轉接，而${dh(x.hub)}對臺灣的線路未滿分，因此再乘 ${f2(x.hubf)}`);
   if(x.share<1-1e-9)parts.push(`此方向占該島 D2 的 ${(x.share*100).toFixed(1)}%`);
   return parts.join('；')}
-function gapsView(r){
+let showPol=false;
+$('polBtn').onclick=()=>{showPol=!showPol;upd()};
+function gapsView(r){$('polBtn').textContent=showPol?'隱藏推動方向':'顯示推動方向';$('polBtn').setAttribute('aria-pressed',showPol);$('gpol').hidden=!showPol;
   $('islbtn').innerHTML=NS.map((n,i)=>`<button type="button" class="${i===selIsl?'on':''}" data-i="${i}">${dn(n)}</button>`).join('');
   const i=selIsl,g=r.gaps[i],tot=100-r.S[i],mx=Math.max(...g.map(x=>x.lost),0.01);
-  $('gsum').innerHTML=`<span>${dn(NS[i])}總分 <b>${r.S[i].toFixed(2)}</b></span><span>距滿分 <b style="color:var(--red)">${tot.toFixed(2)}</b> 分</span><span>共 <b>${g.length}</b> 個項目沒有拿到滿分</span>`;
-  $('glist').innerHTML=g.length?g.map(x=>`<div class="gap"><span class="dm">${x.d}</span><span class="tx"><b>${x.d==='D2'?'聯外通訊 '+x.q:x.q+' '+x.label}</b>${polChip(x)}<small>${x.d==='D2'?d2Why(x):'這一題目前得 '+f2(x.score)+' 分，滿分 1 分（'+DNAME[x.d]+'）'}</small></span>
+  $('gsum').innerHTML=`<span>${dn(NS[i])}總分 <b>${r.S[i].toFixed(2)}</b></span><span>距滿分 <b style="color:var(--red)">${tot.toFixed(2)}</b> 分</span><span>共 <b>${g.length}</b> 個項目未達滿分</span>`;
+  $('glist').innerHTML=g.length?g.map(x=>`<div class="gap"><span class="dm">${x.d}</span><span class="tx"><b>${x.d==='D2'?'聯外通訊 '+x.q:x.q+' '+x.label}</b>${showPol?polChip(x):''}<small>${x.d==='D2'?d2Why(x):'這一題目前得 '+f2(x.score)+' 分，滿分 1 分（'+DNAME[x.d]+'）'}</small></span>
     <span class="pt"><b>−${x.lost.toFixed(2)}</b> 分<div class="pb"><div style="width:${100*x.lost/mx}%"></div></div></span></div>`).join(''):'<p>所有項目皆已滿分。</p>';
   if($('gtbl'))$('gtbl').tBodies[0].innerHTML=NS.map((n,k)=>{const by=DIMS.map(d=>r.gaps[k].filter(x=>x.d===d).reduce((s,x)=>s+x.lost,0));const top=r.gaps[k][0];
-    return `<tr><td class="l">${dn(n)}</td><td><b>${r.S[k].toFixed(2)}</b></td>${by.map(v=>`<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`).join('')}<td class="l">${top?(top.d==='D2'?'D2 '+top.q:top.q+' '+top.label.slice(0,14)+'…')+'（−'+top.lost.toFixed(2)+'）':''}</td></tr>`}).join('')}
+    return `<tr><td class="l">${dn(n)}</td><td><b>${r.S[k].toFixed(2)}</b></td>${by.map(v=>`<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`).join('')}<td class="l">${top?(top.d==='D2'?'D2 '+top.q:top.q+' '+top.label)+'（−'+top.lost.toFixed(2)+'）':''}</td></tr>`}).join('')}
 function d2Tab(r){$('ptxt').textContent=cfg.partial;$('petxt').textContent=cfg.pEither;
   const L=a=>a.map(dn).join('、');
   $('lSame').textContent=`對同縣的權重（${L(['Ｃ','Ｊ','Ｌ','Ｄ'])}）`;$('lOther').textContent=`對他縣的權重（${L(['Ａ','Ｂ'])}）`;
-  const o=NS.map((_,i)=>i).sort((a,b)=>r.S[b]-r.S[a]);
-  $('d2w').textContent=(r.w[1]*100).toFixed(1)+'%';
-  $('d2sum').tBodies[0].innerHTML=o.map((i,k)=>`<tr><td>${k+1}</td><td class="l"><b>${dn(NS[i])}</b></td><td>${r.X[i][1].toFixed(3)}</td><td><b>${r.S[i].toFixed(2)}</b></td></tr>`).join('')+`<tr class="avg"><td></td><td class="l"><b>12 島平均</b></td><td><b>${mean(r.X.map(x=>x[1])).toFixed(3)}</b></td><td><b>${mean(r.S).toFixed(2)}</b></td></tr>`}
-function upd(){store.set('cfg9',cfg);store.set('rules9',rules);
+  const o=NS.map((_,i)=>i).sort((a,b)=>r.S[b]-r.S[a]);}
+function upd(){
   const r=compute(D,cfg,rules);d2Tab(r);
   $('k80').textContent=r.S.filter(s=>s>=80).length+'/12';$('kmin').textContent=Math.min(...r.S).toFixed(1);$('kmax').textContent=Math.max(...r.S).toFixed(1);
   const ord=r.S.map((s,i)=>i).sort((a,b)=>r.S[b]-r.S[a]);const lo=40;const pos=v=>Math.max(0,(v-lo)/(100-lo)*100);
@@ -436,20 +444,20 @@ function upd(){store.set('cfg9',cfg);store.set('rules9',rules);
   $('tbl').tBodies[0].innerHTML=ord.map(i=>`<tr><td class="l">${dn(NS[i])}</td>${r.X[i].map(x=>`<td${x<0.6?' class="z"':''}>${f2(x)}</td>`).join('')}<td><b>${r.S[i].toFixed(2)}</b></td></tr>`).join('')+`<tr class="avg"><td class="l"><b>12 島平均</b></td>${DIMS.map((_,k)=>`<td><b>${f2(mean(r.X.map(x=>x[k])))}</b></td>`).join('')}<td><b>${mean(r.S).toFixed(2)}</b></td></tr>`;
   {const LB=NS.map((_,i)=>DIMS.map(d=>r.gaps[i].filter(g=>g.d===d).reduce((s,g)=>s+g.lost,0)));
   {const lw=ord.filter(i=>r.S[i]<80),tp=DIMS.map((d,k)=>[d+' '+DNAME[d],mean(LB.map(x=>x[k]))]).sort((a,b)=>b[1]-a[1]);$('lead1').textContent=`12 島平均 ${mean(r.S).toFixed(1)} 分，${lw.length?`未達 80 分的是${lw.map(i=>dn(NS[i])).join('、')}`:'全部達到 80 分'}。平均失分最多的是「${tp[0][0]}」與「${tp[1][0]}」。`}
-  $('ltbl').tBodies[0].innerHTML=ord.map(i=>{const by=LB[i],top=r.gaps[i][0];return `<tr><td class="l">${dn(NS[i])}</td>${by.map(v=>`<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`).join('')}<td><b>−${(100-r.S[i]).toFixed(2)}</b></td><td class="l">${top?(top.d==='D2'?'D2 '+top.q:top.q+' '+top.label.slice(0,14)+'…')+'（−'+top.lost.toFixed(2)+'）':''}</td></tr>`}).join('')+`<tr class="avg"><td class="l"><b>12 島平均</b></td>${DIMS.map((_,k)=>`<td><b>−${mean(LB.map(x=>x[k])).toFixed(2)}</b></td>`).join('')}<td><b>−${(100-mean(r.S)).toFixed(2)}</b></td><td></td></tr>`}
-  rulesTable(r);gapsView(r);itemsView(r);rulesView(r);polView(r);gapPolSummary(r);riskView(r);verUI();document.querySelectorAll('#t2 input,#t2 select,#t1 aside input,#t1 aside select,#t1 aside button,#t1 aside textarea').forEach(e=>e.disabled=true)}
+  $('ltbl').tBodies[0].innerHTML=ord.map(i=>{const by=LB[i],top=r.gaps[i][0];return `<tr><td class="l">${dn(NS[i])}</td>${by.map(v=>`<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`).join('')}<td><b>−${(100-r.S[i]).toFixed(2)}</b></td><td class="l">${top?(top.d==='D2'?'D2 '+top.q:top.q+' '+top.label)+'（−'+top.lost.toFixed(2)+'）':''}</td></tr>`}).join('')+`<tr class="avg"><td class="l"><b>12 島平均</b></td>${DIMS.map((_,k)=>`<td><b>−${mean(LB.map(x=>x[k])).toFixed(2)}</b></td>`).join('')}<td><b>−${(100-mean(r.S)).toFixed(2)}</b></td><td></td></tr>`}
+  rulesTable(r);gapsView(r);itemsView(r);rulesView(r);polView(r);gapPolSummary(r);riskView(r);cfdView(r);rkOverview();verUI()}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==b.dataset.tab)});
 $('islbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;selIsl=+b.dataset.i;upd()};
-$('rreset').onclick=()=>{const v=allVers()[verSel]||_D0,b={...PRESET,...v.cfg};rules=JSON.parse(JSON.stringify(v.rules));['partial','pEither','wTW','wSame','wOther'].forEach(k=>cfg[k]=b[k]);delete $('rtbl').tBodies[0].dataset.built;bind();upd()};
-function paramText(){const n=($('vname').value.trim()||verSel||'未命名').slice(0,60);return JSON.stringify({name:n,exportedAt:new Date().toISOString(),cfg,rules},null,1)}
-$('copy').onclick=()=>{const t=paramText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='已複製參數與 D2 規則，可直接貼給計畫團隊',()=>{$('vin').value=t;$('vin').closest('details').open=true;$('vin').select();$('copied').textContent='瀏覽器不允許自動複製，已把參數放在下方文字框，請按 Ctrl+C（Mac：⌘+C）複製'})};
+$('rreset').onclick=()=>{keepPrev();const v=allVers()[verSel]||_D0,b={...PRESET,...v.cfg};rules=JSON.parse(JSON.stringify(v.rules));['partial','pEither','wTW','wSame','wOther'].forEach(k=>cfg[k]=b[k]);delete $('rtbl').tBodies[0].dataset.built;bind();upd()};
+function paramText(){const n=($('vname').value.trim()||verSel||'未命名').slice(0,60);return JSON.stringify({name:n,exportedAt:new Date().toISOString(),...snap()},null,1)}
+$('copy').onclick=()=>{const t=paramText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='已複製全部設定，可直接貼給計畫團隊。',()=>{$('vin').value=t;$('vin').closest('details').open=true;$('vin').select();$('copied').textContent='瀏覽器不允許自動複製，已把設定放在下方文字框，請按 Ctrl+C（Mac：⌘+C）複製'})};
 $('vtxt').onclick=()=>{const t=paramText(),o=JSON.parse(t);const d=new Date(),pad=x=>String(x).padStart(2,'0');
   const fn=`韌性參數_${o.name.replace(/[^\p{L}\p{N}._-]+/gu,'_')}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
-  if(window.claude&&window.claude.use){claude.use('downloads').then(dl=>{if(!dl){$('copied').textContent='這個檢視模式不能下載，請改用「複製參數」';return}
-    return dl.save({filename:fn,data:new Blob([t],{type:'text/plain;charset=utf-8'})}).then(()=>$('copied').textContent='已匯出 '+fn)}).catch(()=>$('copied').textContent='未下載檔案，可改用「複製參數」');return}
+  if(window.claude&&window.claude.use){claude.use('downloads').then(dl=>{if(!dl){$('copied').textContent='這個檢視模式不能下載，請改用「複製設定」';return}
+    return dl.save({filename:fn,data:new Blob([t],{type:'text/plain;charset=utf-8'})}).then(()=>$('copied').textContent='已匯出 '+fn)}).catch(()=>$('copied').textContent='未下載檔案，可改用「複製設定」');return}
   try{const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);$('copied').textContent='已匯出 '+fn}
-  catch(e){$('copied').textContent='無法下載檔案，請改用「複製參數」'}};
+  catch(e){$('copied').textContent='無法下載檔案，請改用「複製設定」'}};
 
 
 const QD=QDATA;
@@ -460,11 +468,11 @@ function stdText(q,c){const p=q.split('-');
   '1-2':'依選項給分：(1) 無法替代＝0、(2) 有 1 個備援機房＝0.5、(3) 2 個以上＝1',
   '1-3':'依選項給分：(1) 無雲端核網＝0、(2) 部分功能上雲＝0.5、(3) 有雲端核網可接手＝1',
   '1-4':`三家機房數相加：0 座＝0、1 座＝${c.p14}、2 座以上＝1`,
-  '1-6':`依選項給分：無法替代＝0、有 1 個備援機房＝${c.p16}、2 個以上＝1；業者在島上沒有機房時，不列入計算`,
-  '1-7':'未達 4 小時＝1、4～未達 12 小時＝0.75、12～未達 48 小時＝0.5、48～未達 72 小時＝0.25、72 小時以上＝0；沒有機房時，不列入計算',
+  '1-6':`依選項給分：無法替代＝0、有 1 個備援機房＝${c.p16}、2 個以上＝1；業者在該島沒有關鍵機房（1-4 為 0 座），或填「該地區無主機房」時，該業者不列入計算；三家都沒有時，該島不計這一題`,
+  '1-7':'未達 4 小時＝1、4～未達 12 小時＝0.75、12～未達 48 小時＝0.5、48～未達 72 小時＝0.25、72 小時以上＝0；業者在該島沒有關鍵機房（1-4 為 0 座），或填「該地區無主機房」時，該業者不列入計算；三家都沒有時，該島不計這一題',
   '1-9':`島內僅一座以下機房＝0、1 條＝${c.p19a}、2～3 條＝${c.p19b}、4 條以上＝1`,
   '1-10':`幾乎不受影響＝1、影響不超過 50%＝${c.p110}、影響超過 50%＝0；1-9 選「僅一座以下機房」時，不列入計算`,
-  '1-11':`未達 25%＝0、25%～未達 50%＝${c.p111a}、50%～未達 90%＝${c.p111b}、90% 以上＝1`,
+  '1-11':`未達 25%＝0、25%～未達 50%＝${c.p111a}、50%～未達 90%＝${c.p111b}、90% 以上＝1；1-9 選「僅一座以下機房」時，不列入計算`,
   '1-14':`取三家中座數最多的一家，除以常住人口，得到每人座數。沒有高抗災基地臺＝0；有設置的島，每人座數最少的島＝${c.hsbf}，最多的島＝1，其他島依每人座數按比例給分`,
   '1-16':`各業者依選項給分：(1)＝1、(2)＝${c.p116a}、(3)＝${c.p116b}、(4)＝${c.p116c}，再取三家平均`,
   '6-1':`0 小時＝0；未達 72 小時＝${c.d6low}×時數÷72；達 72 小時＝${c.d6at}；超過 72 小時，時數越長分數越高，12 島中最長的得 1；填「無」時，不列入計算`,
@@ -474,7 +482,7 @@ function stdText(q,c){const p=q.split('-');
   '6-6':'因停電造成的中斷占比越低，分數越高：0%＝1、100%＝0'};
   if(m[q])return m[q];
   if(q==='1-12')return m['1-11'];if(q==='1-17')return m['1-16'];if(q==='6-2')return m['6-1'].replace('；填「無」時，不列入計算','');
-  if(p[0]==='2')return '三家條數相加，再依「D2 聯外線路需求」分頁設定的各島需求條數給分';
+  if(p[0]==='2')return '三家條數相加，再依「D2 聯外線路」設定的各島需求條數給分';
   if(p[0]==='3')return `是＝1、否＝0；D3 構面分數中，3-1、3-2 各占 ${(c.d3w/2*100).toFixed(0)}%，3-3、3-4 各占 ${((1-c.d3w)/2*100).toFixed(0)}%`;
   if(p[0]==='4'){if(p[2]==='2'||p[2]==='7')return `三家次數相加：0 起＝1，每發生 1 起扣 ${c.d4s}（最低 0）`;
     if(p[2]==='5'||p[2]==='10')return '用戶小時損失：沒有事件＝1，有事件時，損失越大分數越低，以 12 島中最大的損失為比較基準';
@@ -487,9 +495,9 @@ function itemsView(r){
     $('dimbtn').innerHTML=DIMS.map(d=>`<button type="button" data-d="${d}">${d} ${DNAME[d]}</button>`).join('');
     $('dimbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;dimSel=b.dataset.d;showDim()};
     $('qlist').innerHTML=Object.keys(QD).map(q=>{const x=QD[q],d=q.startsWith('2-')?'D2':D.dim[q];
-      const warn=q==='1-4'?'<p class="warn">本題部分填答經確認後更正，計分以更正後為準。</p>':(d==='D2'?'<p class="warn">D2 以「D2 聯外線路需求」分頁的現有條數計分（已包含後續確認的更正'+(anon?'':'，例如對同縣海纜條數')+'）。</p>':'');
+      const warn=q==='1-4'?'<p class="warn">本題部分填答經確認後更正，計分以更正後為準。</p>':(d==='D2'?'<p class="warn">D2 以「D2 聯外線路」的現有條數計分（已包含後續確認的更正'+(anon?'':'，例如對同縣海纜條數')+'）。</p>':'');
       return `<article class="qc" data-d="${d}" data-q="${q}"><h4><span>${q}${d==='D2'?'（'+D2Q[q]+'）':''}</span>${x.text}</h4>
-        <dl class="meta"><dt>作答方式</dt><dd>${x.form||'—'}</dd>${x.opts?`<dt>選項</dt><dd>${x.opts}</dd>`:''}<dt>三家怎麼合併</dt><dd>${x.merge||'—'}</dd><dt>計分方式</dt><dd class="std"></dd></dl>
+        <dl class="meta"><dt>作答方式</dt><dd>${x.form||'—'}</dd>${x.opts?`<dt>選項</dt><dd>${x.opts}</dd>`:''}<dt>業者合併方式</dt><dd>${x.merge||'—'}</dd><dt>計分方式</dt><dd class="std"></dd></dl>
         <div class="qg"></div>${warn}</article>`}).join('');
     qBuilt=true;showDim()}
   document.querySelectorAll('#qlist .qc').forEach(el=>{const q=el.dataset.q;el.querySelector('.std').textContent=stdText(q,cfg);
@@ -505,11 +513,11 @@ function lyEx(r){const ly=r.rows.find(x=>x.isl==='Ｉ'&&x.dir==='對同縣'),km=
   return `<div class="ex">例：${dn('Ｉ')}往${dn('Ｂ')}現有海纜 ${ly.have[0]} 條、微波 ${ly.have[1]} 條（需求為${ly.need[2]>0?`不分種類合計 ${ly.need[2]} 條`:`海纜 ${ly.need[0]} 條、微波 ${ly.need[1]} 條`}），方向分數 ${f2(ly.score)}；但要經${dn('Ｂ')}轉接，${dn('Ｂ')}對臺灣的分數是 ${f2(km.score)}（海纜現有 ${km.have[0]} 條、需求 ${km.need[0]} 條；微波現有 ${km.have[1]} 條、需求 ${km.need[1]} 條），所以${dn('Ｉ')}這個方向＝${f2(ly.score)} × ${f2(km.score)}＝${f2(ly.final)}。</div>`}
 function rulesView(r){const c=cfg,w=r.w.map(x=>(x*100).toFixed(1)+'%');
   $('rules').innerHTML=`
-<h2>一、這個指標在衡量什麼</h2>
-<p>本指標評估 5 縣市 12 個離島（${anon?'以代碼 Ａ～Ｌ 表示':'Ａ、Ｈ、Ｋ、Ｂ、Ｉ、Ｃ、Ｊ、Ｌ、Ｄ、Ｆ、Ｇ、Ｅ'}）的公眾電信網路韌性，也就是發生災害或設施損壞時，島上通訊能不能撐住、多快恢復。資料來自三家電信業者填答的問卷，依六個構面（評分的面向）計分。權重表示每個構面在總分中占多少：</p>
-<table><thead><tr><th>構面</th><th>看什麼</th><th>目前權重</th></tr></thead><tbody>
-<tr><td>D1 網路基礎設施</td><td>島上有幾座機房、機房之間的主要線路、備援機房、高抗災基地臺（較能承受災害的基地臺）</td><td>${w[0]}</td></tr>
-<tr><td>D2 聯外通訊</td><td>島嶼對外的海纜（海底通訊纜線）與微波（以無線電波傳送）線路是否足夠</td><td>${w[1]}</td></tr>
+<h2>一、評估對象與內容</h2>
+<p>本指標評估 5 縣市 12 個離島（${anon?'以代碼 Ａ～Ｌ 表示':'Ａ、Ｈ、Ｋ、Ｂ、Ｉ、Ｃ、Ｊ、Ｌ、Ｄ、Ｆ、Ｇ、Ｅ'}）的公眾電信網路韌性，也就是發生災害或設施損壞時，島上通訊能否維持、多快恢復。資料來自三家電信業者填答的問卷，依六個構面計分。權重表示每個構面占總分的比重：</p>
+<table><thead><tr><th>構面</th><th>評估內容</th><th>目前權重</th></tr></thead><tbody>
+<tr><td>D1 網路基礎設施</td><td>島上有幾座機房、機房之間的骨幹鏈路、備援機房、高抗災基地臺（較能承受災害的基地臺）</td><td>${w[0]}</td></tr>
+<tr><td>D2 聯外通訊</td><td>島嶼對外的海纜與微波線路是否足夠</td><td>${w[1]}</td></tr>
 <tr><td>D3 異質應變網路整合</td><td>災時能否在 24 小時內調度衛星行動基地臺車與可攜式衛星設備</td><td>${w[2]}</td></tr>
 <tr><td>D4 服務可用性</td><td>過去一年重大中斷事件的次數與恢復時間</td><td>${w[3]}</td></tr>
 <tr><td>D5 營運持續管理</td><td>營運持續計畫、演練與緊急應變準備</td><td>${w[4]}</td></tr>
@@ -520,91 +528,108 @@ function rulesView(r){const c=cfg,w=r.w.map(x=>(x*100).toFixed(1)+'%');
 <ol>
 <li><b>整理填答：</b>統一單位與格式，並套用經業者確認的更正。</li>
 <li><b>處理跳題：</b>有些題目要先有設施才能回答（例如「機房被破壞時多久能恢復」）。如果業者在島上沒有這項設施，這一題就不列入計算，而不是給 0 分。詢問數量的題目，沒有就是 0。</li>
-<li><b>補上漏答：</b>應該回答卻沒有回答的題目，以較低分的答案代入：是否題補「否」、數量題補 0、選擇題補最低分的選項。</li>
+<li><b>補上漏答：</b>應該回答卻沒有回答的題目，以較低分的答案代入：是否題補「否」、選擇題補最低分的選項；數量題補 0，但前一題已答有該設施時補 1；數值越大越不利的題目補最大值。</li>
 <li><b>每家業者各自換算成 0～1 分：</b>1 分代表最具韌性。換算方式見第三節與「問卷題目與得分」分頁。</li>
-<li><b>三家合併成一個島的分數：</b>依題目性質，取三家最好、最差、平均或加總（見第四節）。</li>
-<li><b>算構面分數：</b>把同一構面內各題的分數取平均（D2、D3 的算法不同，見第五、六節）。</li>
-<li><b>算權重與總分：</b>六個構面的權重用 D-CRITIC 方法由資料計算（見第七節）。每個構面的分數乘上權重，相加後再乘 100，就是總分，滿分 100 分。</li>
+<li><b>三家合併成一個島的分數：</b>依題目性質，取三家最佳、最差、平均、加總或最大（見第四節）。</li>
+<li><b>計算構面分數：</b>把同一構面內各題的分數取平均（D2、D3 的算法不同，見第五、六節）。</li>
+<li><b>計算權重與總分：</b>六個構面的權重用 D-CRITIC 方法由資料計算（見第七節）。每個構面的分數乘上權重，相加後再乘 100，就是總分，滿分 100 分。</li>
 </ol>
 
-<h2>三、計分原則：有就給高分，沒有就是 0</h2>
+<h2>三、計分原則：具備即有基礎分，完全沒有為 0 分</h2>
 <p>本指標採「絕對分數」，也就是依固定標準給分，不是看 12 島之間的排名。只要具備某項設施或能力，就先給基礎分；達到更完整的程度才給滿分；完全沒有就是 0 分。只有少數題目在基礎分以上的部分，會和 12 島中的最高值比較。</p>
-<div class="ex">例：1-4 島上的關鍵傳輸機房，沒有＝0、有 1 座＝${c.p14}、2 座以上＝1。<br>例：6-1 關鍵機房備援電力，未達 72 小時＝${c.d6low} × 時數 ÷ 72，達 72 小時＝${c.d6at}，超過 72 小時的部分，時數越長分數越高，12 島中最長的得 1${c.mm64?`；6-4 可支撐日數用同樣的方式，達 ${c.d64T} 日＝${c.d6at}`:''}。<br>例：1-14 高抗災基地臺，沒有＝0；有設置＝至少 ${c.hsbf}，平均每位居民分到的座數越多，越接近 1。</div>
+<div class="ex">例：1-4 島上的關鍵傳輸機房，沒有＝0、有 1 座＝${c.p14}、2 座以上＝1。<br>例：6-1 關鍵機房備援電力，未達 72 小時＝${c.d6low} × 時數 ÷ 72，達 72 小時＝${c.d6at}，超過 72 小時的部分，時數越長分數越高，12 島中最長的得 1${c.mm64?`；6-4 可支撐日數用同樣的方式，達 ${c.d64T} 日＝${c.d6at}`:''}。<br>例：1-14 高抗災基地臺，沒有＝0；有設置＝至少 ${c.hsbf}，每人座數越多，越接近 1。</div>
 
-<h2>四、三家業者怎麼合併</h2>
-<table><thead><tr><th>合併方式</th><th>用在哪類題目</th><th>理由</th></tr></thead><tbody>
-<tr><td>取最好</td><td>能力類題目，例如有沒有備援機房、能否 24 小時內調度衛星設備、備援電力時數</td><td>災時用戶可改用其他業者的網路（跨業者漫遊），只要有一家做得到，島上居民就有通訊可用</td></tr>
-<tr><td>取最差</td><td>中斷後果與恢復時間的題目，例如機房損壞後的恢復時間、單次中斷最久多久</td><td>反映島上最脆弱的一環</td></tr>
-<tr><td>平均</td><td>1-16、1-17 基地臺新建與改建需求、營運持續計畫題組</td><td>反映三家整體的準備程度</td></tr>
+<h2>四、三家業者填答的合併方式</h2>
+<table><thead><tr><th>合併方式</th><th>適用題目</th><th>理由</th></tr></thead><tbody>
+<tr><td>取最佳</td><td>能力類題目，例如有沒有備援機房、能否 24 小時內調度衛星設備、備援電力時數</td><td>災時用戶可改用其他業者的網路（跨業者漫遊），只要有一家做得到，島上居民就有通訊可用</td></tr>
+<tr><td>取最差</td><td>中斷後果與恢復時間的題目，例如機房損壞後的恢復時間、單次中斷的最長時間</td><td>反映島上最脆弱的一環</td></tr>
+<tr><td>平均</td><td>1-16、1-17 基地臺新建與改建需求，5-1、5-2、5-3、5-6、5-7 營運持續計畫題組</td><td>反映三家整體的準備程度</td></tr>
 <tr><td>加總或取最大</td><td>設施數量與事件次數；高抗災基地臺取三家最多者</td><td>數量看全島總量；高抗災基地臺多半由業者共用同一座，相加會重複計算</td></tr></tbody></table>
 
-<h2>五、D2 聯外通訊：依各島需要幾條對外線路計分</h2>
-<p>每一條對外線路在問卷中稱為一條「路由」。每座島需要的線路不同：人口多的主要島嶼需要海纜與微波互相備援，小島有微波就足夠。因此 D2 不是每座島都用同一個標準，而是先替每個島的每個方向（對臺灣、對同縣其他島、對其他縣市）訂出需要的條數，再看現況達到多少。</p>
+<h2>五、D2 聯外通訊：依各島的聯外線路需求計分</h2>
+<p>每一條聯外線路在問卷中稱為一條「路由」。各島需要的線路不同：有些方向需要海纜與微波互相備援，有些方向不限種類，合計條數足夠即可。因此 D2 不對所有島採用同一標準，而是先為每座島的每個方向（對臺灣、對同縣其他島、對其他縣市）訂出需要的條數，再看現況達到多少。</p>
 <ul>
-<li>每一項（海纜、微波，或不分種類的合計條數）：達到需求＝1；需要 2 條以上但只有 1 條＝${c.partial}；0 條＝0；需求填 0 表示不看這一項。</li>
+<li>每一項（海纜、微波，或不分種類的合計條數）：達到需求＝1；需要 2 條以上但只有 1 條＝${c.partial}；0 條＝0；需求填 0 表示不評估這一項。</li>
 <li>海纜與微波各需 1 條的方向：兩種都有＝1，只有其中一種＝${c.pEither}，都沒有＝0。</li>
 <li>其他情形的方向分數＝該方向各項分數的平均。</li>
-<li>有些島要經過樞紐島（負責轉接的主要島嶼）才能連到臺灣，這個方向的分數要再乘上樞紐島對臺灣的分數。${anon?'可經兩個樞紐島轉接的島，只要其中一個樞紐島能連到臺灣即可。':'的Ｊ、Ｌ可經Ｃ或Ｄ轉接，只要其中一島能連到臺灣即可。'}</li>
+<li>有些島須經樞紐島才能連到臺灣，這個方向的分數會再乘上樞紐島對臺灣的分數。${anon?'可經兩個樞紐島轉接的島，只要其中一個樞紐島能連到臺灣即可。':'的Ｊ、Ｌ可經Ｃ或Ｄ轉接，只要其中一島能連到臺灣即可。'}</li>
 <li>全島的 D2 分數是各計分方向分數的加權平均，也就是權重越高的方向影響越大。對臺灣的權重為 ${c.wTW}、對同縣為 ${c.wSame}、對他縣為 ${c.wOther}；只有一個計分方向的島不受權重影響。</li>
 </ul>
 ${lyEx(r)}
-<p>各島的需求與現況可在「D2 聯外線路需求」分頁查看。海纜登陸站（海纜上岸的機房）不另外計分，因為它是海纜的一部分。</p>
+<p>各島的需求與現況可在「D2 聯外線路」分頁查看。海纜登陸站（海纜上岸的機房）不另外計分，因為它是海纜的一部分。</p>
 
 <h2>六、D3 異質應變網路整合：災時能否調度衛星設備</h2>
-<p>四題都是答「是」得 1 分、答「否」得 0 分，取三家業者中最好的結果。D3 分數中，「能否 24 小時內完成調度」的兩題（3-1、3-2）合占 ${(c.d3w*100).toFixed(0)}%，「極端情境下能否維持本區通訊」的兩題（3-3、3-4）合占 ${((1-c.d3w)*100).toFixed(0)}%。</p>
+<p>四題都是答「是」得 1 分、答「否」得 0 分，取三家業者中最佳的結果。D3 分數中，「能否 24 小時內完成調度」的兩題（3-1、3-2）合占 ${(c.d3w*100).toFixed(0)}%，「極端情境下設備數量是否足夠」的兩題（3-3、3-4）合占 ${((1-c.d3w)*100).toFixed(0)}%。</p>
 
-<h2>七、構面權重怎麼決定（D-CRITIC）</h2>
-<p>D-CRITIC 是一種統計方法，權重不由人指定，而是由 12 島的分數計算出來。它看兩件事：</p>
-<ol><li><b>差異大小：</b>一個構面在 12 島之間的分數差距越大，越能區分各島韌性，權重越高。12 島分數都一樣的構面，權重會趨近 0。</li>
-<li><b>是否與其他構面重複：</b>某個構面的分數高低和其他構面越不相似，表示它提供了其他構面看不到的資訊，權重越高。</li></ol>
+<h2>七、構面權重的計算方式（D-CRITIC）</h2>
+<p>D-CRITIC 是一種統計方法，權重不由人指定，而是由 12 島的分數計算出來。計算時考慮兩項因素：</p>
+<ol><li><b>差異大小（標準差）：</b>一個構面在 12 島之間的分數差距越大，越能區分各島韌性，權重越高。12 島分數都一樣的構面，權重會趨近 0。</li>
+<li><b>與其他構面的重複程度（距離相關係數）：</b>某個構面的分數高低和其他構面越不相似，表示它提供了其他構面看不到的資訊，權重越高。</li></ol>
 <p>因此，當某個構面各島都接近滿分時，它的權重就會下降。權重高表示各島在這方面差異大，不代表這個構面比較重要。</p>
 
 <h2>八、不計分的題目</h2>
 <table><thead><tr><th>題目</th><th>原因</th></tr></thead><tbody>
-<tr><td>1-5 機房失效直接影響人數</td><td>各業者對題目中「該區」的範圍理解不同，答案多半反映各島用戶多寡，無法用來可靠比較</td></tr>
+<tr><td>1-5 機房失效直接影響人數</td><td>各業者對題目中「該區」的範圍理解不同，答案多半反映各島用戶多寡，無法可靠比較</td></tr>
 <tr><td>6-5 與外部廠商簽訂優先供油協議</td><td>${c.ex65?'業者回報此類協議實務上不可行':'（目前已設定為計分）'}</td></tr>
 <tr><td>D7 資通安全防護</td><td>12 島填答相同，無法區分差異，留待文字說明</td></tr>
 <tr><td>D2 各方向的 2-x-1、2-x-3、2-x-6 等前導題（x 為 1～3，代表不同方向）</td><td>這些題目先問有沒有設施，只用來判斷後面的題目要不要回答，不單獨計分</td></tr></tbody></table>
 
-<h2>九、怎麼讀這份結果</h2>
+<h2>九、結果的解讀方式</h2>
 <ul><li>分數是絕對分數，80 分以上表示該島主要韌性項目大多已具備；未達的部分可在「各島失分原因」分頁看到缺在哪裡、各少幾分。</li>
 <li>權重會隨資料變動。補齊某座島的缺口後，各構面的差異會改變，權重也會跟著改變，因此其他島的分數也可能變動。</li></ul>`}
 
-// ---- 參數版本 ----
 const OFF=typeof OFFICIAL!=='undefined'?OFFICIAL:null;
-const BUILTIN={...(OFF?{[OFF.name]:OFF}:{}),'v1223-1':V1223_1,'v1222-4':V1222_4,'v1222-2':V1222_1,'v1221-3':V1221_3,'12/21 定版':FIXED,'v9 預設':{cfg:{...PRESET},rules:JSON.parse(JSON.stringify(D.rules))}};
-const DEFV=OFF?OFF.name:'v1223-1';
-let vers=store.get('vers9')||{};
-let verSel=store.get('verSel9')||DEFV;
-let cloud={},cloudCur=null,cdb=null;
+const BUILTIN={...(OFF?{[OFF.name]:OFF}:{}),'v1223-3':V1223_3,'v1223-2':V1223_2,'v1222-4':V1222_4,'v1222-2':V1222_1,'v1221-3':V1221_3,'12/21 定版':FIXED,'v9 預設':{cfg:{...PRESET},rules:JSON.parse(JSON.stringify(D.rules))}};
+const DEFV=OFF?OFF.name:'v1223-3';
+let vers=store.get('vers9')||{},verSel=DEFV,cloud={},cloudCur=null,cdb=null;
 const allVers=()=>({...BUILTIN,...cloud,...vers});
-const vlabel=n=>n+(BUILTIN[n]?'（固定）':cloud[n]?'（雲端）':'（本機）')+(n===cloudCur?'｜目前正式版':'');
+const isCur=n=>n===(cloudCur||DEFV),vlabel=n=>n+(isCur(n)?'（正式版本）':vers[n]?'（僅存於此瀏覽器）':cloud[n]?'（雲端）':'（內建）');
 const pick=c=>JSON.stringify(KEYS.map(k=>({...PRESET,...c})[k]));
-const same=(v)=>pick(v.cfg)===pick(cfg)&&JSON.stringify(v.rules)===JSON.stringify(rules);
-function verUI(){const A=allVers();if(!A[verSel])verSel=DEFV;
-  $('ver').innerHTML=Object.keys(A).map(n=>`<option value="${n.replace(/[&"<>]/g,ch=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[ch]))}"${n===verSel?' selected':''}>${vlabel(n).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))}</option>`).join('');
-  $('vdel').disabled=!!BUILTIN[verSel]||!!cloud[verSel]&&!vers[verSel];$('vstate').textContent=same(A[verSel])?'目前參數與此版本相同。':'目前參數已調整，與此版本不同。'}
-function applyVer(n){const v=allVers()[n];if(!v)return;cfg={...PRESET,...v.cfg};rules=JSON.parse(JSON.stringify(v.rules));verSel=n;store.set('verSel9',n);
-  delete $('rtbl').tBodies[0].dataset.built;bind();upd()}
-$('ver').onchange=()=>{verSel=$('ver').value;store.set('verSel9',verSel);verUI()};
-$('vapply').onclick=()=>applyVer($('ver').value);
-$('vsave').onclick=()=>{const n=$('vname').value.trim();if(!n){$('copied').textContent='請先輸入版本名稱';return}
-  if(BUILTIN[n]){$('copied').textContent='這個名稱是固定版本，請換一個名稱';return}
-  vers[n]={cfg:Object.fromEntries(KEYS.map(k=>[k,cfg[k]])),rules:JSON.parse(JSON.stringify(rules))};store.set('vers9',vers);verSel=n;store.set('verSel9',n);$('vname').value='';$('copied').textContent=`已儲存版本「${n}」（只存在這個瀏覽器）`;verUI()};
-$('vdel').onclick=()=>{const n=$('ver').value;if(BUILTIN[n])return;delete vers[n];store.set('vers9',vers);verSel=DEFV;$('copied').textContent=`已刪除版本「${n}」`;verUI()};
-$('vimp').onclick=()=>{try{const o=JSON.parse($('vin').value);if(!o.cfg)throw 0;cfg={...PRESET,...o.cfg};if(o.rules){const IC=Object.fromEntries(Object.entries(CODE).map(([k,v])=>[v,k]));rules=o.rules.map(x=>{const y=x.slice();y[0]=IC[y[0]]||y[0];if(typeof y[8]==='string')y[8]=y[8].replace(/[Ａ-Ｌ]/g,c=>IC[c]||c);return y})}delete $('rtbl').tBodies[0].dataset.built;bind();upd();$('copied').textContent='已匯入參數';$('vin').value=''}catch(e){$('copied').textContent='格式不正確，請貼上「複製參數」得到的完整文字'}};
+const riskOf=v=>v&&v.risk?rkNorm(v.risk):jcp(v===V1223_3?RKDEF:RKOLD);
+const same=v=>!!v&&pick(v.cfg)===pick(cfg)&&JSON.stringify(v.rules)===JSON.stringify(rules)&&rkSame(rkA,riskOf(v));
+const snap=()=>({cfg:Object.fromEntries(KEYS.map(k=>[k,cfg[k]])),rules:jcp(rules),risk:jcp(rkA)});
+let prev=store.get('draft10')||(store.get('cfg9')&&store.get('rules9')?{cfg:store.get('cfg9'),rules:store.get('rules9'),risk:store.get('rk10')||null}:null),start=null;
+function verUI(){const A=allVers();if(!A[verSel])verSel=DEFV;if(start===null)start=JSON.stringify(snap());const ok=same(A[verSel]),e=rkErr(rkD);setBar(e);
+  if(!ok)store.set('draft10',snap());
+  $('ver').innerHTML=Object.keys(A).sort((a,b)=>isCur(b)-isCur(a)).map(n=>`<option value="${esc(n)}"${n===verSel?' selected':''}>${esc(vlabel(n))}</option>`).join('');
+  $('vdel').disabled=!vers[verSel];$('vundo').disabled=ok&&!e;$('vsave').disabled=!!e;$('vprev').hidden=!prev||same(prev);
+  $('vstate').innerHTML=e?`<b class="rkz">${e}，請修正；修正前，災害風險維持上一次的結果。</b>`:ok?`目前使用「${esc(verSel)}」的設定，未經調整。`:`<b class="rkz">設定已調整，尚未儲存。</b>各分頁已依調整後的設定更新；重新開啟網頁時會恢復為正式版本。`}
+const setDiff=()=>{const v=allVers()[verSel];return {score:KEYS.filter(k=>!D2K.includes(k)).some(k=>({...PRESET,...v.cfg})[k]!==cfg[k]),d2:D2K.some(k=>({...PRESET,...v.cfg})[k]!==cfg[k])||JSON.stringify(v.rules)!==JSON.stringify(rules),risk:!rkSame(rkA,riskOf(v))}};
+const D2K=['partial','pEither','wTW','wSame','wOther'];
+const goTab=t=>{document.querySelector(`nav.tabs [data-tab=${t}]`).click();window.scrollTo(0,0)};
+function setBar(e){const d=setDiff();document.querySelectorAll('[data-pst]').forEach(b=>{const k=b.dataset.pst,x=k==='risk'&&e;b.innerHTML=`<span>${x?`<b class="rkz">${e}，請修正；修正前維持上一次的結果。</b>`:d[k]?'<b class="rkz">本頁設定已調整，尚未儲存。</b>':`目前與「${esc(verSel)}」相同，調整後立即生效。`}</span>${d[k]||x?`<button type="button" data-rs="${k}">還原本頁設定</button>`:''}<button type="button" data-go="t8">前往版本儲存</button>`});
+  $('verT').tBodies[0].innerHTML=[['score','計分參數','韌性分數','t1'],['d2','聯外線路需求與給分','D2 聯外線路','t2'],['risk','災害風險','災害風險 → 調整參數','t7']].map(([k,n,p,t])=>`<tr><td class="l"><b>${n}</b></td><td class="l">${p}</td><td class="l">${d[k]?'<b class="rkz">已調整</b>':'相同'}</td><td class="l"><button type="button" data-go="${t}" data-k="${k}">前往調整</button></td></tr>`).join('')}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go],[data-rs]');if(!b)return;
+  if(b.dataset.rs){const v=allVers()[verSel],o={...PRESET,...v.cfg},k=b.dataset.rs;keepPrev();if(k==='risk'){rkA=riskOf(v);rkD=jcp(rkA);rkSetView()}else{KEYS.filter(z=>D2K.includes(z)===(k==='d2')).forEach(z=>cfg[z]=o[z]);if(k==='d2'){rules=jcp(v.rules);delete $('rtbl').tBodies[0].dataset.built}bind()}upd();return}
+  const k=b.dataset.k;if(k==='risk'){rkV='set';store.set('rkv11',rkV);rkShow()}goTab(b.dataset.go);const s={score:'setScore',d2:'setD2'}[k];if(s){$(s).open=true;$(s).scrollIntoView({block:'start'})}});
+function setAll(v){cfg={...PRESET,...v.cfg};rules=jcp(v.rules);rkA=riskOf(v);rkD=jcp(rkA);delete $('rtbl').tBodies[0].dataset.built;bind();rkSetView();upd()}
+function keepPrev(){if(!same(allVers()[verSel]))prev=snap()}
+function applyVer(n){const v=allVers()[n];if(!v)return;keepPrev();verSel=n;setAll(v)}
+$('ver').onchange=()=>{$('copied').textContent='';applyVer($('ver').value)};
+$('vundo').onclick=()=>{applyVer(verSel);$('copied').textContent='已恢復為所選版本的設定。'};
+$('vprev').onclick=()=>{const p=prev;prev=null;setAll(p);$('copied').textContent='已取回上次未儲存的調整。'};
+const newName=()=>{const n=$('vname').value.trim();if(!n){$('copied').textContent='請先輸入版本名稱。';$('vname').focus();return ''}
+  if(BUILTIN[n]||cloud[n]||vers[n]){$('copied').textContent='此名稱已使用，請更換名稱，以免覆蓋原有版本。';return ''}return n};
+$('vsave').onclick=()=>{const n=newName();if(!n)return;vers[n]=snap();store.set('vers9',vers);verSel=n;$('vname').value='';$('copied').textContent=`已儲存「${n}」，僅能在此瀏覽器使用。`;verUI()};
+$('vdel').onclick=()=>{const n=verSel;if(!vers[n])return;delete vers[n];store.set('vers9',vers);prev=snap();verSel=allVers()[cloudCur]?cloudCur:DEFV;setAll(allVers()[verSel]);$('copied').textContent=`已刪除「${n}」。`};
+const cfgBad=c=>!c||typeof c!=='object'||KEYS.some(k=>typeof PRESET[k]==='boolean'?k in c&&typeof c[k]!=='boolean':k in c&&!(typeof c[k]==='number'&&isFinite(c[k])&&c[k]>=0&&c[k]<=(k==='d64T'?7:1)))||!['p14','partial','hsbf'].every(k=>k in c);
+const rulesBad=a=>!Array.isArray(a)||a.length!==D.rules.length||a.some((x,i)=>!Array.isArray(x)||x.length!==9||x[0]!==D.rules[i][0]||x[1]!==D.rules[i][1]||typeof x[2]!=='boolean'||x.slice(3,8).some(v=>!Number.isInteger(v)||v<0||v>20)||!HUBS.includes(x[8]));
+$('vimp').onclick=()=>{let o;try{o=JSON.parse($('vin').value)}catch(e){o=null}
+  const IC=Object.fromEntries(Object.entries(CODE).map(([k,v])=>[v,k]));let nr=o&&o.rules;
+  if(Array.isArray(nr))nr=nr.map(x=>{if(!Array.isArray(x))return x;const y=x.slice();y[0]=IC[y[0]]||y[0];if(typeof y[8]==='string')y[8]=y[8].replace(/[Ａ-Ｌ]/g,c=>IC[c]||c);return y});
+  if(!o||cfgBad(o.cfg)||(o.rules!==undefined&&rulesBad(nr))){$('copied').textContent='內容不完整或格式不正確，設定沒有變動。請貼上「複製設定」得到的完整文字。';return}
+  keepPrev();setAll({cfg:o.cfg,rules:nr||rules,risk:o.risk});$('copied').textContent='已匯入並套用。';$('vin').value=''};
 
-// ---- 九大推動方向 ----
 const POL=[
  [1,'關鍵節點與傳輸路由強化','避免主要與替代線路因共用機房或路徑而同時中斷',['1-2','1-3','1-4','1-6','1-7','1-9','1-10','1-11','1-12']],
  [2,'高抗災基地台備援覆蓋','斷電後訊號仍能涵蓋人口活動區，至少維持應變通訊',['1-1','1-14','1-16','1-17']],
  [3,'離島聯外通訊備援強化','確保有替代線路，與主要線路走不同路徑，而且容量足夠',['D2']],
  [4,'關鍵地點通訊韌性強化','緊急時可用的通訊據點，分布與可用性都達到標準',[]],
- [5,'衛星與機動應變通訊','縮短啟用應變通訊的時間；設備事先放在島上，停航時也能使用',['3-1','3-2','3-3','3-4']],
- [6,'離島備援電力能力強化','停電後，讓通訊服務晚一點才開始降級',['6-1','6-2','6-3','6-4']],
+ [5,'衛星與機動應變通訊','縮短應變通訊的啟用時間；設備預先部署於島上，停航時也能使用',['3-1','3-2','3-3','3-4']],
+ [6,'離島備援電力能力強化','延後停電後通訊服務開始降級的時間',['6-1','6-2','6-3','6-4']],
  [7,'災害漫遊及跨業者協作','單一業者的網路中斷時，通訊服務仍能維持原有水準',['D4']],
  [8,'離島燃料及設備補給機制','延長通訊服務維持在較高水準的時間',['6-5','6-6']],
- [9,'韌性評估與持續改善機制','確保備援切換真的成功，不因切換失敗而使通訊服務降級',['D5']]];
+ [9,'韌性評估與持續改善機制','確保備援切換確實成功，不因切換失敗而使通訊服務降級',['D5']]];
 const polOf=g=>{if(g.d==='D2')return 3;if(g.d==='D4')return 7;if(g.d==='D5')return 9;const p=POL.find(x=>x[3].includes(g.q));return p?p[0]:null};
 let exCommon=store.get('exc9');if(exCommon===null)exCommon=true;
 const COMMON=['1-3','3-4'];
@@ -615,7 +640,7 @@ function polView(r){
   document.querySelectorAll('.exc').forEach(el=>el.checked=exCommon);
   const lost=NS.map((_,i)=>polLost(r,i));
   $('ptbl').tBodies[0].innerHTML=POL.map(([n,nm,act,its])=>{const tot=lost.reduce((s,o)=>s+(o[n]||0),0);
-    const top=NS.map((s,i)=>[s,lost[i][n]||0]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]).slice(0,3);
+    const top=topTie(NS.map((s,i)=>[s,lost[i][n]||0]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]),x=>x[1]);
     const nTop=lost.filter(o=>{const t=topPol(o,1)[0];return t&&+t[0]===n}).length;
     const itTxt=its.length?its.map(q=>q==='D2'?'D2 各方向的聯外線路':q==='D4'?'D4 服務可用性題組':q==='D5'?'D5 營運持續管理題組':q).join('、'):'問卷沒有直接對應的題目';
     return `<tr><td class="l"><b>${n}　${nm}</b></td><td class="l">${act}</td><td class="l">${itTxt}</td><td>${!its.length?'—':tot<0.005?'0':'<b>−'+tot.toFixed(2)+'</b>'}</td><td>${nTop?'<b>'+nTop+'</b> 島':'—'}</td><td class="l">${top.map(([s,v])=>dn(s)+'（−'+v.toFixed(2)+'）').join('、')||'—'}</td></tr>`}).join('');
@@ -625,31 +650,66 @@ function polView(r){
   $('pmat').tBodies[0].innerHTML=NS.map((s,i)=>{const t=topPol(lost[i],1)[0];return `<tr><td class="l">${dn(s)}</td><td><b>${r.S[i].toFixed(2)}</b></td>${P.map(p=>{const v=lost[i][p[0]]||0;return `<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`}).join('')}<td class="l">${t?pname(+t[0]):'—'}</td></tr>`}).join('')}
 function gapPolSummary(r){const i=selIsl,o=polLost(r,i);
   const T=POL.map(p=>[p[0],o[p[0]]||0]).sort((a,b)=>b[1]-a[1]||a[0]-b[0]),mx=Math.max(T[0][1],0.01);
-  $('gpol').innerHTML=`<h3>${dn(NS[i])}在各推動方向失去的分數${exCommon?'（不計入 12 島共通缺口 1-3、3-4）':''}</h3>`+T.map(([n,v])=>`<div class="gp"><span>${pname(+n)}</span><div class="pb"><div style="width:${100*v/mx}%"></div></div><b>${v>0.005?'−'+v.toFixed(2):'0'}</b></div>`).join('')}
+  $('gpol').innerHTML=`<h3>${dn(NS[i])}在各推動方向失去的分數${exCommon?'（不計入 12 島共通缺口 1-3、3-4）':''}</h3>`+T.map(([n,v])=>`<div class="gp"><span>${pname(+n)}</span><div class="pb"><div style="width:${100*v/mx}%"></div></div><b>${+n===4?'—':v>0.005?'−'+v.toFixed(2):'0'}</b></div>`).join('')+'<p class="note">方向 4 在問卷中沒有直接對應的題目，因此不計失分；不代表沒有缺口。</p>'}
 const polChip=g=>{const p=polOf(g);return p?`<span class="chip">方向 ${p}｜${POL[p-1][1]}</span>`:''};
 
 
-// ---- 災害風險（公開版：只含分級）----
-// 順序同 NS；1 低、2 中低、3 中、4 中高、5 高；0＝平常不靠海纜，沒有海纜中斷風險
-const RKLV={"Ty": [4, 4, 4, 3, 3, 3, 3, 3, 3, 5, 5, 3], "Q": [2, 1, 1, 2, 1, 1, 1, 1, 1, 5, 5, 3], "Ca": [1, 0, 1, 2, 2, 5, 5, 5, 5, 0, 0, 1], "E": [5, 2, 2, 5, 3, 4, 2, 1, 2, 2, 2, 4], "W": [4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 3], "F": [3, 3, 3, 2, 2, 2, 2, 2, 2, 4, 4, 3], "FL": [3, 1, 2, 5, 4, 3, 2, 1, 1, 4, 1, 1], "how": ["direct", "none", "hub", "direct", "hub", "direct", "hub", "hub", "direct", "none", "none", "direct"], "C2": {"V": [5, 5, 5, 5, 5, 1, 5, 2, 1, 1, 1, 2], "L": [1, 0, 1, 2, 2, 1, 3, 2, 1, 0, 0, 1], "R": [2, 0, 1, 3, 2, 2, 3, 1, 1, 0, 0, 1]}, "gap": [[0, 0, 1, 0, 0, 0], [2, 0, 0, 2, 0, 0], [2, 1, 2, null, 0, 0], [0, 0, 1, 0, 0, 0], [1, 0, 0, null, 0, 0], [1, 2, 1, 1, 0, 0], [1, 2, 0, 1, 0, 0], [1, 2, 0, 1, 0, 2], [1, 2, 1, 1, 0, 0], [1, 0, 0, 0, 0, 0], [1, 0, 0, 2, 0, 0], [2, 0, 1, 1, 0, 2]], "set": {"dims": {"ty": [1, 1, 1, 0, 1, 1], "eq": [1, 0, 1, 0, 1, 1], "ca": [0, 1, 1, 0, 0, 0]}, "vw": {"ty": [3, 2, 1, 0, 1, 3], "eq": [3, 0, 1, 0, 1, 2], "ca": [0, 3, 1, 0, 0, 0]}, "cut": {"vty": [95, 90, 85, 80], "veq": [95, 90, 85, 80], "vca": [95, 90, 85, 80]}, "weak": [6, 15], "risk": [20, 40]}};
-const jcp=o=>JSON.parse(JSON.stringify(o));
+
+const RKLV={"Ty": [4, 4, 4, 3, 3, 3, 3, 3, 3, 5, 5, 3], "Q": [2, 1, 1, 2, 1, 1, 1, 1, 1, 5, 5, 3], "Ca": [1, 0, 1, 2, 2, 5, 5, 5, 5, 0, 0, 1], "E": [5, 2, 2, 5, 3, 4, 2, 1, 2, 2, 2, 4], "W": [4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 3], "F": [3, 3, 3, 2, 2, 2, 2, 2, 2, 4, 4, 3], "FL": [3, 1, 2, 5, 4, 3, 2, 1, 1, 4, 1, 1], "how": ["direct", "none", "hub", "direct", "hub", "direct", "hub", "hub", "direct", "none", "none", "direct"], "C2": {"V": [5, 5, 5, 5, 5, 1, 5, 2, 1, 1, 1, 2], "L": [1, 0, 1, 2, 2, 1, 3, 2, 1, 0, 0, 1], "R": [2, 0, 1, 3, 2, 1, 3, 2, 1, 0, 0, 1]}, "cfd": [[1, 1], [0, -1], null, [1, 1], null, [0, 1], [0, 1], [0, 1], [0, 0], [1, 0], [0, 1], [0, 1]], "gap": [[0, 0, 1, 0, 0, 0], [2, 0, 0, 2, 0, 0], [2, 1, 2, null, 0, 0], [0, 0, 1, 0, 0, 0], [1, 0, 0, null, 0, 0], [1, 2, 1, 1, 0, 0], [1, 2, 0, 1, 0, 0], [1, 2, 0, 1, 0, 2], [1, 2, 1, 1, 0, 0], [1, 0, 0, 0, 0, 0], [1, 0, 0, 2, 0, 0], [2, 0, 1, 1, 0, 2]], "set": {"v": 9, "ew": 20, "vw": {"ty": [3, 2, 1, 0, 1, 3], "eq": [3, 0, 1, 0, 1, 2], "ca": [0, 3, 1, 0, 0, 0]}, "weak": [6, 12], "ex": {"ty": ["1-1", "1-2", "1-3", "1-16", "1-17", "5-3", "5-4", "5-5", "5-7", "6-6"], "eq": ["1-1", "1-2", "1-3", "1-16", "1-17", "5-3", "5-4", "5-5", "5-7", "6-6"], "ca": []}, "dims": {"ty": [1, 1, 1, 0, 1, 1], "eq": [1, 0, 1, 0, 1, 1], "ca": [0, 1, 1, 0, 0, 0]}, "cut": {"vty": [98, 91, 84, 77], "veq": [98, 91, 84, 77], "vca": [95, 90, 85, 80]}, "risk": [6, 12]}};
+const RKDEF=RKLV.set;
+const DIMN={ty:'颱風',eq:'地震',ca:'海纜中斷'};
+const VK={vty:'ty',veq:'eq',vca:'ca'};
+const RKQ=d=>Object.keys(D.items).filter(q=>D.dim[q]===d&&q!=='6-5');
+const RKSUG={ty:['1-4','1-6','1-7','1-9','1-10','1-11','1-12','1-14','3-1','3-2','3-3','3-4','5-1','5-2','5-6','6-1','6-2','6-3','6-4']};RKSUG.eq=RKSUG.ty;RKSUG.ca=['3-1','3-2','3-3','3-4'];
+const rkSug=k=>DIMS.flatMap(d=>{const q=RKQ(d),s=q.filter(x=>RKSUG[k].includes(x));return s.length?q.filter(x=>!s.includes(x)):[]});
+const RKOLD={...RKDEF,ex:{ty:[],eq:[],ca:[]},cut:{...RKDEF.cut,vty:[95,90,85,80],veq:[95,90,85,80]}};
+const rkQs=(c,k,d)=>RKQ(d).filter(q=>!c.ex[k].includes(q));
+const rkQw=q=>q[0]==='3'?(q==='3-1'||q==='3-2'?cfg.d3w:1-cfg.d3w)/2:1;
+const RKI=[['vty','脆弱性：颱風','採計題目得分',1],['veq','脆弱性：地震','採計題目得分',1],['vca','脆弱性：海纜中斷','採計題目得分',1]];
 const HOW={direct:'直接使用海纜',hub:'經樞紐島海纜轉接',none:'不靠海纜'};
+const jcp=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rkNorm(o){const c=jcp(RKDEF);if(!o||typeof o!=='object')return c;const ok=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>typeof x==='number'&&isFinite(x)&&x>=0);
+  if(o.vw)Object.keys(c.vw).forEach(k=>{if(o.vw[k]===null||ok(o.vw[k],6))c.vw[k]=o.vw[k]&&o.vw[k].slice()});RKI.forEach(([k])=>{if(o.cut&&ok(o.cut[k],4))c.cut[k]=o.cut[k].slice()});
+  if(ok(o.risk,2))c.risk=o.risk.slice();if(ok(o.weak,2))c.weak=o.weak.slice();if(typeof o.ew==='number'&&o.ew>=0&&o.ew<=100)c.ew=o.ew;
+  if(o.dims)Object.keys(c.dims).forEach(k=>{const a=o.dims[k];if(ok(a,6)&&a.every(x=>x===0||x===1)&&a.some(x=>x))c.dims[k]=a.slice()});
+  Object.keys(c.ex).forEach(k=>{c.ex[k]=o.ex&&Array.isArray(o.ex[k])?[...new Set(o.ex[k].filter(q=>typeof q==='string'&&Object.hasOwn(D.items,q)))]:[]});return rkErr(c)?jcp(RKDEF):c}
+function rkErr(c){for(const [k,nm] of RKI){const a=c.cut[k];if(a.some(x=>typeof x!=='number'||!isFinite(x)||x<0))return nm+'的分級標準有空白或不是數字';
+    for(let i=1;i<4;i++)if(VK[k]?a[i]>a[i-1]:a[i]<a[i-1])return nm+'的分級標準順序有誤：'+(VK[k]?'應由高到低':'應由低到高')}
+  if(!(c.ew>=0&&c.ew<=100))return '影響人數的影響幅度要在 0～100 之間';
+  for(const k in DIMN){if(!c.dims[k].some(x=>x))return DIMN[k]+'的脆弱性至少要選一個構面';for(let d=0;d<6;d++)if(d!==1&&c.dims[k][d]&&!rkQs(c,k,DIMS[d]).length)return DIMN[k]+'的 '+DIMS[d]+' 至少要選一題，或取消整個構面';if(rkR){const b=rkX(c,k,rkR).findIndex(x=>x.every(z=>z===null));if(b>=0)return DIMN[k]+'選取的題目對'+dn(NS[b])+'都不適用，無法計算脆弱性'}const w=c.vw[k];if(w){const u=w.filter((_,d)=>c.dims[k][d]);if(u.some(x=>typeof x!=='number'||!isFinite(x)||x<0))return DIMN[k]+'的構面權重有空白或不是數字';if(!(u.reduce((a,b)=>a+b,0)>0))return DIMN[k]+'的構面權重不能全部是 0'}}
+  if(c.weak.some(x=>!(x>0)))return '設施受影響程度的分級標準要大於 0';if(c.weak[1]<c.weak[0])return '設施受影響程度的分級標準順序有誤：應由低到高';
+  if(c.risk.some(x=>!(x>0)))return '風險的分級標準要大於 0';if(c.risk.some((x,i)=>i&&x<c.risk[i-1]))return '風險的分級標準順序有誤：應由低到高';
+  return ''}
+let rkA=jcp(RKDEF),rkD=jcp(RKDEF),rkR=null;
+const rkSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const LVN=['低','中低','中','中高','高'],lvTxt=l=>l===0?'無':LVN[l-1],lvC=l=>l>=5?' class="h3"':l===4?' class="h2"':'';
 const RKN=['無','低','中','高'],rkC=k=>k===3?' class="h3"':k===2?' class="h2"':'';
-const HZ={ty:{n:'颱風',H:'Ty',V:'VT',W:'WT',L:'LT',P:'PT',R:'RT',S:'ST',cut:'vty'},eq:{n:'地震',H:'Q',V:'VQ',W:'WQ',L:'LQ',P:'PQ',R:'RQ',S:'SQ',cut:'veq'},ca:{n:'海纜中斷',H:'Ca',V:'VC',W:'WC',L:'LC',P:'PC',R:'RC',S:'SC',cut:'vca'}},HK=['ty','eq','ca'];
-let rs=jcp(RKLV.set),rkR=null,rkSel=-1,rkTry='all';
+function rkX(c,k,r){return NS.map((_,i)=>DIMS.map((d,j)=>{if(!c.dims[k][j])return null;if(j===1)return r.X[i][1];
+  const q=rkQs(c,k,d).filter(z=>r.it[z]&&r.it[z][i]!==null),t=q.reduce((a,z)=>a+rkQw(z),0);return t>0?q.reduce((a,z)=>a+rkQw(z)*r.it[z][i],0)/t:null}))}
+function rkDC(c,k,r){const X=rkX(c,k,r),ds=[0,1,2,3,4,5].filter(d=>c.dims[k][d]),V=ds.map(d=>{const v=X.map(x=>x[d]),m=mean(v);return v.map(x=>x===null?m:x)}),n=ds.length;
+  const sd=V.map(v=>{const m=mean(v);return Math.sqrt(v.reduce((s,x)=>s+(x-m)**2,0)/(v.length-1))}),C=sd.map((s,a)=>s*(n-V.reduce((z,v)=>z+dcor(V[a],v),0))),S=C.reduce((a,b)=>a+b,0),o=Array(6).fill(0);ds.forEach((d,a)=>o[d]=S>1e-12?C[a]/S:1/n);return o}
+function vShare(c,k,r){const w=c.vw[k]||rkDC(c,k,r),a=c.dims[k].map((on,d)=>on?w[d]:0),s=a.reduce((x,y)=>x+y,0);return a.map(x=>s>0?x/s:0)}
 const cutLv=(v,c)=>1+c.filter(x=>v>=x).length,vulLv=(s,c)=>1+c.filter(x=>s<x).length;
-function vShare(c,k,w){const a=c.dims[k].map((on,d)=>on?(c.vw[k]?c.vw[k][d]:w[d]):0),s=a.reduce((x,y)=>x+y,0);return a.map(x=>s>0?x/s:0)}
-const dimL=(c,k)=>c.dims[k].map((x,i)=>x&&!(c.vw[k]&&c.vw[k][i]===0)?DIMS[i]:'').filter(Boolean).join('、');
-function rkErr(c){const bad=x=>typeof x!=='number'||!isFinite(x)||x<0;
-  for(const k of HK){const n=HZ[k].n,a=c.cut[HZ[k].cut];if(a.some(bad))return n+'脆弱性的分級標準有空白或不是數字';for(let i=1;i<4;i++)if(a[i]>a[i-1])return n+'脆弱性的分級標準要由高到低';
-    if(!c.dims[k].some(x=>x))return n+'的脆弱性至少要選一個構面';const w=c.vw[k];if(w){const u=w.filter((_,d)=>c.dims[k][d]);if(u.some(bad))return n+'的構面權重有空白或不是數字';if(!(u.reduce((x,y)=>x+y,0)>0))return n+'的構面權重不能全部是 0'}}
-  for(const [k,n] of [['weak','設施受影響程度'],['risk','風險']]){if(c[k].some(x=>bad(x)||x<=0))return n+'的分級標準要大於 0';if(c[k][1]<c[k][0])return n+'的分級標準要由低到高'}return ''}
-function rkCalc(c,r){const m={Ty:RKLV.Ty,Q:RKLV.Q,Ca:RKLV.Ca,E:RKLV.E},lv=(p,q)=>p===0?0:cutLv(p,q);
-  HK.forEach(k=>{const z=HZ[k],h=vShare(c,k,r.w);m[z.S]=NS.map((_,i)=>100*h.reduce((a,x,d)=>x?a+x*r.X[i][d]:a,0));m[z.V]=m[z.S].map(s=>vulLv(s,c.cut[z.cut]));
-    m[z.W]=m[z.H].map((x,i)=>x*m[z.V][i]);m[z.L]=m[z.W].map(p=>lv(p,c.weak));m[z.P]=m[z.W].map((x,i)=>x*m.E[i]);m[z.R]=m[z.P].map(p=>lv(p,c.risk))});
-  m.key=k=>m[HZ[k].P].map((p,i)=>m[HZ[k].R][i]*1000+p);m.KM=NS.map((_,i)=>Math.max(...HK.map(k=>m.key(k)[i])));m.by=P=>NS.map((_,i)=>i).sort((a,b)=>P[b]-P[a]||r.S[a]-r.S[b]);return m}
-const rT=l=>`<td${lvC(l)}>${lvTxt(l)}</td>`,rR=(l,p)=>`<td${rkC(l)}><b>${RKN[l]}</b>${p?' '+p:''}</td>`,rNm=i=>`<td class="l"><b>${dn(NS[i])}</b></td>`,rL=f=>NS.map((n,i)=>[dn(n),i]).filter(x=>f(x[1])).map(x=>x[0]).sort().join('、');
+
+const ekOf=(c,e)=>Math.round((1+(e-3)/2*c.ew/100)*1000)/1000,ekT=x=>String(+x.toFixed(3));
+function rkCalc(c,r){const m={Ty:RKLV.Ty,Q:RKLV.Q,Ca:RKLV.Ca,E:RKLV.E},EK=m.E.map(e=>ekOf(c,e));m.EK=EK;
+  [['T','ty','Ty'],['Q','eq','Q'],['C','ca','Ca']].forEach(([z,k,h])=>{const v=vShare(c,k,r),X=rkX(c,k,r),lv=(p,q)=>p===0?0:cutLv(p,q);
+    m['S'+z]=NS.map((_,i)=>{let a=0,s=0;v.forEach((x,d)=>{if(x&&X[i][d]!==null){a+=x*X[i][d];s+=x}});return s>0?100*a/s:0});m['V'+z]=m['S'+z].map(s=>vulLv(s,c.cut['v'+k]));
+    m['W'+z]=m[h].map((x,i)=>x*m['V'+z][i]);m['L'+z]=m['W'+z].map(p=>lv(p,c.weak));m['P'+z]=m['W'+z].map((w,i)=>Math.round(w*EK[i]*100)/100);m['R'+z]=m['P'+z].map(p=>lv(p,c.risk))});return m}
+const dimL=(c,k)=>c.dims[k].map((x,i)=>x&&!(c.vw[k]&&c.vw[k][i]===0)?DIMS[i]+(i!==1&&rkQs(c,k,DIMS[i]).length<RKQ(DIMS[i]).length?`（${rkQs(c,k,DIMS[i]).length} 題）`:''):'').filter(Boolean).join('、');
+const rkUsed=(c,k,r)=>{const h=vShare(c,k,r);return `<details><summary style="cursor:pointer;color:var(--navy);font-weight:700;min-height:36px">展開脆弱性採計的題目與構面比重</summary><div class="scroll"><table><thead><tr><th class="l">構面</th><th>比重</th><th class="l">採計的題目</th></tr></thead><tbody>${DIMS.map((d,i)=>h[i]?`<tr><td class="l"><b>${d} ${DNAME[d]}</b></td><td>${(h[i]*100).toFixed(1)}%</td><td class="l" style="white-space:normal">${i===1?'各方向的聯外線路條數':rkQs(c,k,d).map(q=>q+' '+QDATA[q].text).join('<br>')}</td></tr>`:'').join('')}</tbody></table></div></details>`};
+function rkOverview(){const r=rkR;if(rkErr(rkD)||!$('rkBox'))return;
+  $('rkTry').innerHTML=[['all','全部'],['ty','颱風計算過程'],['eq','地震計算過程'],['ca','海纜中斷計算過程']].map(([a,b])=>`<button type="button" data-v="${a}">${b}</button>`).join('');
+  const m=rkCalc(rkD,r);
+  const L=(l,n)=>`<td${lvC(l)}>${l?lvTxt(l)+' '+l:'無'}</td>`,R=(k,p)=>`<td${rkC(k)}><b>${RKN[k]}</b>${p?' '+p:''}</td>`,nm=i=>`<td class="l"><b>${dn(NS[i])}</b></td>`,row=f=>NS.map((_,i)=>`<tr>${nm(i)}${f(i)}</tr>`).join('');
+  const K={ty:['Ty','VT','WT','LT','PT','RT'],eq:['Q','VQ','WQ','LQ','PQ','RQ'],ca:['Ca','VC','WC','LC','PC','RC']}[rkTry];
+  $('rkOv').innerHTML=K?`<table><thead><tr><th class="l">島</th><th>危害度</th><th>× 脆弱性</th><th>＝ 設施<br>受影響程度</th><th>× 影響人數</th><th>＝ 風險</th></tr></thead><tbody>${row(i=>m[K[0]][i]?L(m[K[0]][i])+L(m[K[1]][i])+R(m[K[3]][i],m[K[2]][i])+`<td${lvC(m.E[i])}>${lvTxt(m.E[i])} ${ekT(m.EK[i])}</td>`+R(m[K[5]][i],m[K[4]][i]):'<td colspan="5">平常不靠海纜對外連線，沒有海纜中斷風險</td>')}</tbody></table>`
+  :`<table><thead><tr><th class="l" rowspan="2">島</th><th rowspan="2">韌性<br>分數</th>${RKH.map(h=>`<th colspan="2" class="gs">${h[0]}</th>`).join('')}</tr><tr>${RKH.map(()=>'<th class="gs">設施<br>受影響程度</th><th>風險</th>').join('')}</tr></thead><tbody>${row(i=>`<td><b>${r.S[i].toFixed(1)}</b></td>`+RKH.map(h=>R(m[h[1]][i]).replace('<td','<td data-s="1"')+R(m[h[2]][i])).join(''))}</tbody></table>`;
+  $('rkOvN').textContent=K?'危害度與脆弱性的數字 1～5 是級數，影響人數的數字是倍率；設施受影響程度與風險的數字是相乘的結果。由左往右讀：危害度 × 脆弱性＝設施受影響程度，再 × 影響人數倍率＝風險。':'危害度 × 脆弱性＝設施受影響程度，再依影響人數（暴露度）小幅增減＝風險。深橘＝高、淺橘＝中、沒有底色＝低；「無」表示平常不靠海纜。';
+  document.querySelectorAll('#rkTry button').forEach(b=>{const on=b.dataset.v===rkTry;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  rkRaw(rkD,m,r)}
+$('rkTry').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkTry=b.dataset.v;rkOverview()};
 const BDH={Ty:'颱風',Q:'地震'};
 const median=v=>{const a=v.filter(x=>x!==null).sort((x,y)=>x-y),n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
 const BDB={d1:{t:'D1 網路基礎設施得分',v:r=>r.X.map(x=>x[0]*100),f:x=>x.toFixed(0),base:median,bt:'12 島中位數'},
@@ -661,7 +721,7 @@ function rankCor(a,b){const k=a.map((_,i)=>i).filter(i=>a[i]>0&&b[i]!==null),x=r
   const p=x.reduce((s,v,i)=>s+(v-mx)*(y[i]-my),0),q=Math.sqrt(x.reduce((s,v)=>s+(v-mx)**2,0)*y.reduce((s,v)=>s+(v-my)**2,0));return {n:k.length,c:q>0?p/q:null}}
 const COR5={5:1,6:0.89,7:0.79,8:0.74,9:0.70,10:0.65,11:0.62,12:0.59};
 function corTxt(o){if(o.c===null)return '各島的數值相同，無法比較關係。';const z=Math.abs(o.c)>=(COR5[o.n]||1);
-  return `${z?(o.c>0?'危害度較高的島，設施也較完善；':'危害度較高的島，設施反而較不足；')+'但島數少，仍可能是巧合。':'看不出災害較大的島有較完善的設施。'}（等級相關係數 <b>${o.c.toFixed(2).replace('-','−')}</b>，${o.n} 島；1 表示危害度越高的島設施越完善，0 表示沒有關係，−1 表示越不足。）`}
+  return `${z?(o.c>0?'危害度較高的島，設施也較完善；':'危害度較高的島，設施反而較不足；')+'但島數少，仍可能是巧合。':'目前看不出危害度較高的島有較完善的設施。'}（等級相關係數 <b>${o.c.toFixed(2).replace('-','−')}</b>，${o.n} 島；1 表示危害度越高的島設施越完善，0 表示沒有關係，−1 表示越不足。）`}
 function bdChart(H,b,r,ht){const v=b.v(r),base=b.base(v),ok=NS.map((_,i)=>i).filter(i=>H[i]>0&&v[i]!==null),W=560,h=330,L=54,Rr=12,Tp=16,Bt=46;
   const vs=ok.map(i=>v[i]).concat(base);let lo=Math.min(...vs),hi=Math.max(...vs);const pd=(hi-lo||1)*0.14;lo=Math.max(0,lo-pd);if(Math.min(...vs)===0)lo=-pd;hi+=pd;
   const cw=(W-L-Rr)/5,X=l=>L+cw*(l-0.5),Y=q=>Tp+(h-Tp-Bt)*(1-(q-lo)/(hi-lo)),bad=i=>H[i]>=4&&v[i]<base-1e-9;
@@ -676,99 +736,98 @@ ${[1,2,3,4,5].map(l=>`<text x="${X(l)}" y="${h-Bt+18}" text-anchor="middle" font
 <line x1="${L}" x2="${W-Rr}" y1="${h-Bt}" y2="${h-Bt}" stroke="var(--mut)"/><line x1="${L}" x2="${W-Rr}" y1="${Y(base)}" y2="${Y(base)}" stroke="var(--red)" stroke-dasharray="5 4"/>
 <text x="${L-6}" y="${Y(base)+4}" text-anchor="end" font-size="12" fill="var(--red)">${b.f(base)}</text>
 <text x="${(L+W)/2}" y="${h-6}" text-anchor="middle" font-size="13" fill="var(--mut)">${ht}危害度</text>
-<text x="${W-Rr-4}" y="${h-Bt-8}" text-anchor="end" font-size="12" fill="var(--red)">災害大、設施不足</text>
+<text x="${W-Rr-4}" y="${h-Bt-8}" text-anchor="end" font-size="12" fill="var(--red)">危害度高、設施不足</text>
 ${pts.map(([i,x,y,q])=>`<line x1="${x+6}" y1="${y}" x2="${x+11}" y2="${q}" stroke="var(--mut)"/><circle cx="${x}" cy="${y}" r="6" fill="${bad(i)?'var(--red)':'var(--navy)'}"/><text x="${x+13}" y="${q+4.5}" font-size="12.5" paint-order="stroke" stroke="var(--bg)" stroke-width="3" font-weight="${bad(i)?700:400}" fill="var(--ink)">${nm(i)} ${b.f(v[i])}</text>`).join('')}</svg>`,
     bad:ok.filter(bad),miss:NS.map((_,i)=>i).filter(i=>v[i]===null&&H[i]>0),v,base}}
 
-let bdH=store.get('bdh10')||'Ty',bdB=store.get('bdb10')||'d1';if(!['d1','ln','rm'].includes(bdB))bdB='d1';
+let rkTry='all',bdH=store.get('bdh10')||'Ty',bdB=store.get('bdb10')||'d1';if(!['d1','ln','rm'].includes(bdB))bdB='d1';if(!BDH[bdH])bdH='Ty';
 function bdView(m,r){const c1=bdChart(m[bdH],BDB[bdB],r,BDH[bdH]),c2=bdChart(m.Ca,BDB.d2,r,'海纜中斷'),j=a=>a.map(i=>dn(NS[i])).join('、');
   const say=(c,n)=>c.bad.length?`<b class="rkz">${j(c.bad)}</b> 的${n}危害度在「中高」以上，而且設施低於基準，宜優先檢視。`:`沒有島同時出現${n}危害度「中高」以上、設施低於基準的情形。`,op=(o,v)=>o.map(([a,t])=>`<option value="${a}"${a===v?' selected':''}>${t}</option>`).join('');
   $('bdBox').innerHTML=`<div class="bdg"><section><h3>颱風、地震與島內設施</h3><div class="rkr"><label class="rks"><span>災害</span><select id="bdH">${op(Object.entries(BDH),bdH)}</select></label><label class="rks"><span>設施項目</span><select id="bdB">${op(['d1','ln','rm'].map(a=>[a,BDB[a].t]),bdB)}</select></label></div>
 ${c1.svg}<p>${say(c1,BDH[bdH])}</p><p class="note">${corTxt(rankCor(m[bdH],c1.v))}紅色虛線為基準：${BDB[bdB].bt}。</p></section>
-<section><h3>海纜中斷與對外線路</h3><p class="note" style="margin-top:0">只列平常使用海纜或經海纜轉接的島。</p>${c2.svg}<p>${say(c2,'海纜中斷')}</p><p class="note">${corTxt(rankCor(m.Ca,c2.v))}紅色虛線為基準：${BDB.d2.bt}。</p></section></div>`;
+<section><h3>海纜中斷與聯外線路</h3><p class="note" style="margin-top:0">只列平常使用海纜或經海纜轉接的島。</p>${c2.svg}<p>${say(c2,'海纜中斷')}</p><p class="note">${corTxt(rankCor(m.Ca,c2.v))}紅色虛線為基準：${BDB.d2.bt}。</p></section></div>`;
   $('bdH').onchange=e=>{bdH=e.target.value;store.set('bdh10',bdH);bdView(m,r)};$('bdB').onchange=e=>{bdB=e.target.value;store.set('bdb10',bdB);bdView(m,r)}}
-
-const DIMN={ty:'颱風',eq:'地震',ca:'海纜中斷'};
-// 各災害分開排序：先看風險乘積，相同時比建設弱勢的乘積，再相同時脆弱性得分較低者在前
+const GAPC=['機房備援','線路分離','高抗災基地臺','設施分散','備援電力','衛星調度'];
+function gapTb(){const H=NS.map((_,i)=>Math.max(RKLV.Ty[i],RKLV.Q[i])),g=RKLV.gap,sc=i=>g[i].reduce((s,x)=>s+(x||0),0),o=NS.map((_,i)=>i).sort((a,b)=>H[b]-H[a]||sc(b)-sc(a)),f=(i,l)=>g[i].map((x,k)=>x===l?GAPC[k]:'').filter(Boolean).join('、'),T=l=>`<td${lvC(l)}>${lvTxt(l)}</td>`;
+  return `<p>颱風或地震危害度達「中高」以上的島，宜優先補強下列缺口：</p><ul>${o.filter(i=>H[i]>=4).map(i=>{const a=f(i,2),b=f(i,1);return `<li><b>${dn(NS[i])}</b>　${a?'不足：'+a:''}${a&&b?'；':''}${b?'部分不足：'+b:''}${a||b?'':'各項都足夠'}。</li>`}).join('')}</ul>
+<div class="scroll"><table id="gapMx"><thead><tr><th class="l">島</th><th>颱風<br>危害度</th><th>地震<br>危害度</th>${GAPC.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${o.map(i=>`<tr><td class="l"><b>${dn(NS[i])}</b></td>${T(RKLV.Ty[i])}${T(RKLV.Q[i])}${g[i].map(l=>`<td class="${l===2?'g2':l===1?'g1':''}">${l===null?'沒有資料':['足夠','部分不足','不足'][l]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="note">紅底＝不足，淺紅底＝部分不足。危害度高的島排在上面；危害度相同時，缺口多的島在前。只公開判定結果，不列原始數值。</p>`}
+function rkRaw(c,m,r){const nm=i=>dn(NS[i]),grp=(ix,val,fmt)=>{const g=new Map();ix.forEach(i=>{const k=fmt(val[i],i);g.set(k,[...(g.get(k)||[]),nm(i)])});return [...g].map(([k,a])=>`<span class="rwv"><b>${k}</b> ${a.join('、')}</span>`).join('')};
+  [['vty',m.ST,m.VT,'ty'],['veq',m.SQ,m.VQ,'eq'],['vca',m.SC,m.VC,'ca']].forEach(([z,S,L,k])=>{const e=document.querySelector(`[data-raw="${z}"]`);if(!e)return;const all=NS.map((_,i)=>i).filter(i=>k!=='ca'||m.Ca[i]).sort((a,b)=>S[b]-S[a]),no=NS.filter((_,i)=>k==='ca'&&!m.Ca[i]).map(dn);
+    e.innerHTML='<p class="rwt">各島得分（依目前的分級標準分組）</p>'+[1,2,3,4,5].map(l=>{const ix=all.filter(i=>L[i]===l);return `<div class="rwl"><span class="rwk${l===5?' h3':l===4?' h2':''}">${LVN[l-1]}</span><div>${ix.length?grp(ix,S,v=>v.toFixed(2)):'<span class="rwn">沒有島</span>'}</div></div>`}).join('')+(no.length?`<div class="rwl"><span class="rwk">無</span><div><span class="rwv">${no.join('、')}（不靠海纜）</span></div></div>`:'');
+    const h=vShare(c,k,r),w=c.vw[k];DIMS.forEach((_,d)=>{const q=document.querySelector(`[data-p="vw.${k}.${d}"]`);if(!q)return;q.disabled=!c.dims[k][d];if(document.activeElement!==q)q.value=!c.dims[k][d]?'':w?w[d]:(h[d]*100).toFixed(1);document.querySelector(`[data-sh="${k}.${d}"]`).textContent=c.dims[k][d]?(h[d]*100).toFixed(1)+'%':'不計'});
+    {const sel=[0,1,2,3,4,5].filter(d=>c.dims[k][d]),md=!w?'auto':sel.every(d=>w[d]===RKDEF.vw[k][d])?'role':sel.every(d=>w[d]===w[sel[0]])?'eq':'',E=[...c.ex[k]].filter(q=>c.dims[k][DIMS.indexOf(D.dim[q])]).sort().join(),Sg=rkSug(k).filter(q=>c.dims[k][DIMS.indexOf(D.dim[q])]).sort().join(),im=!E?'all':E===Sg?'sug':'';
+    [['vb',md],['iq',im]].forEach(([z,v])=>document.querySelectorAll(`[data-${z}^="${k}."]`).forEach(b=>{const on=b.dataset[z]===k+'.'+v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));
+    document.querySelectorAll(`[data-q^="${k}|"]`).forEach(x=>{const q=x.dataset.q.split('|')[1];x.checked=!c.ex[k].includes(q);x.disabled=!c.dims[k][DIMS.indexOf(D.dim[q])]});
+    DIMS.forEach((d,j)=>{const e=document.querySelector(`[data-qn="${k}.${j}"]`);if(e)e.textContent=c.dims[k][j]?`採計 ${rkQs(c,k,d).length}／${RKQ(d).length} 題`:`共 ${RKQ(d).length} 題，未採計`})}});
+  const xb=document.querySelector('[data-raw="dimx"]');if(xb)xb.innerHTML=`<p class="rwt">各島構面得分（目前結果）</p><div class="scroll"><table><thead><tr><th class="l">島</th>${DIMS.map((d,k)=>`<th>${d}<br><small>權重 ${(r.w[k]*100).toFixed(1)}%</small></th>`).join('')}</tr></thead><tbody>${NS.map((_,i)=>`<tr><td class="l"><b>${nm(i)}</b></td>${r.X[i].map(x=>`<td>${(x*100).toFixed(1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const p3=(k,ti,A)=>{const e=document.querySelector(`[data-raw="${k}"]`);if(e)e.innerHTML='<p class="rwt">'+ti+'（依目前的分級標準分組）</p>'+A.map(([n,P,R])=>`<p class="rwh">${n}</p>`+[1,2,3].map(l=>{const ix=NS.map((_,i)=>i).filter(i=>R[i]===l).sort((a,b)=>P[a]-P[b]);return `<div class="rwl"><span class="rwk${l===3?' h3':l===2?' h2':''}">${RKN[l]}</span><div>${ix.length?grp(ix,P,v=>v):'<span class="rwn">沒有島</span>'}</div></div>`}).join('')).join('');};
+  p3('weak','各島危害度與脆弱性相乘的結果',[['颱風',m.WT,m.LT],['地震',m.WQ,m.LQ],['海纜中斷',m.WC,m.LC]]);p3('risk','各島乘上影響人數倍率後的結果',[['颱風',m.PT,m.RT],['地震',m.PQ,m.RQ],['海纜中斷',m.PC,m.RC]]);}
+function rkPanel(){const c=rkD,num=(p,v,st,lb)=>`<label class="rkn"><span>${lb}</span><input type="number" min="0" step="${st}" value="${v}" data-p="${p}"></label>`;
+  const why=()=>'';
+  const rng=q=>{const v=rkR&&rkR.it[q]?rkR.it[q]:[],u=v.filter(x=>x!==null),a=Math.min(...u)*100,b=Math.max(...u)*100,n=v.length-u.length;return u.length?(b-a<0.05?`<span class="same">12 島同分（${a.toFixed(0)} 分）</span>`:`${a.toFixed(0)}～${b.toFixed(0)} 分`).replace('12 島',(12-n)+' 島')+(n?`，${n} 島不適用`:''):''};
+  const vwBox=k=>`<p class="rwt">採計的題目</p><div class="vwb"><button type="button" data-iq="${k}.all">全部題目</button><button type="button" data-iq="${k}.sug">建議題目</button></div>
+<p class="rwt">構面權重</p><div class="vwb"><button type="button" data-vb="${k}.role">依災害關係給分</button><button type="button" data-vb="${k}.auto">即時計算 D-CRITIC</button><button type="button" data-vb="${k}.eq">權重相同</button></div>
+<table class="vwt"><thead><tr><th class="l">採計的構面與題目</th><th>權重</th><th>實際比重</th></tr></thead><tbody>${DIMS.map((d,j)=>`<tr><td class="l"><label><input type="checkbox" data-p="dims.${k}.${j}" ${c.dims[k][j]?'checked':''}>${d} ${DNAME[d]}</label></td><td><input type="number" min="0" step="1" data-p="vw.${k}.${j}" aria-label="${DIMN[k]} ${d} 權重"></td><td data-sh="${k}.${j}"></td></tr><tr class="vq"><td class="l" colspan="3">${j===1?'<small>依各方向的聯外線路條數計分，不分題</small>':`<details><summary><span data-qn="${k}.${j}"></span></summary>${RKQ(d).map(q=>`<label><input type="checkbox" data-q="${k}|${q}"><span>${q} ${QDATA[q].text}<small>${rng(q)}</small></span></label>`).join('')}</details>`}</td></tr>`).join('')}</tbody></table>
+<p class="note">「依災害關係給分」：主要受損原因 3、次要受損原因 2、協助應變 1、無關 0，由計畫團隊判定。「即時計算 D-CRITIC」：依目前採計的題目重新計算，反映 12 島在各構面的差異大小，不反映構面對該災害的重要性。12 島同分的題目不影響島與島的高低，但會影響得分高低。</p><p class="rwt">分級標準</p>`;
+  return `<div id="rkBox" class="rkbox">
+<h3>分級標準：設定各等級的下限</h3>
+<p class="note">危害度與影響人數只公開分級，不能調整。各項下方列出 12 島目前的結果，可先檢視分布再決定標準。如果不使用某一級，將該級與上一級的下限填入相同數字即可。</p>
+<div class="rkf"><fieldset><legend>第一階段：設施受影響程度<small>危害度 × 脆弱性（1～25）</small></legend><div class="rkr">${c.weak.map((v,j)=>num('weak.'+j,v,1,RKN[j+2]+'：下限')).join('')}</div><div class="rwb" data-raw="weak"></div>${why('weak')}</fieldset>
+<fieldset><legend>第二階段：風險<small>設施受影響程度 × 影響人數倍率</small></legend>${num('ew',c.ew,5,'影響人數的最大增減幅度（%）')}<p class="note">填 0 表示不考慮人口；數字越大，人口多寡對風險的影響越大。</p><div class="rkr">${c.risk.map((v,j)=>num('risk.'+j,v,1,RKN[j+2]+'：下限')).join('')}</div><div class="rwb" data-raw="risk"></div>${why('risk')}</fieldset>${RKI.map(([k,nm,u,st])=>`<fieldset><legend>${nm}<small>${u}</small></legend>${VK[k]?vwBox(VK[k]):''}<div class="rkr">${c.cut[k].map((v,j)=>num(`cut.${k}.${j}`,v,st,VK[k]?LVN[j]+'：下限（分）':LVN[j+1]+'：下限')).join('')}</div>${VK[k]?'<p class="note">低於「中高」下限者為「高」。</p>':''}<div class="rwb" data-raw="${k}"></div>${why(k)}</fieldset>`).join('')}
+</div>
+<h3>設定脆弱性權重時的參考資料</h3>
+<p class="note">D4 服務可用性反映過去一年通訊中斷的結果，不是設施本身的條件，因此預設三種災害都不納入。</p>
+<div class="rwb" data-raw="dimx"></div></div>`}
+let rkTm=0;
+function rkSetView(){$('rkSet').innerHTML=rkPanel();
+  const mk=k=>{if(!rkD.vw[k]){const h=vShare(rkD,k,rkR);rkD.vw[k]=h.map((x,d)=>rkD.dims[k][d]?+(x*100).toFixed(1):+(rkR.w[d]*100).toFixed(1))}};
+  const go=()=>{clearTimeout(rkTm);rkTm=setTimeout(()=>{if(!rkErr(rkD)){rkA=jcp(rkD);upd()}else verUI()},150)};
+  $('rkBox').oninput=e=>{const z=e.target.dataset.q;if(z){const [k,q]=z.split('|');rkD.ex[k]=e.target.checked?rkD.ex[k].filter(x=>x!==q):[...rkD.ex[k],q];const j=DIMS.indexOf(D.dim[q]),el=document.querySelector(`[data-qn="${k}.${j}"]`);if(el)el.textContent=`採計 ${rkQs(rkD,k,DIMS[j]).length}／${RKQ(DIMS[j]).length} 題`;go();return}const p=e.target.dataset.p;if(!p)return;if(p.startsWith('vw.'))mk(p.split('.')[1]);const q=p.split('.'),last=q.pop();let o=rkD;q.forEach(x=>o=o[x]);
+    o[last]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.type==='number'?(e.target.value.trim()===''?NaN:+e.target.value):['radius','hubUp','use'].includes(last)?+e.target.value:e.target.value;go()};
+  $('rkBox').onclick=e=>{const y=e.target.closest('[data-iq]');if(y){const [k,v]=y.dataset.iq.split('.');rkD.ex[k]=v==='all'?[]:rkSug(k);go();return}const b=e.target.closest('[data-vb]');if(!b)return;const [k,v]=b.dataset.vb.split('.');rkD.vw[k]=v==='auto'?null:v==='role'?RKDEF.vw[k].slice():Array(6).fill(+(100/rkD.dims[k].filter(x=>x).length).toFixed(1));go()};
+  if(rkR)rkOverview()}
+const RKV=[['res','各島風險等級'],['how','三種災害的計算過程'],['cmp','各島設施缺口'],['act','優先補強順序'],['set','調整參數'],['ref','災害紀錄與資料來源']].filter(x=>!(LOCKED&&x[0]==='set'));
+let rkV=RKV.some(x=>x[0]===store.get('rkv11'))?store.get('rkv11'):'res',rkHz=['ty','eq','ca'].includes(store.get('rkh11'))?store.get('rkh11'):'ty',rkSel=-1;
+function rkShow(){$('rkAdj').hidden=rkV!=='set';document.querySelectorAll('#risk [data-rv]').forEach(e=>e.hidden=e.dataset.rv!==rkV);document.querySelectorAll('#risk [data-hz]').forEach(e=>e.hidden=e.dataset.hz!==rkHz);
+  document.querySelectorAll('#rkNav button').forEach(b=>{const on=b.dataset.v===rkV;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});document.querySelectorAll('#rkHz button').forEach(b=>{const on=b.dataset.v===rkHz;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+const RKH=[['颱風','LT','RT'],['地震','LQ','RQ'],['海纜中斷','LC','RC']];
 const RKO=[['颱風','ty','Ty','V','T'],['地震','eq','Q','V','Q'],['海纜中斷','ca','Ca','V','C']].map(([n,k,h,,x])=>({n,k,H:h,V:'V'+x,S:'S'+x,L:'L'+x,R:'R'+x,P:'P'+x}));
 const RKD={1:0,2:0,3:1,5:2,6:5,9:4};
 function rkOrd(m,o){return NS.map((_,i)=>i).filter(i=>m[o.R][i]>0).sort((x,y)=>m[o.P][y]-m[o.P][x]||m[o.H][y]*m[o.V][y]-m[o.H][x]*m[o.V][x]||m[o.S][x]-m[o.S][y])}
-// 各方向在該災害脆弱性中失去的分數＝失分 ÷ 韌性分數的構面權重 × 該災害的構面權重
-function rkFx(m,r,c,o,lost){const v=vShare(c,o.k,r.w),f=lost.map(l=>{const q={};Object.entries(l).forEach(([n,x])=>{const d=RKD[n];if(d!==undefined&&v[d]>0&&r.w[d]>0)q[n]=x*v[d]/r.w[d]});return q});
-  const ix=rkOrd(m,o),mh=mean(ix.map(i=>m[o.H][i])),dir=POL.map(p=>p[0]).map(n=>({n,s:ix.reduce((a,i)=>a+(f[i][n]||0)*m[o.H][i]/mh,0),top:ix.filter(i=>(f[i][n]||0)>0.05).sort((a,b)=>f[b][n]*m[o.H][b]-f[a][n]*m[o.H][a]).slice(0,3)})).filter(d=>d.s>0.05).sort((a,b)=>b.s-a.s);return {f,ix,dir}}
+function rkFx(m,r,c,o){const v=vShare(c,o.k,r),X=rkX(c,o.k,r),f=NS.map((_,i)=>{const q={},T=v.reduce((a,x,d)=>X[i][d]===null?a:a+x,0),add=(g,x)=>{const n=polOf(g);if(n&&RKD[n]!==undefined&&x>1e-6)q[n]=(q[n]||0)+x};
+    DIMS.forEach((d,k)=>{if(!v[k]||X[i][k]===null)return;if(k===1){add({d},100*v[k]/T*(1-X[i][1]));return}const Q=rkQs(c,o.k,d).filter(z=>r.it[z]&&r.it[z][i]!==null),s=Q.reduce((a,z)=>a+rkQw(z),0);Q.forEach(z=>{if(!(exCommon&&COMMON.includes(z)))add({d,q:z},100*v[k]/T*rkQw(z)/s*(1-r.it[z][i]))})});return q});
+  const ix=rkOrd(m,o),mh=mean(ix.map(i=>m[o.H][i])),dir=POL.map(p=>p[0]).map(n=>({n,s:ix.reduce((a,i)=>a+(f[i][n]||0)*m[o.H][i]/mh,0),top:ix.filter(i=>(f[i][n]||0)>0.05).sort((a,b)=>f[b][n]*m[o.H][b]-f[a][n]*m[o.H][a])}))/*T*/.map(d=>({...d,top:topTie(d.top,i=>f[i][d.n]*m[o.H][i])})).filter(d=>d.s>0.05).sort((a,b)=>b.s-a.s);return {f,ix,dir}}
 const jn=a=>a.map(i=>dn(NS[i])).join('、');
 function rkSay(m,o,x){const hi=x.ix.filter(i=>m[o.R][i]===3),wk=x.ix.filter(i=>m[o.L][i]===3&&m[o.R][i]<3);
-  return `就${o.n}來說，${hi.length?`需要優先補強的島是${jn(hi)}（風險高）`:'沒有島的風險達到「高」'}${wk.length?`；${jn(wk)}影響人數較少，所以風險沒有達到「高」，但設施受影響程度高，也要留意`:''}。`}
-function rkLead(m){return `<p class="rklead">三種災害需要優先補強的島各不相同</p><ul>${RKO.map(o=>`<li>${rkSay(m,o,{ix:rkOrd(m,o)})}</li>`).join('')}</ul>`}
-
-const RKV=[['res','各島風險等級'],['how','三種災害的計算過程'],['cmp','各島設施缺口'],['act','優先補強順序'],['set','調整權重與分級標準'],['ref','災害紀錄與資料來源']].filter(x=>!(LOCKED&&x[0]==='set'));
-let rkV=RKV.some(x=>x[0]===store.get('rkv11'))?store.get('rkv11'):'res',rkHz=HK.includes(store.get('rkh11'))?store.get('rkh11'):'ty';
-function rkShow(){document.querySelectorAll('#risk [data-rv]').forEach(e=>e.hidden=e.dataset.rv!==rkV);document.querySelectorAll('#risk [data-hz]').forEach(e=>e.hidden=e.dataset.hz!==rkHz);
-  [['#rkNav',rkV],['#rkHz',rkHz],['#rkTry',rkTry]].forEach(([s,v])=>document.querySelectorAll(s+' button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}))}
-const wTxt=c=>`未滿 ${c.weak[0]} 為低，${c.weak[0]}～未滿 ${c.weak[1]} 為中，${c.weak[1]} 以上為高`,kTxt=c=>`未滿 ${c.risk[0]} 為低，${c.risk[0]}～未滿 ${c.risk[1]} 為中，${c.risk[1]} 以上為高`;
-function sumTb(m,first){return `<thead><tr><th class="l" rowspan="2">島${first?'<br><small>點代碼看原因</small>':''}</th>${HK.map(k=>`<th colspan="2" class="gs">${HZ[k].n}</th>`).join('')}</tr><tr>${HK.map(()=>'<th class="gs">設施<br>受影響程度</th><th>風險</th>').join('')}</tr></thead><tbody>${PUBO.map(i=>`<tr data-i="${i}">${first?`<td class="l"><button type="button">${dn(NS[i])}</button></td>`:rNm(i)}${HK.map(h=>rR(m[HZ[h].L][i]).replace('<td','<td data-s="1"')+rR(m[HZ[h].R][i])).join('')}</tr>`).join('')}</tbody>`}
-// 依代碼排列
+  return `就${o.n}來說，${hi.length?`需要優先補強的島是${jn(hi)}（風險高）`:'沒有島的風險達到「高」'}${wk.length?`；${jn(wk)}設施受影響程度高，但影響人數較少，風險未達「高」，仍須留意`:''}。`}
+function rkLead(m){return `<p class="rklead">需要優先補強的島，因災害類型而異</p><ul>${RKO.map(o=>`<li>${rkSay(m,o,{ix:rkOrd(m,o)})}</li>`).join('')}</ul>`}
 const PUBO=NS.map((_,i)=>i).sort((a,b)=>dn(NS[a])<dn(NS[b])?-1:1);
-function rkWhy(m,c){const i=rkSel,lb=l=>l===3?' h3':l===2?' h2':'',w={ty:'危害度依設計風速、強颱風經過頻率與淹水潛勢。',eq:'危害度依耐震設計規範的地震係數。',ca:{none:'平常不靠海纜連接，沒有海纜中斷的風險。',hub:'要經樞紐島的海纜對外連線，樞紐島的海纜中斷時會一起受影響。',direct:'危害度依所用海纜近年的中斷次數。'}[RKLV.how[i]]};
-  $('rkWhy').innerHTML=`<h3>${dn(NS[i])}為什麼是這個等級</h3><p style="margin:0 0 4px">影響人數（暴露度）的等級為「${lvTxt(m.E[i])}」，三種災害都相同。危害度（當地災害有多強、多常發生）與脆弱性（設施有多容易受影響）則依災害分開評估。</p>`+HK.map(k=>{const z=HZ[k],H=m[z.H][i],V=m[z.V][i],E=m.E[i],L=m[z.L][i],R=m[z.R][i];
-    return `<section><h4>${z.n}</h4>${R?`<p class="rkst"><b>第一階段　設施受影響程度</b><span class="rkp${lb(L)}">${RKN[L]}</span></p><p class="rkeq"><span>危害度<b>${lvTxt(H)} ${H}</b></span><i>×</i><span>脆弱性<b>${lvTxt(V)} ${V}</b></span><i>＝</i><span>相乘<b>${H*V}</b></span></p>
-<p class="rkst"><b>第二階段　風險</b><span class="rkp${lb(R)}">${RKN[R]}</span></p><p class="rkeq"><span>設施受影響程度<b>${H*V}</b></span><i>×</i><span>影響人數<b>${lvTxt(E)} ${E}</b></span><i>＝</i><span>相乘<b>${H*V*E}</b></span></p>`:''}<p class="note">${w[k]}${R?`脆弱性依 ${dimL(c,k)} 的得分判斷，加權平均為 ${m[z.S][i].toFixed(1)} 分，分數越低越容易受影響。`:''}</p></section>`}).join('');
+function rkWhy(m,r,c){const i=rkSel,lb=l=>l===3?' h3':l===2?' h2':'',rg=(l,q)=>l===3?`${q[1]} 以上為高`:l===2?`${q[0]}～未滿 ${q[1]} 為中`:`未滿 ${q[0]} 為低`,w={ty:'危害度依設計風速、中度以上颱風經過頻率與淹水潛勢。',eq:'危害度依耐震設計規範的地震係數。',ca:{none:'平常不靠海纜對外連線，沒有海纜中斷風險。',hub:'須經樞紐島的海纜對外連線，樞紐島的海纜中斷時會一併受影響。',direct:'危害度依所用海纜近年的中斷次數。'}[RKLV.how[i]]};
+  $('rkWhy').innerHTML=`<h3>${dn(NS[i])}的分級原因</h3><p style="margin:0 0 4px">影響人數（暴露度）的等級為「${lvTxt(m.E[i])}」，三種災害都相同；危害度與脆弱性則依災害分別評估。</p>`+RKO.map(o=>{const H=m[o.H][i],V=m[o.V][i],L=m[o.L][i],R=m[o.R][i];
+    return `<section><h4>${o.n}</h4>${R?`<p class="rkst"><b>第一階段　設施受影響程度</b><span class="rkp${lb(L)}">${RKN[L]}</span></p><p class="rkeq"><span>危害度<b>${lvTxt(H)} ${H}</b></span><i>×</i><span>脆弱性<b>${lvTxt(V)} ${V}</b></span><i>＝</i><span>相乘<b>${H*V}</b></span></p>
+<p class="rkst"><b>第二階段　風險</b><span class="rkp${lb(R)}">${RKN[R]}</span></p><p class="rkeq"><span>設施受影響程度<b>${H*V}</b></span><i>×</i><span>影響人數「${lvTxt(m.E[i])}」的倍率<b>${ekT(m.EK[i])}</b></span><i>＝</i><span>相乘<b>${m[o.P][i]}</b></span></p>`:''}<p class="note">${w[o.k]}${R?`脆弱性依 ${dimL(c,o.k)} 的得分判斷，加權平均為 ${m[o.S][i].toFixed(1)} 分，分數越低越容易受影響。設施受影響程度${L===1?'':' '}${rg(L,c.weak)}；風險${R===1?'':' '}${rg(R,c.risk)}。`:''}</p></section>`}).join('');
   document.querySelectorAll('#rkRes tbody tr').forEach(x=>{const on=+x.dataset.i===i;x.classList.toggle('sel',on);x.querySelector('button').setAttribute('aria-pressed',on)})}
-function rkFill(){const r=rkR,c=rs,m=rkCalc(c,r);if(rkSel<0)rkSel=rkOrd(m,RKO[0])[0];
-  $('rkLead').innerHTML=rkLead(m);$('rkRes').innerHTML=sumTb(m,true);rkWhy(m,c);
-  $('rkHow').innerHTML=`<p>分兩個階段相乘。危害度、脆弱性、影響人數各分五級：低 1、中低 2、中 3、中高 4、高 5。</p><div class="ex"><b>第一階段：設施受影響程度＝危害度 × 脆弱性</b><br>看哪裡的設施較難承受當地的災害，不考慮人口多寡。${wTxt(c)}。<br><b>第二階段：風險＝設施受影響程度 × 影響人數</b><br>再看會影響多少人，作為補強先後的參考。${kTxt(c)}。</div>
-<div class="rk3"><p><b>危害度：災害有多強、多常發生</b><br>颱風看風力與淹水，地震看耐震設計規範的地震係數，海纜中斷看近年中斷過幾次。</p><p><b>脆弱性：通訊設施有多容易受影響</b><br>只看和該災害有關的構面（評分的面向），得分越高，脆弱性越低。括號內為各構面占的比重。${HK.map(k=>HZ[k].n+'看 '+vShare(c,k,r.w).map((x,q)=>x?`${DIMS[q]} ${DNAME[DIMS[q]]}（${(x*100).toFixed(0)}%）`:'').filter(Boolean).join('、')).join('；')}。</p><p><b>影響人數（暴露度）：會影響多少人</b><br>依常住人口分級。</p></div>`;
-  const near=[];HK.forEach(k=>m[HZ[k].S].forEach((s,i)=>{const x=c.cut[HZ[k].cut].find(q=>Math.abs(s-q)<0.5);if(x!==undefined&&m[HZ[k].H][i])near.push(`${dn(NS[i])}（${HZ[k].n} ${s.toFixed(2)} 分，分級標準 ${x} 分）`)}));
-  const c2=[3,2].map(l=>[l,rL(i=>RKLV.C2.R[i]===l)]).filter(x=>x[1]);
-  $('rkNote').innerHTML=`<ul><li><b>沒有海纜中斷風險的島：</b>${rL(i=>RKLV.how[i]==='none')}平常不靠海纜連接。</li><li><b>要靠其他島的海纜對外連線的島：</b>${rL(i=>RKLV.how[i]==='hub')}要經過樞紐島（負責轉接的主要島嶼）連到臺灣，樞紐島的海纜中斷時會一起受影響。</li>
-<li><b>假設海纜全部中斷、只靠微波對外連線時的風險：</b>${c2.map(([l,s])=>`${RKN[l]}：${s}`).join('；')}；其餘為低或無。計算方式見「三種災害的計算過程」的海纜中斷。</li>${near.length?`<li><b>脆弱性等級容易改變的島：</b>${near.join('、')}。這些島的得分和分級標準相差不到 0.5 分，分數稍有變動，等級就會改變。</li>`:''}</ul>`;
-  const tb=(k,hs,cs)=>{const z=HZ[k];return `<div class="scroll"><table><thead><tr><th>排序</th><th class="l">島</th>${hs}<th>${z.n}危害度</th><th>相關構面得分<br><small>${dimL(c,k)}</small></th><th>脆弱性</th><th>設施<br>受影響程度</th><th>影響人數</th><th>${z.n}風險</th></tr></thead><tbody>${[...rkOrd(m,HZ[k]),...PUBO.filter(i=>!m[z.H][i])].map((i,q)=>{const no=!m[z.H][i];return `<tr><td>${no?'—':q+1}</td>${rNm(i)}${cs(i)}${rT(m[z.H][i])}<td>${no?'—':m[z.S][i].toFixed(1)}</td>${rT(no?0:m[z.V][i])}${rR(m[z.L][i])}${rT(m.E[i])}${rR(m[z.R][i])}</tr>`}).join('')}</tbody></table></div>`};
-  $('rkTy').innerHTML=tb('ty','<th>風速等級</th><th>頻率等級</th><th>淹水等級</th>',i=>rT(RKLV.W[i])+rT(RKLV.F[i])+rT(RKLV.FL[i]));$('rkEq').innerHTML=tb('eq','',()=>'');
-  $('rkCa').innerHTML=tb('ca','<th class="l">海纜連接方式</th>',i=>`<td class="l">${RKLV.how[i]==='hub'?'<b class="rkz">'+HOW.hub+'</b>':HOW[RKLV.how[i]]}</td>`);
-  bdView(m,r);
-  const lost=NS.map((_,i)=>polLost(r,i)),FX=RKO.map(o=>rkFx(m,r,c,o,lost));
-  const HM=NS.map((_,i)=>Math.max(m.Ty[i],m.Q[i],m.Ca[i])),mH=mean(HM),T=rT,R=k=>rR(k),nm=rNm;
-  const PD=POL.filter(p=>p[3].length).map(([n])=>({n,raw:lost.reduce((s,o)=>s+(o[n]||0),0),hw:lost.reduce((s,o,i)=>s+(o[n]||0)*HM[i]/mH,0),top:NS.map((_,i)=>[i,(lost[i][n]||0)*HM[i]]).filter(x=>x[1]>0.005).sort((x,y)=>y[1]-x[1]).slice(0,3)})).sort((x,y)=>y.hw-x.hw);
-  $('rkAct').innerHTML=`<p>這一頁回答兩件事：哪些島需要優先補強，以及要先補強哪些推動方向。島的順序依颱風、地震、海纜中斷分開排，不合併成一個總順序；推動方向除了分開排，第四節另列三種災害合計的順序。</p>
-<div class="scroll"><table id="rkSum"><thead><tr><th class="l">災害</th><th class="l">最需要優先補強的島<br><small>風險高</small></th><th class="l">也要留意的島<br><small>影響人數較少，但設施受影響程度高</small></th><th class="l">最需要優先補強的推動方向<br><small>前兩名</small></th></tr></thead><tbody>${RKO.map((o,k)=>{const x=FX[k];return `<tr><td class="l"><b>${o.n}</b></td><td class="l"><b>${jn(x.ix.filter(i=>m[o.R][i]===3))||'沒有'}</b></td><td class="l">${jn(x.ix.filter(i=>m[o.L][i]===3&&m[o.R][i]<3))||'沒有'}</td><td class="l">${x.dir.slice(0,2).map(d=>pname(d.n)).join('、')||'—'}</td></tr>`}).join('')}</tbody></table></div>
-<div class="ex" id="rkFin"><p><b>這裡的順序只依風險排列，還沒有納入財務可行性。</b>排在前面表示風險上最需要優先處理，不代表要馬上完成。實際的投入時程，還要再評估：</p><ul><li><b>經費：</b>建置費用、每年的維運費用，以及可用的預算與補助。</li><li><b>施作條件：</b>工期、用地與許可，以及業者的配合意願。</li><li><b>效益：</b>同樣的經費，在哪一座島、哪一個方向能降低較多風險。</li></ul><p>因此，排在前面的島如果需要高額工程，可以先做花費較少的措施，大型工程再分年編列；排在後面的島如果有花費少、很快能完成的項目，也可以提前辦理。</p></div>
-<label class="chk"><input type="checkbox" class="exc"${exCommon?' checked':''}>推動方向不計入 12 島共通的兩項缺口：1-3 雲端核網、3-4 可攜式衛星終端</label>
-${RKO.map((o,k)=>{const x=FX[k];return `<h2>${'一二三'[k]}、${o.n}</h2><p class="rklead">${rkSay(m,o,x)}</p>
-<div class="rkpg"><div><h3>哪些島需要優先補強</h3><div class="scroll"><table class="rkPr"><thead><tr><th>順序</th><th class="l">島</th><th>危害度</th><th>脆弱性</th><th>設施<br>受影響程度</th><th>影響人數</th><th>風險</th><th class="l">這座島最需要補強的方向</th></tr></thead><tbody>
-${x.ix.map((i,q)=>`<tr${q&&m[o.R][i]!==m[o.R][x.ix[q-1]]?' class="nb"':''}><td>${q+1}</td>${nm(i)}<td>${lvTxt(m[o.H][i])}</td><td>${lvTxt(m[o.V][i])}</td>${R(m[o.L][i])}<td>${lvTxt(m.E[i])}</td>${R(m[o.R][i])}<td class="l">${Object.entries(x.f[i]).filter(z=>z[1]>0.05).sort((p,s)=>s[1]-p[1]).slice(0,2).map(z=>pname(+z[0])).join('、')||'—'}</td></tr>`).join('')}</tbody></table></div></div>
-<div><h3>哪些推動方向需要優先補強</h3><div class="scroll"><table class="rkPd"><thead><tr><th>順序</th><th class="l">推動方向</th><th>失分<br><small>災害越大算越重</small></th><th class="l">最需要補強的島</th></tr></thead><tbody>${x.dir.map((d,q)=>`<tr><td>${q+1}</td><td class="l"><b>${pname(d.n)}</b></td><td><b>−${d.s.toFixed(1)}</b></td><td class="l">${jn(d.top)}</td></tr>`).join('')}</tbody></table></div></div></div>
-${o.k==='eq'?'<p class="note">2016～2026 年的紀錄中，地震沒有造成離島通訊中斷。地震的排序依耐震設計規範的地震係數，表示可能遇到的搖晃強度，不是已經發生過的損害。</p>':o.k==='ca'&&x.ix.length<12?`<p class="note">${jn(NS.map((_,i)=>i).filter(i=>!x.ix.includes(i)))}平常不靠海纜連接，不列入海纜中斷的排序。</p>`:''}`}).join('')}
-<p class="note"><b>島怎麼排：</b>依「危害度 × 脆弱性 × 影響人數（暴露度）」由大到小排列，粗線分開不同的風險等級。危害度是當地災害有多強、多常發生；脆弱性是設施有多容易受影響。推動方向欄的「—」表示${exCommon?'扣除 12 島共通缺口後，':''}相關項目幾乎沒有失分。</p>
-<p class="note"><b>推動方向怎麼排：</b>只看和該災害有關的構面（評分的面向），依各構面對該災害的權重，算出各島在該方向失去的分數；危害度越高的島算得越重，再把各島加總。這個順序不考慮人口多寡。</p>
-<div id="rkDir"><h2>四、三種災害合計，哪些推動方向需要優先補強</h2>
-<p>危害度越高的島，失分算得越重；12 島加總後，失分越多的方向排得越前面。這裡不考慮人口多寡。</p>
-<div class="scroll"><table><thead><tr><th>順序</th><th class="l">推動方向</th><th>失分<br><small>災害越大算越重</small></th><th>原始失分<br><small>12 島直接加總</small></th><th class="l">最需要補強的島（危害度，失分）</th></tr></thead><tbody>
-${PD.map((d,k)=>`<tr><td>${k+1}</td><td class="l"><b>${pname(d.n)}</b></td><td><b>${d.hw<0.005?'0':'−'+d.hw.toFixed(2)}</b></td><td>${d.raw<0.005?'0':'−'+d.raw.toFixed(2)}</td><td class="l" style="white-space:normal">${d.top.map(([i])=>dn(NS[i])+'（危害度'+lvTxt(HM[i])+'，−'+(lost[i][d.n]||0).toFixed(2)+'）').join('、')||'—'}</td></tr>`).join('')}
-</tbody></table></div>
-<p class="note">計算方式：每座島取三種災害中最高的危害度級數（低＝1 至高＝5），乘以該島在該方向的失分，除以 12 島的平均級數後加總。失分依目前的權重估算。方向 4 在問卷中沒有直接對應的題目，因此不列；不列不代表沒有缺口。</p></div>`;
-  document.querySelectorAll('#rkAct .exc').forEach(el=>el.onchange=e=>{exCommon=e.target.checked;store.set('exc9',exCommon);upd()});
-  bdView(m,r);
-  if(!LOCKED)rkSide(m,r,c)}
-const GAPC=['機房備援','線路分離','高抗災基地臺','設施分散','備援電力','衛星調度'];
-function gapTb(){const H=NS.map((_,i)=>Math.max(RKLV.Ty[i],RKLV.Q[i])),g=RKLV.gap,sc=i=>g[i].reduce((s,x)=>s+(x||0),0),o=NS.map((_,i)=>i).sort((a,b)=>H[b]-H[a]||sc(b)-sc(a)),f=(i,l)=>g[i].map((x,k)=>x===l?GAPC[k]:'').filter(Boolean).join('、');
-  return `<p>颱風或地震危害度達「中高」以上的島，宜優先補強下列缺口：</p><ul>${o.filter(i=>H[i]>=4).map(i=>{const a=f(i,2),b=f(i,1);return `<li><b>${dn(NS[i])}</b>　${a?'不足：'+a:''}${a&&b?'；':''}${b?'部分不足：'+b:''}${a||b?'':'各項都足夠'}。</li>`}).join('')}</ul>
-<div class="scroll"><table id="gapMx"><thead><tr><th class="l">島</th><th>颱風<br>危害度</th><th>地震<br>危害度</th>${GAPC.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${o.map(i=>`<tr>${rNm(i)}${rT(RKLV.Ty[i])}${rT(RKLV.Q[i])}${g[i].map(l=>`<td class="${l===2?'g2':l===1?'g1':''}">${l===null?'沒有資料':['足夠','部分不足','不足'][l]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-<p class="note">紅底＝不足，淺紅底＝部分不足。危害度高的島排在上面；危害度相同時，缺口多的島在前。只公開判定結果，不列原始數值。</p>`}
-// ---- 調整權重與分級標準（只有可調整版）----
-const lvRows=(ix,L,S,N,f)=>N.map((n,q)=>{const l=q+1,a=ix.filter(i=>L[i]===l);return `<div class="rwl"><span class="rwk${l===N.length?' h3':l===N.length-1?' h2':''}">${n}</span><div>${a.length?a.map(i=>`<span class="rwv"><b>${f(S[i])}</b> ${dn(NS[i])}</span>`).join(''):'<span class="rwn">沒有島</span>'}</div></div>`}).join('');
-function rkSide(m,r,c){const K=HZ[rkTry];
-  $('rkOv').innerHTML=K?`<table><thead><tr><th class="l">島</th><th>危害度</th><th>× 脆弱性</th><th>＝ 設施<br>受影響程度</th><th>× 影響人數</th><th>＝ 風險</th></tr></thead><tbody>${PUBO.map(i=>`<tr>${rNm(i)}${m[K.H][i]?[m[K.H][i],m[K.V][i]].map(l=>`<td${lvC(l)}>${lvTxt(l)} ${l}</td>`).join('')+rR(m[K.L][i],m[K.W][i])+`<td${lvC(m.E[i])}>${lvTxt(m.E[i])} ${m.E[i]}</td>`+rR(m[K.R][i],m[K.P][i]):'<td colspan="5">平常不靠海纜，沒有海纜中斷風險</td>'}</tr>`).join('')}</tbody></table>`:`<table>${sumTb(m,false)}</table>`;
-  HK.forEach(k=>{const z=HZ[k],ix=NS.map((_,i)=>i).filter(i=>m[z.H][i]).sort((a,b)=>m[z.S][b]-m[z.S][a]),h=vShare(c,k,r.w),w=c.vw[k];$('raw_'+k).innerHTML='<p class="rwt">各島得分（依目前的分級標準分組）</p>'+lvRows(ix,m[z.V],m[z.S],LVN,x=>x.toFixed(2));
-    DIMS.forEach((_,d)=>{const q=document.querySelector(`[data-p="vw.${k}.${d}"]`);q.disabled=!c.dims[k][d];if(document.activeElement!==q)q.value=!c.dims[k][d]?'':w?w[d]:(h[d]*100).toFixed(1);document.querySelector(`[data-sh="${k}.${d}"]`).textContent=c.dims[k][d]?(h[d]*100).toFixed(1)+'%':'不計'});
-    document.querySelector(`[data-vb="${k}.auto"]`).classList.toggle('on',!w)});
-  [['weak','W','L'],['risk','P','R']].forEach(([k,P,L])=>$('raw_'+k).innerHTML=HK.map(h=>`<p class="rwh">${HZ[h].n}</p>`+lvRows(NS.map((_,i)=>i).filter(i=>m[HZ[h].H][i]).sort((a,b)=>m[HZ[h][P]][a]-m[HZ[h][P]][b]),m[HZ[h][L]],m[HZ[h][P]],['低','中','高'],x=>x)).join(''));
-  $('rkState').textContent=JSON.stringify(c)===JSON.stringify(RKLV.set)?'目前是正式設定。':'目前是調整後的設定，重新開啟網頁後會回到正式設定。'}
-function rkPanel(){const c=rs,num=(p,v,lb)=>`<label class="rkn"><span>${lb}</span><input type="number" min="0" step="1" value="${v}" data-p="${p}"></label>`;
-  return `<div class="rkbox"><p class="note">危害度與影響人數只公開分級，不能調整；可以調整的是各災害的構面權重，以及脆弱性、設施受影響程度與風險的分級標準。</p><div class="rkf">${HK.map(k=>`<fieldset><legend>脆弱性：${HZ[k].n}</legend><p class="rwt">要看哪些構面（評分的面向），各占多少權重</p><div class="vwb"><button type="button" data-vb="${k}.auto">採用和韌性分數相同的權重比例</button><button type="button" data-vb="${k}.eq">勾選的構面權重都相同</button></div>
-<table class="vwt"><thead><tr><th class="l">納入的構面</th><th>權重</th><th>實際比重</th></tr></thead><tbody>${DIMS.map((d,j)=>`<tr><td class="l"><label><input type="checkbox" data-p="dims.${k}.${j}" ${c.dims[k][j]?'checked':''}>${d} ${DNAME[d]}</label></td><td><input type="number" min="0" step="1" data-p="vw.${k}.${j}" aria-label="${HZ[k].n} ${d} 權重"></td><td data-sh="${k}.${j}"></td></tr>`).join('')}</tbody></table>
-<p class="note">預設權重由計畫團隊依各構面和這種災害的關係給定：主要受損原因 3、次要受損原因 2、協助應變 1、無關 0。權重只看相對大小，「實際比重」會自動換算成合計 100%。</p><p class="rwt">分級標準</p><div class="rkr">${c.cut[HZ[k].cut].map((v,j)=>num(`cut.${HZ[k].cut}.${j}`,v,LVN[j]+'：幾分以上')).join('')}</div><p class="note">低於最後一個分數為「高」。</p><div class="rwb" id="raw_${k}"></div></fieldset>`).join('')}
-${[['weak','第一階段：設施受影響程度','危害度 × 脆弱性'],['risk','第二階段：風險','危害度 × 脆弱性 × 影響人數']].map(([k,n,u])=>`<fieldset><legend>${n}<small>${u}</small></legend><div class="rkr">${c[k].map((v,j)=>num(k+'.'+j,v,RKN[j+2]+'：從')).join('')}</div><div class="rwb" id="raw_${k}"></div></fieldset>`).join('')}</div></div>`}
-function riskView(r){rkR=r;const sm='cursor:pointer;color:var(--navy);font-weight:700;min-height:36px';
+function findings(c,m){const L=f=>PUBO.filter(f).map(i=>dn(NS[i])).join('、'),near=[],c2=[3,2].map(l=>[l,L(i=>RKLV.C2.R[i]===l)]).filter(x=>x[1]);
+  RKO.forEach(o=>m[o.S].forEach((s,i)=>{const x=c.cut['v'+o.k].find(q=>Math.abs(s-q)<0.5);if(x!==undefined&&m[o.H][i])near.push(`${dn(NS[i])}（${o.n} ${s.toFixed(2)} 分，分級標準 ${x} 分）`)}));
+  return `<ul><li><b>沒有海纜中斷風險的島：</b>${L(i=>RKLV.how[i]==='none')}平常不靠海纜對外連線。</li><li><b>須經其他島海纜對外連線的島：</b>${L(i=>RKLV.how[i]==='hub')}。樞紐島的海纜中斷時會一併受影響。</li>
+<li><b>假設海纜全部中斷、只靠微波對外連線時的風險：</b>${c2.map(([l,s])=>`${RKN[l]}：${s}`).join('；')}；其餘為低或無。</li>${near.length?`<li><b>脆弱性得分接近分級標準的島：</b>${near.join('、')}。得分與分級標準相差不到 0.5 分，分數小幅變動就可能改變等級。</li>`:''}</ul>`}
+let cfdM='cfd';
+function cfdView(r){const cf=cfdM==='cfd',k=cf?0:1,Z=RKLV.cfd,g=v=>PUBO.filter(i=>Z[i]&&Z[i][k]===v).map(i=>dn(NS[i])).join('、'),n=PUBO.filter(i=>Z[i]).length,ok=g(1),x=i=>!Z[i]?'沒有設施點位資料，不計算':Z[i][k]===-1?'沒有對外傳輸站點，不計算':Z[i][k]?'達標':'<b class="rkz">未達標</b>';
+  $('cfd').innerHTML=`<h2>設施連通脆弱度<small>一次災害要多大，才會使島內或對外通訊失效</small></h2>
+<p>兩項指標都以達成率判斷，1 以上為達標；未達標表示設施較集中、較脆弱。本頁只公開是否達標，不列設施數、距離與達成率，結果<b>不計入韌性分數</b>。</p>
+<div class="rknav" id="cfdNav">${[['cfd','關鍵失效距離'],['iso','全島對外中斷半徑']].map(([a,b])=>`<button type="button" data-m="${a}" aria-pressed="${a===cfdM}"${a===cfdM?' class="on"':''}>${b}</button>`).join('')}</div>
+<p class="rklead">${cf?'關鍵失效距離':'全島對外中斷半徑'}：有點位資料的 ${n} 島中，${ok.split('、').length} 島達標（${ok}）</p>
+<p>${cf?'用來判斷<b>島內是否仍能互通</b>。關鍵失效距離是使島內設施之間的剩餘連線降到 10% 以下，所需的最小災害半徑；除以島嶼基準距離就是達成率。':'用來判斷<b>全島是否仍能對外連通</b>。全島對外中斷半徑是以任一座對外傳輸站點為中心，涵蓋島上全部對外傳輸站點所需的最小災害半徑；除以島嶼基準距離就是達成率。'}</p>
+<div class="scroll"><table style="max-width:640px"><thead><tr><th class="l">島</th><th class="l">是否達標</th></tr></thead><tbody>${PUBO.map(i=>`<tr><td class="l"><b>${dn(NS[i])}</b></td><td class="l">${x(i)}</td></tr>`).join('')}</tbody></table></div>
+<h2>計算方法</h2><ol><li><b>災害假設：</b>災害為圓形，圓內的設施全部失效；依序以每座設施為中心，找出符合失效條件的最小半徑。</li><li><b>設施連線：</b>關鍵失效距離假設設施兩兩相連，屬於理想情境。</li><li><b>島嶼基準距離：</b>√（長半軸 × 短半軸）÷ 2，長、短半軸取自島嶼的最小外接橢圓；島嶼越大，要求的分散程度越高。</li></ol>
+<p class="note">設施位置屬敏感資訊，不公開。設施點位由計畫團隊蒐集整理，不是業者填報。</p>`;
+  $('cfdNav').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfdM=b.dataset.m;cfdView(r);$('cfdNav').querySelector(`[data-m=${cfdM}]`).focus({preventScroll:true})}}
+function riskView(r){rkR=r;const c=rkA,m=rkCalc(c,r),E=m.E,T=l=>`<td${lvC(l)}>${lvTxt(l)}</td>`,R=k=>`<td${rkC(k)}><b>${RKN[k]}</b></td>`,nm=i=>`<td class="l"><b>${dn(NS[i])}</b></td>`,sm='cursor:pointer;color:var(--navy);font-weight:700;min-height:36px';
+  const lost=NS.map((_,i)=>polLost(r,i)),HM=NS.map((_,i)=>Math.max(m.Ty[i],m.Q[i],m.Ca[i])),mH=mean(HM),FX=RKO.map(o=>rkFx(m,r,c,o,lost));
+  const PD=POL.filter(p=>p[3].length).map(([n,nm])=>{const raw=lost.reduce((s,o)=>s+(o[n]||0),0),hw=lost.reduce((s,o,i)=>s+(o[n]||0)*HM[i]/mH,0);
+    const top=NS.map((_,i)=>[i,(lost[i][n]||0)*HM[i]]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]);return {n,nm,raw,hw,top:topTie(top,x=>x[1])}}).sort((a,b)=>b.hw-a.hw);
+  const tb=(o,hs,cs)=>`<div class="scroll"><table><thead><tr><th>排序</th><th class="l">島</th>${hs}<th>${o.n}危害度</th><th>相關構面得分<br><small>${dimL(c,o.k)}</small></th><th>脆弱性</th><th>設施<br>受影響程度</th><th>影響人數</th><th>${o.n}風險</th></tr></thead><tbody>${[...rkOrd(m,o),...PUBO.filter(i=>!m[o.R][i])].map((i,q)=>{const no=!m[o.R][i];return `<tr><td>${no?'—':q+1}</td>${nm(i)}${cs(i)}${T(m[o.H][i])}<td>${no?'—':m[o.S][i].toFixed(1)}</td>${T(no?0:m[o.V][i])}${R(m[o.L][i])}${T(E[i])}${R(m[o.R][i])}</tr>`}).join('')}</tbody></table></div>`;
   $('risk').innerHTML=`<style>
 .rkbox{border:1px solid var(--line);border-radius:10px;padding:4px 16px 12px;margin:14px 0;background:var(--card)}
 .rkbox summary{cursor:pointer;color:var(--navy);font-weight:700;min-height:44px;line-height:44px}
@@ -786,65 +845,67 @@ function riskView(r){rkR=r;const sm='cursor:pointer;color:var(--navy);font-weigh
 .bdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 32px}.bdg h3{margin-top:8px}.bdg select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;max-width:100%}
 .rknav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line)}.rklead{font-size:20px;font-weight:700;line-height:1.5;margin:0 0 8px;color:var(--navy)}
 .rkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:24px 40px;align-items:start;margin-top:16px}.rkg>*{min-width:0}
-#rkRes{width:100%}#rkRes th,#rkRes td{padding-left:7px;padding-right:7px}.rktry{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#rkOv table{width:100%}.rkside{max-width:760px}@media(min-width:1180px){.rkset{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:36px;align-items:start}.rkside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}.rkset h2{margin-top:0}}#rkOv td:first-child{white-space:nowrap}#rkOv th.gs,#rkOv td[data-s],#rkRes th.gs,#rkRes td[data-s]{border-left:2px solid var(--bg)}#rkRes th{white-space:nowrap}#rkRes button{font:inherit;font-weight:700;background:none;border:0;color:var(--navy);text-decoration:underline;text-underline-offset:3px;padding:0;min-height:40px;cursor:pointer;text-align:left}#rkRes td{padding-top:2px;padding-bottom:2px}#rkRes tr.sel td:first-child,#rkRes tr.sel td:nth-child(2){background:var(--pale)}
+#rkRes{width:100%}#rkRes th,#rkRes td{padding-left:7px;padding-right:7px}.rktry{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#rkOv table{width:100%;font-size:14px}#rkOv th,#rkOv td{padding-left:6px;padding-right:6px}.rkside{max-width:760px}@media(min-width:1180px){.rkset{display:grid;grid-template-columns:minmax(0,590px) minmax(0,1fr);gap:32px;align-items:start}.rkside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}.rkset h2{margin-top:0}}#rkOv td:first-child{white-space:nowrap}#rkOv th.gs,#rkOv td[data-s],#rkRes th.gs,#rkRes td[data-s]{border-left:2px solid var(--bg)}#rkRes th{white-space:nowrap}#rkRes button{font:inherit;font-weight:700;background:none;border:0;color:var(--navy);text-decoration:underline;text-underline-offset:3px;padding:0;min-height:40px;cursor:pointer;text-align:left}#rkRes td{padding-top:2px;padding-bottom:2px}#rkRes tr.sel td:first-child{background:var(--pale)}
 #rkWhy{border:1px solid var(--line);border-radius:10px;padding:4px 18px 14px;background:var(--card)}#rkWhy h4{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:16px}#rkWhy section{border-top:1px solid var(--line)}#rkWhy .note{margin:6px 0 0}
 .rkp{padding:1px 12px;border-radius:6px;border:1px solid var(--line);font-size:15px}.rkp.h3{background:light-dark(#f3a76b,#8a4a1c)}.rkp.h2{background:light-dark(#fbd9bd,#4d2c14)}.rkst{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:15px}.rkeq{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:end;margin:0}.rkeq span{display:grid;font-size:13px;color:var(--mut)}.rkeq b{font-size:16px;color:var(--ink)}.rkeq i{font-style:normal;color:var(--mut)}
 .rwb{margin-top:10px}.rwt{font-size:14px;font-weight:700;margin:0 0 4px}.rwh{font-size:14px;font-weight:700;margin:8px 0 2px;color:var(--navy)}.rwl{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6}.rwk{align-self:start;text-align:center;border-radius:5px}.rwk.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}.rwk.h2{background:light-dark(#fbd9bd,#4d2c14)}.rwv{display:inline-block;margin-right:16px}.rwn{color:var(--mut)}
+.vwt tr.vq td{padding:0 6px 8px 36px;font-weight:400}.vwt tr.vq td:last-child{font-weight:400}.vwt tr.vq summary{cursor:pointer;color:var(--navy);min-height:32px;padding-top:4px}.vwt tr.vq label{align-items:start;padding:4px 0;line-height:1.5}.vwt tr.vq small{display:block;color:var(--mut)}.vwb button.on{background:var(--navy);color:var(--bg)}
 .vwb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.vwt{width:100%;font-size:14px}.vwt td{padding:3px 6px}.vwt th{padding:6px}.vwt label{display:flex;align-items:center;gap:8px;min-height:36px}.vwt input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}.vwt input[type=number]{width:84px;min-height:36px}.vwt input:disabled{opacity:.35}.vwt td:last-child{font-weight:700}
 #gapMx td,#gapMx th{vertical-align:top}#gapMx th small{font-weight:400}#gapMx td:first-child{white-space:nowrap}#gapMx td.g2{background:light-dark(#f3c3c4,#6a2429);font-weight:700}#gapMx td.g1{background:light-dark(#fbe6e6,#3d1d22)}#rkNote{margin:0 0 18px}#rkNote ul{margin:6px 0}
-#rkSum td.l{white-space:normal;min-width:7em}#rkSum td.l:last-child{min-width:16em}.rkpg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 32px}@media(min-width:1300px){.rkpg{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}.rkpg h3{margin:6px 0}.rkpg td.l:last-child{white-space:normal;min-width:13em}.rkpg td.l:nth-child(2){white-space:nowrap}.rkpg .rkPd td.l:nth-child(2){white-space:normal;min-width:11em}.rkpg .rkPd td.l:last-child{min-width:8em}.rkPr tr.nb td{border-top:3px solid var(--navy)}
+#rkSum td.l{white-space:normal;min-width:7em}#rkSum td.l:last-child{min-width:16em}.rkpg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 32px}@media(min-width:1300px){.rkpg{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}.rkpg h3{margin:6px 0}.rkpg td.l:last-child{white-space:normal;min-width:13em}.rkpg td.l:nth-child(2),.rkPr td.l:nth-child(3){white-space:nowrap}.rkpg .rkPd td.l:nth-child(2){white-space:normal;min-width:11em}.rkpg .rkPd td.l:last-child{min-width:8em}.rkPr tr.nb td{border-top:3px solid var(--navy)}
 .rk3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 28px;margin:8px 0}.rk3 p{margin:0}
 </style><h2>災害風險<small>颱風、地震、海纜中斷分開評估</small></h2>
 <div class="rknav" id="rkNav">${RKV.map(([a,b])=>`<button type="button" data-v="${a}">${b}</button>`).join('')}</div>
-<div data-rv="res"><div id="rkLead"></div><div class="rkg"><div><div class="scroll"><table id="rkRes"></table></div>
-<p class="note">深橘色＝高、淺橘色＝中、沒有底色＝低；「無」表示平常不靠海纜對外連線。設施受影響程度只看設施能不能承受當地的災害；風險再加上影響人數。這裡只依風險判斷，還沒有納入財務可行性，補強的先後見「優先補強順序」。</p></div><div id="rkWhy" aria-live="polite"></div></div>
-<h2>風險等級怎麼算</h2><div id="rkHow"></div><h2>需要留意的島</h2><div id="rkNote"></div></div>
-<div data-rv="how"><p>危害度與影響人數只公開分級，不列原始數值。</p><div class="rknav" id="rkHz">${HK.map(k=>`<button type="button" data-v="${k}">${HZ[k].n}</button>`).join('')}</div>
-<div data-hz="ty"><h2>颱風風險怎麼算</h2><p>颱風危害度由風與淹水合併。風的等級為設計風速與強颱風經過頻率兩個等級的平均，遇半級往高的一級取；再以風 80%、淹水 20% 合併，淹水只會提高等級，不會降低風的等級。</p><div id="rkTy"></div></div>
-<div data-hz="eq"><h2>地震風險怎麼算</h2><p>地震危害度依耐震設計規範中當地的短週期設計水平譜加速度係數分級，數字越大表示可能的搖晃越強。</p><div id="rkEq"></div></div>
-<div data-hz="ca"><h2>海纜中斷風險怎麼算</h2><p>海纜中斷危害度依該島所用海纜近年的中斷次數分級。有些島要經過樞紐島（負責轉接的主要島嶼）的海纜對外連線，這時計入樞紐島海纜的中斷次數。平常不靠海纜連接的島，沒有海纜中斷風險。</p><div id="rkCa"></div>
-<h3>海纜全部中斷時，微波夠不夠用</h3><p>上表的 D2 只看對外線路有幾條。海纜全部中斷時，對外只剩微波，因此這個情境把 D2 得分再乘上微波容量可承接尖峰用量的比例，看等級是多少。以下依正式參數計算，屬於最壞情況。</p>
-<div class="scroll"><table id="rkC2"><thead><tr><th class="l">島</th><th>脆弱性</th><th>設施<br>受影響程度</th><th>海纜中斷<br>風險</th></tr></thead><tbody>${NS.map((_,i)=>i).filter(i=>RKLV.Ca[i]).sort((a,b)=>RKLV.C2.R[b]-RKLV.C2.R[a]).map(i=>`<tr>${rNm(i)}${rT(RKLV.C2.V[i])}${rR(RKLV.C2.L[i])}${rR(RKLV.C2.R[i])}</tr>`).join('')}</tbody></table></div></div></div>
-<div data-rv="cmp"><h2>災害較大的島，還缺哪些設施</h2><p>災害越大的地方，設施應該越完善。下表列出和颱風、地震直接有關的六項設施，看每座島缺哪一項。這裡只看危害度，不看影響人數與韌性分數，因此列出的島可能和「優先補強順序」不同。</p>${gapTb()}
-<h2>逐項對照：災害大小與設施現況</h2><p>選一種災害和一個設施項目，看 12 島的分布。越往右災害越大，越往下設施越不足；落在右下角色塊的島，表示災害大、但設施低於基準。</p><div id="bdBox"></div></div>
-<div data-rv="act" id="rkAct"></div>
-${LOCKED?'':`<div data-rv="set"><div class="rkset"><div class="rkside"><h2>各島等級試算</h2><p>調整權重或分級標準時，這張表會立即更新。</p><div class="rktry" id="rkTry">${[['all','三種災害總覽'],...HK.map(k=>[k,HZ[k].n+'怎麼算'])].map(([a,b])=>`<button type="button" data-v="${a}">${b}</button>`).join('')}</div><div class="scroll" id="rkOv"></div><p class="note" id="rkState"></p><button type="button" id="rkReset">回到正式設定</button></div><div class="rksec"><h2>調整權重與分級標準</h2>${rkPanel()}</div></div></div>`}
-<div data-rv="ref"><h2>2016～2026 年災害紀錄</h2><p>以下是有報導的災害，只作背景參考，不分等級，也不影響任何風險結果。</p>
+<div data-rv="res">${rkLead(m)}
+<div class="rkg"><div><div class="scroll"><table id="rkRes"><thead><tr><th class="l" rowspan="2">島<br><small>點選可查看原因</small></th>${RKH.map(h=>`<th colspan="2" class="gs">${h[0]}</th>`).join('')}</tr><tr>${RKH.map(()=>'<th class="gs">設施<br>受影響程度</th><th>風險</th>').join('')}</tr></thead><tbody>
+${PUBO.map(i=>`<tr data-i="${i}"><td class="l"><button type="button">${dn(NS[i])}</button></td>${RKH.map(h=>R(m[h[1]][i]).replace('<td','<td data-s="1"')+R(m[h[2]][i])).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="note">深橘色＝高、淺橘色＝中、沒有底色＝低；「無」表示平常不靠海纜對外連線。設施受影響程度反映設施能否承受當地災害；風險再納入影響人數。本頁只依風險判斷，尚未納入財務可行性，補強順序見「優先補強順序」。</p></div><div id="rkWhy" aria-live="polite"></div></div>
+<h2>風險等級的計算方式</h2><p>分兩個階段計算。危害度、脆弱性、影響人數各分五級，危害度與脆弱性的級數為低 1、中低 2、中 3、中高 4、高 5。危害度與影響人數只公開分級，不列原始數值。</p>
+<div class="ex"><b>第一階段：設施受影響程度＝危害度 × 脆弱性</b><br>用來判斷哪些島的設施較難承受當地災害，不考慮人口多寡。相乘後未滿 ${c.weak[0]} 為低，${c.weak[0]}～未滿 ${c.weak[1]} 為中，${c.weak[1]} 以上為高。<br><b>第二階段：風險＝設施受影響程度 × 影響人數倍率</b><br>影響人數由低到高，倍率依序為 ${[1,2,3,4,5].map(e=>ekT(ekOf(c,e))).join('、')}，最多只增減 ${c.ew}%，避免人口多寡主導結果。相乘後未滿 ${c.risk[0]} 為低，${c.risk[0]}～未滿 ${c.risk[1]} 為中，${c.risk[1]} 以上為高。</div>
+<div class="rk3"><p><b>危害度：當地災害的強度與發生頻率</b><br>颱風依風力與淹水潛勢，地震依耐震設計規範的地震係數，海纜中斷依近年中斷次數。</p><p><b>脆弱性：通訊設施受災害影響的難易程度</b><br>只採計與該災害相關的構面與題目，得分越高，脆弱性越低。括號內為各構面的比重。${['ty','eq','ca'].map(k=>DIMN[k]+'採計 '+vShare(c,k,r).map((x,d)=>x?`${DIMS[d]} ${DNAME[DIMS[d]]}（${(x*100).toFixed(0)}%）`:'').filter(Boolean).join('、')).join('；')}。</p><p><b>影響人數（暴露度）：可能受影響的人口</b><br>依常住人口分級。</p></div>
+<h2>需要留意的島</h2>${findings(c,m)}</div>
+<div data-rv="how"><p><b>危害度</b>是當地災害的強度與發生頻率；<b>脆弱性</b>是設施受災害影響的難易程度，相關構面得分越高，脆弱性越低。危害度 × 脆弱性＝<b>設施受影響程度</b>，再依<b>影響人數（暴露度）</b>小幅增減（最多 ${c.ew}%）＝<b>風險</b>。</p>
+<div class="rknav" id="rkHz">${Object.entries(DIMN).map(([a,b])=>`<button type="button" data-v="${a}">${b}</button>`).join('')}</div>
+<div data-hz="ty"><h2>颱風風險的計算方式</h2><p>風的等級為設計風速與中度以上颱風經過頻率兩個等級的平均，出現半級時採較高的一級；再以風 80%、淹水 20% 合併，淹水只會提高等級，不會降低風的等級。</p>${tb(RKO[0],'<th>風速等級</th><th>頻率等級</th><th>淹水等級</th>',i=>T(RKLV.W[i])+T(RKLV.F[i])+T(RKLV.FL[i]))}${rkUsed(c,'ty',r)}</div>
+<div data-hz="eq"><h2>地震風險的計算方式</h2><p>地震危害度依建築物耐震設計規範的短週期設計水平譜加速度係數分級，係數越大，表示當地可能遇到的地震搖晃越強。</p>${tb(RKO[1],'',()=>'')}${rkUsed(c,'eq',r)}</div>
+<div data-hz="ca"><h2>海纜中斷風險的計算方式</h2><p>危害度依該島所用海纜近年的中斷次數分級。部分島嶼須經樞紐島的海纜對外連線，此時計入樞紐島海纜的中斷次數。平常不靠海纜連接的島，沒有海纜中斷風險。</p>${tb(RKO[2],'<th class="l">海纜連接方式</th>',i=>`<td class="l">${HOW[RKLV.how[i]]}</td>`)}${rkUsed(c,'ca',r)}
+<h3>海纜全部中斷時，微波容量是否足夠</h3><p>上表的 D2 只看聯外線路條數。海纜全部中斷時，對外只剩微波，因此這個情境把 D2 得分再乘上微波容量可承接尖峰用量的比例。以下依正式參數計算，屬於最壞情況。</p>
+<div class="scroll"><table id="rkC2"><thead><tr><th class="l">島</th><th>脆弱性</th><th>設施<br>受影響程度</th><th>海纜中斷<br>風險</th></tr></thead><tbody>${PUBO.filter(i=>RKLV.Ca[i]).sort((a,b)=>RKLV.C2.R[b]-RKLV.C2.R[a]).map(i=>`<tr>${nm(i)}${T(RKLV.C2.V[i])}${R(RKLV.C2.L[i])}${R(RKLV.C2.R[i])}</tr>`).join('')}</tbody></table></div></div></div>
+<div data-rv="cmp"><h2>危害度較高的島，尚缺哪些設施</h2><p>危害度越高的島，設施應越完善。下表列出與颱風、地震直接相關的六項設施，檢視各島的缺口。這裡只看危害度，不看影響人數與韌性分數，因此列出的島可能與「優先補強順序」不同。</p>${gapTb()}
+<h2>逐項對照：危害度與設施現況</h2><p>選擇災害與設施項目，可檢視 12 島的分布。越往右危害度越高，越往下設施越不足；落在右下角色塊的島，表示危害度高、但設施低於基準。</p><div id="bdBox"></div></div>
+<div data-rv="act"><p>本頁列出各島與各推動方向的優先補強順序。島嶼依颱風、地震、海纜中斷分別排序，不合併為總順序；推動方向除分別排序外，第四節另列三種災害合計的順序。</p>
+<div class="scroll"><table id="rkSum"><thead><tr><th class="l">災害</th><th class="l">最需要優先補強的島<br><small>風險高</small></th><th class="l">須留意的島<br><small>影響人數較少，但設施受影響程度高</small></th><th class="l">最需要優先補強的推動方向<br><small>前兩名</small></th></tr></thead><tbody>${RKO.map((o,k)=>{const x=FX[k];return `<tr><td class="l"><b>${o.n}</b></td><td class="l"><b>${jn(x.ix.filter(i=>m[o.R][i]===3))||'沒有'}</b></td><td class="l">${jn(x.ix.filter(i=>m[o.L][i]===3&&m[o.R][i]<3))||'沒有'}</td><td class="l">${x.dir.slice(0,2).map(d=>pname(d.n)).join('、')||'—'}</td></tr>`}).join('')}</tbody></table></div>
+<div class="ex" id="rkFin"><p><b>這裡的順序只依風險排列，尚未納入財務可行性。</b>排在前面表示風險較高，不代表要馬上完成。實際投入時程仍須評估：</p><ul><li><b>經費：</b>建置費用、每年的維運費用，以及可用的預算與補助。</li><li><b>施作條件：</b>工期、用地與許可，以及業者的配合意願。</li><li><b>效益：</b>同樣的經費，投入哪一座島、哪一個推動方向能降低較多風險。</li></ul><p>因此，排在前面的島如果需要高額工程，可以先推動經費較低的措施，大型工程再分年編列預算；排在後面的島如果有經費低、短期可完成的項目，也可以提前辦理。</p></div>
+<label class="chk"><input type="checkbox" class="exc"${exCommon?' checked':''}>推動方向不計入 12 島共通的兩項缺口：1-3 雲端核網、3-4 可攜式衛星終端</label>
+${RKO.map((o,k)=>{const x=FX[k];return `<h2>${'一二三'[k]}、${o.n}</h2><p class="rklead">${rkSay(m,o,x)}</p>
+<div class="rkpg"><div><h3>各島補強順序</h3><div class="scroll"><table class="rkPr"><thead><tr><th>順序</th><th class="l">島</th><th>危害度</th><th>脆弱性</th><th>設施<br>受影響程度</th><th>影響人數</th><th>風險</th><th class="l">這座島最需要補強的方向</th></tr></thead><tbody>
+${x.ix.map((i,q)=>`<tr${q&&m[o.R][i]!==m[o.R][x.ix[q-1]]?' class="nb"':''}><td>${q+1}</td>${nm(i)}<td>${lvTxt(m[o.H][i])}</td><td>${lvTxt(m[o.V][i])}</td>${R(m[o.L][i])}<td>${lvTxt(m.E[i])}</td>${R(m[o.R][i])}<td class="l">${Object.entries(x.f[i]).filter(z=>z[1]>0.05).sort((p,s)=>s[1]-p[1]).slice(0,2).map(z=>pname(+z[0])).join('、')||'—'}</td></tr>`).join('')}</tbody></table></div></div>
+<div><h3>推動方向補強順序</h3><div class="scroll"><table class="rkPd"><thead><tr><th>順序</th><th class="l">推動方向</th><th>加權失分<br><small>危害度越高，權重越高</small></th><th class="l">最需要補強的島</th></tr></thead><tbody>${x.dir.map((d,q)=>`<tr><td>${q+1}</td><td class="l"><b>${pname(d.n)}</b></td><td><b>−${d.s.toFixed(1)}</b></td><td class="l">${jn(d.top)}</td></tr>`).join('')}</tbody></table></div></div></div>
+${o.k==='eq'?'<p class="note">2016～2026 年的紀錄中，地震沒有造成離島通訊中斷。地震的排序依耐震設計規範的地震係數，表示可能遇到的搖晃強度，不是已經發生過的損害。</p>':o.k==='ca'&&x.ix.length<12?`<p class="note">${jn(NS.map((_,i)=>i).filter(i=>!x.ix.includes(i)))}平常不靠海纜連接，不列入海纜中斷的排序。</p>`:''}`}).join('')}
+<p class="note"><b>島的排序方式：</b>依風險數值由大到小排列，也就是「危害度 × 脆弱性 × 影響人數倍率」，粗線區分不同的風險等級。推動方向欄的「—」表示${exCommon?'扣除 12 島共通缺口後，':''}相關項目幾乎沒有失分。</p>
+<p class="note"><b>推動方向的排序方式：</b>只採計與該災害相關的構面，依各構面對該災害的權重，計算各島在該方向的失分，再依危害度加權後加總，不考慮人口多寡。第四節採用韌性分數的構面權重，兩者的失分數值不能直接比較。</p>
+<div id="rkDir"><h2>四、三種災害合計的推動方向補強順序</h2>
+<p>各島失分依危害度加權後加總，加權失分越多的方向排序越前，不考慮人口多寡。</p>
+<div class="scroll"><table><thead><tr><th>順序</th><th class="l">推動方向</th><th>加權失分<br><small>危害度越高，權重越高</small></th><th>原始失分<br><small>12 島直接加總</small></th><th class="l">最需要補強的島（危害度，原始失分）</th></tr></thead><tbody>
+${PD.map((d,k)=>`<tr><td>${k+1}</td><td class="l"><b>${pname(d.n)}</b></td><td><b>${d.hw<0.005?'0':'−'+d.hw.toFixed(2)}</b></td><td>${d.raw<0.005?'0':'−'+d.raw.toFixed(2)}</td><td class="l" style="white-space:normal">${d.top.map(([i])=>dn(NS[i])+'（危害度'+lvTxt(HM[i])+'，−'+(lost[i][d.n]||0).toFixed(2)+'）').join('、')||'—'}</td></tr>`).join('')}
+</tbody></table></div>
+<p class="note">計算方式：每座島取三種災害中最高的危害度級數（低＝1 至高＝5），乘以該島在該方向的失分，除以 12 島的平均級數後加總。失分依目前的權重估算。方向 4 在問卷中沒有直接對應的題目，因此不列；不列不代表沒有缺口。</p></div></div>
+<div data-rv="ref"><h2>災害紀錄<small>2016～2026 年</small></h2><p>以下是有報導的災害，只作背景參考，不分級，也不影響風險結果。</p>
 <details><summary style="${sm}">展開 ${EXT.events.length} 筆紀錄</summary><div class="scroll"><table><thead><tr><th class="l">年份</th><th class="l">影響島嶼</th><th class="l">類型</th></tr></thead><tbody>${EXT.events.map(e=>`<tr><td class="l">${e.date}</td><td class="l">${e.isl.map(dn).join('、')}</td><td class="l">${e.type}</td></tr>`).join('')}</tbody></table></div></details>
-<h2>看這些結果時要注意什麼</h2><ul><li><b>可以分期改善，不代表可以不改善：</b>人口少的島，因為影響人數少，風險等級會比較低，但設施仍然容易受災害影響。判斷時應同時看設施受影響程度與風險。</li><li><b>風險等級只代表相對優先：</b>不代表災害發生的機率或損失大小。</li><li><b>分級標準由計畫團隊判定，不是測量結果：</b>調整標準會改變部分島的等級。</li>
-<li><b>脆弱性沒有直接反映耐風與耐震能力：</b>問卷沒有詢問既有設施是否符合現行耐風、耐震標準。</li><li><b>脆弱性的構面權重由計畫團隊判定：</b>依各構面和災害的關係給定，不是由統計算出。</li><li><b>D2 聯外通訊沒有反映微波容量：</b>D2 只看對外線路有幾條，因此另列考量微波容量的情境供對照。</li><li><b>淹水潛勢不等於淹水機率：</b>它表示下了這麼多雨會淹多少，不表示多常下這麼多雨。</li></ul>
+<h2>判讀結果的注意事項</h2><ul><li><b>脆弱性沒有直接反映耐風與耐震能力：</b>問卷沒有詢問既有設施是否符合現行耐風、耐震標準。</li><li><b>人口少的島仍須改善：</b>人口少的島，風險會略為調低，但設施仍然容易受災害影響。判斷時應同時看設施受影響程度與風險。</li><li><b>風險等級只代表相對優先：</b>不代表災害發生的機率或損失大小。</li><li><b>分級標準由計畫團隊判定，不是測量結果：</b>調整標準會改變部分島的等級。</li>
+<li><b>脆弱性的構面權重由計畫團隊判定：</b>預設依各構面和災害的關係給分，不是由統計算出。</li><li><b>D2 聯外通訊沒有反映微波容量：</b>D2 只看聯外線路條數，因此另列考量微波容量的情境供對照。</li><li><b>淹水潛勢不等於淹水機率：</b>淹水潛勢表示特定雨量下的淹水範圍，不表示該雨量多久發生一次。</li></ul>
 <h2>資料來源</h2><p>內政部建築研究所設計風速建議值、日本氣象廳颱風路徑、經濟部水利署第三代淹水潛勢圖、建築物耐震設計規範、數位發展部海纜障礙資訊與通訊資源盤點、公開報導、109 年人口及住宅普查，由計畫團隊整理。</p></div>`;
-  rkFill();rkShow();
-  $('rkRes').onclick=e=>{const x=e.target.closest('tbody tr');if(!x)return;rkSel=+x.dataset.i;rkWhy(rkCalc(rs,rkR),rs);if($('rkWhy').getBoundingClientRect().top>innerHeight*0.7)$('rkWhy').scrollIntoView({block:'start'})};
+  if(rkSel<0)rkSel=rkOrd(m,RKO[0])[0];rkWhy(m,r,c);rkShow();
+  $('rkRes').onclick=e=>{const x=e.target.closest('tbody tr');if(!x)return;rkSel=+x.dataset.i;rkWhy(m,r,c);if($('rkWhy').getBoundingClientRect().top>innerHeight*0.7)$('rkWhy').scrollIntoView({block:'start'})};
   $('rkNav').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkV=b.dataset.v;store.set('rkv11',rkV);rkShow()};$('rkHz').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkHz=b.dataset.v;store.set('rkh11',rkHz);rkShow()};
-  if(LOCKED)return;
-  const go=()=>{const e=rkErr(rs);if(e){$('rkState').innerHTML=`<b class="rkz">${e}，請修正。</b>`;return}rkFill()};
-  $('rkTry').onclick=e=>{const b=e.target.closest('button');if(!b||rkErr(rs))return;rkTry=b.dataset.v;rkFill();rkShow()};
-  $('rkReset').onclick=()=>{rs=jcp(RKLV.set);riskView(rkR)};
-  const box=document.querySelector('#risk .rkbox');
-  box.oninput=e=>{const p=e.target.dataset.p;if(!p)return;const q=p.split('.');if(q[0]==='vw'&&!rs.vw[q[1]]){const h=vShare(rs,q[1],rkR.w);rs.vw[q[1]]=h.map((x,d)=>+((rs.dims[q[1]][d]?x:rkR.w[d])*100).toFixed(1))}
-    const last=q.pop();let o=rs;q.forEach(x=>o=o[x]);o[last]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.value.trim()===''?NaN:+e.target.value;go()};
-  box.onclick=e=>{const b=e.target.closest('[data-vb]');if(!b)return;const [k,v]=b.dataset.vb.split('.');rs.vw[k]=v==='auto'?null:Array(6).fill(+(100/Math.max(1,rs.dims[k].filter(x=>x).length)).toFixed(1));go()}}
+  bdView(m,r);
+  document.querySelectorAll('#risk .exc').forEach(el=>el.onchange=e=>{exCommon=e.target.checked;store.set('exc9',exCommon);upd()})}
 
+const lockAll=()=>document.querySelectorAll('#setScore input,#setD2 input,#setD2 select,#setD2 button,#t8 input,#t8 select,#t8 button,#t8 textarea,#rkAdj input,#rkAdj button').forEach(e=>e.disabled=true);
 $('exc6').onchange=e=>{exCommon=e.target.checked;store.set('exc9',exCommon);upd()};
 
-// ---- 雲端正式版本（存在 artifact，供 Claude 讀取後推上 GitHub）----
-(async()=>{try{if(!window.claude||!window.claude.use)return;cdb=await claude.use('db');if(!cdb)return;
-  $('vcloudbox').hidden=false;let first=true;
-  cdb.collection('versions').onSnapshot(s=>{cloud={};s.docs.forEach(d=>{const v=d.data();if(v&&v.name&&v.cfg&&v.rules)cloud[String(v.name)]={cfg:{...v.cfg},rules:JSON.parse(JSON.stringify(v.rules))}});verUI()},()=>{});
-  cdb.doc('meta/current').onSnapshot(s=>{cloudCur=s.exists&&s.data()?String(s.data().name):null;
-    if(first&&!store.get('verSel9')&&cloudCur&&cloud[cloudCur]){first=false;applyVer(cloudCur)}verUI()},()=>{});
-}catch(e){}})();
-$('vcloud').onclick=async()=>{if(!cdb)return;const n=($('vname').value.trim()||verSel).slice(0,60);
-  if(!n){$('copied').textContent='請先輸入版本名稱';return}
-  const id=n.replace(/[\/\s#?]/g,'_');$('vcloud').disabled=true;$('copied').textContent='儲存中…';
-  try{await cdb.doc('versions/'+id).set({name:n,cfg:Object.fromEntries(KEYS.map(k=>[k,cfg[k]])),rules:JSON.parse(JSON.stringify(rules)),savedAt:new Date().toISOString()});
-    await cdb.doc('meta/current').set({name:n,savedAt:new Date().toISOString()});
-    verSel=n;store.set('verSel9',n);$('vname').value='';$('copied').textContent=`已把「${n}」設為正式版本，之後更新公開版網頁時會採用這一版。`}
-  catch(e){$('copied').textContent='無法儲存（需要編輯權限），請稍後再試'}
-  $('vcloud').disabled=false;verUI()};
 
-bind();upd();
+bind();upd();rkSetView();lockAll();
 </script>
 </body>
 </html>
