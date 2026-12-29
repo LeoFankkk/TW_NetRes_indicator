@@ -6,153 +6,379 @@
 <title>離島通訊韌性分數</title>
 <meta name="claude:search" content="離島通訊韌性指標的參數試算工具。D2 聯外通訊依各島需求條數計分，可直接編輯每島每個方向的海纜、微波、路由合計需求與現況、轉接樞紐；調整 D1、D3、D4、D6 換分參數，即時以 D-CRITIC 重算 12 島分數與構面權重；可調整颱風、地震、海纜中斷風險的分級標準並重新產生說明；列出每島距滿分缺在哪些題目、各失去幾分，條列每一題的題目與計分後數值，並以一般讀者能懂的文字說明計分規則。">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f24);--ink:light-dark(#14161f,#eef0f8);--mut:light-dark(#5b6070,#a3a9bf);--navy:light-dark(#001179,#8ea0ff);--pale:light-dark(#d6dff0,#1b2550);--red:light-dark(#ba3d41,#ff7a7e);--line:light-dark(#dde2ee,#27305a);--card:light-dark(#f4f6fb,#121834)}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0b0f24);--ink:light-dark(#1a1e2c,#e8ebf6);--mut:light-dark(#50586c,#a9b1ca);
+--navy:light-dark(#000f78,#a3b4ff);--blue:light-dark(#3c64aa,#7ea2e6);--sky:light-dark(#64aadc,#64aadc);--pale:light-dark(#d6dff0,#22305f);--tint:light-dark(#eef2f9,#141b3a);--card:var(--tint);
+--line:light-dark(#d5dbe7,#2b355f);--rule:light-dark(#98a7c6,#50609a);--red:light-dark(#c62828,#ff8584);
+--band:light-dark(#000f78,#111b52);--th:light-dark(#000f78,#24357c);--on:#fff;
+--g5:light-dark(#f59637,#f0913a);--g4:light-dark(#fbc48e,#a8632a);--g3:light-dark(#fde0c5,#6f4521);--g2:light-dark(#fef2e7,#40302a);--gu:light-dark(#f7b069,#c27a3c);--g1:light-dark(#fff,#262f58);--gi:#14161f;
+--sea:light-dark(#eef3fa,#0e1532);--land:light-dark(#d9e1ed,#222c55);--coast:light-dark(#5b6684,#aab4d8);--teal:light-dark(#0f8a80,#4fd1c5);
+--gut:max(clamp(16px,2.6vw,44px),calc((100% - 1680px)/2))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(16px,2vw,24px);padding-left:max(clamp(16px,2.6vw,44px),calc((100% - 1680px)/2));padding-right:max(clamp(16px,2.6vw,44px),calc((100% - 1680px)/2))}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{background:var(--navy);color:light-dark(#fff,#0b0f24)}
-header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:900}
-header p{margin:4px 0 0;max-width:none;opacity:.9}
-header .anon{margin-top:0}header.band{display:flex;flex-wrap:wrap;align-items:center;gap:12px 40px;padding-block:16px}header .ttl{flex:1 1 520px;min-width:0}
-.kpis{display:flex;flex-wrap:wrap;gap:8px 28px}
-.kpi b{display:block;font-size:clamp(24px,2.4vw,32px);line-height:1;font-weight:900}
-.kpi span{font-size:14px;opacity:.85}
-header .anon{margin-top:16px;border-color:light-dark(#fff,#0b0f24);color:light-dark(#fff,#0b0f24)}
-header .anon:hover,header .anon[aria-pressed=true]{background:light-dark(#fff,#0b0f24);color:var(--navy)}
-.mps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.mps span{flex-basis:100%;font-size:13px;color:var(--mut)}.mps i{font-style:normal;color:var(--mut)}.mps button{min-height:38px;font-size:14px;padding:0 12px}.mps [aria-pressed=true]{background:var(--navy);color:var(--bg)}.mpc .rklead{margin:4px 0}.mpc .note{margin:0 0 8px}
-.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 32px}.pair>*{min-width:0}
-.pcol .wts{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:520px){.pcol .wts{grid-template-columns:repeat(2,minmax(0,1fr))}}.pcol h2{margin-top:22px}
-.gdim{display:grid;gap:10px;margin:6px 0 16px}.gdim>div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5em;gap:12px;align-items:center;font-size:15px}.gdim .pb{height:14px;background:var(--pale);border-radius:3px}.gdim .pb div{height:100%;background:var(--red);border-radius:3px}.gdim b{text-align:right;color:var(--red);font-variant-numeric:tabular-nums}@media(min-width:1100px){.pcol>.gdim{flex:1;align-content:space-evenly}#glist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}}
-.pset{margin:20px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.pset>summary{cursor:pointer;color:var(--navy);font-weight:700;font-size:17px;padding:14px 18px}.psb{padding:4px 18px 18px}.pst{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--card);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:15px}.pst span{flex:1 1 260px}#verT button{min-height:36px;font-size:14px;padding:0 12px}
-.setc{columns:2 340px;column-gap:16px}.setc .d2box{break-inside:avoid;margin-bottom:16px}.setb{background:var(--card);border-radius:12px;padding:14px 18px;margin:12px 0 24px}.setr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}.setl{display:grid;gap:4px;flex:0 1 360px;font-weight:700;font-size:14px}.setl select,.setl input{font:inherit;font-weight:400;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}.setb p{margin:6px 0 10px;font-size:14px;min-height:1.4em}.setb summary{cursor:pointer;color:var(--navy);font-weight:700;min-height:36px;font-size:14px}.setb textarea{display:block;width:100%;font:13px/1.4 monospace;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin:0 0 8px}#vcloud{background:var(--navy);color:var(--bg);font-weight:700}button:disabled{opacity:.45;cursor:default}
-nav.tabs{display:flex;gap:4px;flex-wrap:wrap;padding:0 max(clamp(16px,2.6vw,44px),calc((100% - 1680px)/2));border-bottom:2px solid var(--navy)}
-nav.tabs button{border:none;border-radius:8px 8px 0 0;min-height:46px;padding:0 18px;font-weight:700}
-nav.tabs button{font-size:17px}nav.tabs button[aria-current]{background:var(--navy);color:var(--bg)}
-.nv2,.nv3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px max(clamp(16px,2.6vw,44px),calc((100% - 1680px)/2)) 0}.nv2[hidden],.nv3[hidden]{display:none}
-.nv2 button{border:1px solid var(--navy);border-radius:8px;min-height:46px;padding:0 20px;font-weight:700;font-size:16px}.nv2 button[aria-current]{background:var(--navy);color:var(--bg)}.nv2 i{font-style:normal;font-weight:700;font-size:20px;color:var(--mut)}
-.nv3{gap:4px 24px;margin:0;padding-top:10px}.nv3 button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;min-height:42px;padding:0 2px;color:var(--mut);font-size:15px}.nv3 button[aria-current]{color:var(--navy);font-weight:700;border-color:var(--navy)}
-.feq{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;gap:10px;align-items:stretch;margin:4px 0 20px}.feq>i{align-self:center;font-style:normal;font-size:24px;font-weight:700;color:var(--navy)}.feq>div{border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:8px;padding:10px 16px 8px;background:var(--card);display:flex;flex-direction:column}.feq b{font-size:18px;color:var(--navy)}.feq p{margin:4px 0;font-size:15px;line-height:1.6;flex:1}.feq button{align-self:start;background:none;border:0;padding:0;min-height:38px;color:var(--navy);text-decoration:underline;text-underline-offset:3px}.feq .rs{background:var(--navy)}.feq .rs :is(b,p){color:var(--bg)}@media(max-width:900px){.feq{grid-template-columns:minmax(0,1fr)}.feq>i{justify-self:center;line-height:1}}
-@media(max-width:600px){nav.tabs button{padding:0 12px;font-size:16px}.nv2{gap:6px}.nv2 button{padding:0 12px;min-height:42px;font-size:15px}.nv2 i{font-size:16px}.nv3{gap:2px 18px}}
-.panel{margin:0}
-.panel[hidden]{display:none}
-.wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-aside{background:var(--card);border-radius:10px;padding:18px;align-self:start}
-@media(min-width:901px){aside{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
-h2{font-size:20px;margin:0 0 10px;color:var(--navy);font-weight:900}
-h2 small{font-size:14px;font-weight:500;color:var(--mut);margin-left:6px}
-h3{font-size:15px;margin:18px 0 6px;color:var(--navy);display:flex;gap:8px;align-items:center}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+small{font-size:13px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.band{padding:22px var(--gut) 40px}
+header.band{position:relative;background:var(--band);color:var(--on);display:flex;align-items:center;gap:8px 32px;padding-block:8px 4px}
+header .ttl{flex:1 1 0}
+header h1{margin:0;font-size:24px;line-height:1.3;font-weight:800;letter-spacing:.02em}
+header p{margin:0;font-size:14px;line-height:1.5;opacity:.82}
+.kpis{display:flex;flex:none}
+.kpi{padding:0 20px;border-left:1px solid rgb(255 255 255/.28)}
+.kpi:last-child{padding-right:0}
+.kpi b{display:block;font-size:26px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:13px;line-height:1.5;opacity:.82}
+header .hbt{position:absolute;right:var(--gut);top:calc(100% + 3px);display:flex;gap:8px}header .anon{min-height:30px;padding:0 10px;font-size:13px;background:none;border-color:rgb(255 255 255/.4);color:var(--on)}
+header .anon:hover,header .anon[aria-pressed=true]{background:var(--on);color:#000f78}
+nav button{border:0;border-radius:0;background:none}
+nav.tabs{display:flex;gap:2px;padding:0 var(--gut);background:var(--band)}
+nav.tabs button{min-height:36px;padding:0 20px;font-size:16px;color:rgb(255 255 255/.82)}
+nav.tabs button:hover{color:var(--on);background:rgb(255 255 255/.12)}
+nav.tabs button[aria-current]{background:var(--tint);color:var(--navy);font-weight:700}
+.nv2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;padding:5px var(--gut);background:var(--tint)}
+.nv2 button{min-height:34px;padding:0 13px;font-size:16px;font-weight:700;color:var(--ink)}
+.nv2 button:first-child:not([aria-current]){margin-left:-13px}
+.nv2 button:hover{background:var(--pale);color:var(--navy)}
+.nv2 button[aria-current]{background:var(--blue);color:var(--bg)}
+.nv2 i{font-style:normal;font-size:18px;line-height:1;color:var(--blue)}
+.nv3{display:flex;flex-wrap:wrap;gap:0 26px;padding:0 var(--gut);border-bottom:1px solid var(--line)}
+.nv3 button{min-height:40px;margin-bottom:-1px;padding:2px 0 0;font-size:15px;color:var(--mut);border-bottom:3px solid transparent}
+.nv3 button:hover{background:none;color:var(--navy)}
+.nv3 button[aria-current]{color:var(--navy);font-weight:700;border-color:var(--navy)}
+nav button:focus-visible{outline-offset:-3px}nav.tabs button:focus-visible:not([aria-current]),header button:focus-visible{outline-color:var(--sky)}
+@media(max-width:1180px){header.band{flex-wrap:wrap}header .ttl{flex-basis:480px}.kpi:first-child{padding-left:0;border:0}}
+@media(max-width:600px){
+header .hbt{position:static;order:4;grid-column:1/-1;flex-wrap:wrap}header .anon{min-height:36px}header.band{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:12px 8px}
+header .ttl{display:contents}header h1{font-size:21px}header p,.kpis{grid-column:1/-1}header p{font-size:13px;order:2}
+.kpis{order:3;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin-top:4px}.kpi{padding:0 0 0 12px}.kpi:first-child{padding-left:0}.kpi b{font-size:22px}
+nav.tabs button{padding:0 11px;font-size:15px;min-height:42px}nav.tabs button:first-child{margin-left:-11px}nav.tabs button[aria-current]:first-child{margin-left:0}
+.nv2{gap:2px}.nv2 button{padding:0 8px;font-size:15px;min-height:38px}.nv2 button:first-child:not([aria-current]){margin-left:-8px}.nv2 i{font-size:16px}.nv3{gap:0 18px}}
+h2{font-size:20px;line-height:1.4;margin:0 0 14px;padding-bottom:6px;border-bottom:1px solid var(--rule);color:var(--navy);font-weight:800;text-wrap:balance}
+h2 small{font-size:14px;font-weight:400;color:var(--mut);margin-left:10px}
+:is([data-rv],[data-iv],.panel,#cfd,#isoC1,#isoC2,#isoC3,.panel>div>div>section:first-child)>h2:first-child{font-size:24px;border:0;padding:0;margin-bottom:8px}
+.prose>h2:not(:first-child),[data-rv]>h2:not(:first-child),[data-iv]>h2:not(:first-child),[data-hz]>h2:not(:first-child),.panel>h2:not(:first-child),.pcol h2:not(:first-child),#isoRd>h2,#isoBt>h2,.psb h2,#t10 .prose h2:not(:first-child){margin-top:36px}
+section+section,.pset+section,.panel>section{margin-top:36px}
+.rklead{font-size:20px;font-weight:700;line-height:1.55;margin:0 0 14px;color:var(--ink);text-wrap:pretty}
+h3{font-size:17px;line-height:1.45;margin:22px 0 8px;color:var(--navy);display:flex;gap:9px;align-items:center}
 h3::before{content:"";width:8px;height:8px;background:var(--navy);flex:none}
-button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
-button.on,button:hover{background:var(--navy);color:var(--bg)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.ctl{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:2px 10px;align-items:center;margin:8px 0}
-.ctl label{font-size:14px;grid-column:1/-1}
-.ctl small{grid-column:1/-1;color:var(--mut);font-size:13px;line-height:1.4}
-input[type=range]{width:100%;accent-color:var(--navy);height:32px}
-input[type=number],select{font:inherit;font-size:16px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 6px}
-.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:14px}
-.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--navy);flex:none}
-.rows{display:grid;gap:6px}
-.row{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:15px}
-.row .nm{font-weight:700;white-space:nowrap}
-.track{position:relative;height:26px;background:var(--pale);border-radius:3px}
-.fill{position:absolute;inset:0 auto 0 0;background:var(--navy);border-radius:3px;transition:width .25s}
-.fill.low{background:var(--red)}
-.ghost{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.45}
-.line80{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--red)}
-.sc{font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
-.dl{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;color:var(--mut)}
-.dl.up{color:var(--navy)}.dl.dn{color:var(--red)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin:10px 0 0}
-.legend i{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:4px}
-.wts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:8px}
-.wt{background:var(--card);border-radius:8px;padding:10px 12px}
-.wt b{display:block;font-size:26px;font-weight:900;color:var(--navy);line-height:1.1}
-.wt span{font-size:13px;color:var(--mut)}
-.wt .bar{height:6px;background:var(--pale);margin-top:6px;border-radius:3px}
-.wt .bar div{height:100%;background:var(--navy);border-radius:3px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-th{background:var(--navy);color:var(--bg);font-weight:700;padding:8px;text-align:right;white-space:nowrap}
-th.l,td.l{text-align:left}
-td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-td.z{color:var(--red);font-weight:700}
-tr.avg td{border-top:2px solid var(--navy);background:var(--card)}
-td.grp{border-top:2px solid var(--navy)}
-td.off{opacity:.45}
-.d2top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:12px 0 28px}
-.d2box{background:var(--card);border-radius:10px;padding:4px 18px 16px}
-.d2box .ctl{margin:12px 0}
-.d2box .ctl label{font-weight:700}
-.d2box td{padding:3px 8px}
-.d2box td b{white-space:nowrap}
-.rt input[type=number]{width:4.2em;min-height:36px;text-align:right}
-.rt select{width:auto;min-height:36px}
-.rt input[type=checkbox]{width:20px;height:20px;accent-color:var(--navy)}
-section+section{margin-top:30px}
-.note{font-size:13px;color:var(--mut);margin-top:8px;max-width:110ch}
-.isl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.isl button{min-height:40px;padding:0 12px}
-.gap{display:grid;grid-template-columns:3.2em minmax(0,1fr) 9em;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.gap .dm{font-weight:900;color:var(--navy)}
-.gap .tx b{font-weight:700}
-.gap .tx small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
-.gap .pt{text-align:right;font-variant-numeric:tabular-nums}
-.gap .pt b{font-size:18px;color:var(--red)}
-.gap .pb{height:6px;background:var(--pale);border-radius:3px;margin-top:4px}
-.gap .pb div{height:100%;background:var(--red);border-radius:3px}
-.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:4px 0 12px;font-size:15px}
-#glist{margin-bottom:34px}
-.sum b{font-size:24px;font-weight:900;color:var(--navy)}
-.qc{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
-.qc h4{margin:0;font-size:16px;line-height:1.5}
-.qc h4 span{color:var(--navy);font-weight:900;margin-right:8px}
-.qc .meta{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:2px 10px;font-size:14px;margin:8px 0;color:var(--ink)}
-.qc .meta dt{color:var(--mut)}
-.qc .meta dd{margin:0}
-.qg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:6px}
-@media(max-width:900px){.qg{grid-template-columns:repeat(6,minmax(0,1fr))}}
-.qg div{background:var(--card);border-radius:6px;padding:4px 2px;text-align:center;font-size:12px;color:var(--mut);line-height:1.3}
-.qg div b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
-.qg div.lo b{color:var(--red)}
-.qg div.na b{font-size:13px;color:var(--mut)}
-.qc details{margin-top:8px;font-size:14px}
-.qc summary{cursor:pointer;color:var(--navy);font-weight:700;min-height:32px;display:flex;align-items:center}
-.qc .warn{font-size:13px;color:var(--red);margin-top:6px}
-.prose{max-width:none}.prose p,.prose li{max-width:100ch}
-.prose h2{font-size:22px;margin:28px 0 10px}
-.prose h2:first-child{margin-top:0}
-.prose p,.prose li{line-height:1.75}
-.prose ol,.prose ul{padding-left:1.4em}
-.prose table{margin:10px 0 16px}
-.prose td{white-space:normal;text-align:left}
-.prose th{text-align:left}
-.prose .ex{background:var(--card);border-left:4px solid var(--navy);padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0}
-.chip{display:inline-block;font-size:12px;line-height:1.5;padding:0 8px;border-radius:10px;background:var(--pale);color:var(--navy);margin-left:6px;font-weight:700;vertical-align:1px}
-td.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}td.h2{background:light-dark(#fbd9bd,#4d2c14)}
-#ptbl td,#pmat td{white-space:normal}
-.gp{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}.gp .pb{height:10px;background:var(--pale);border-radius:3px}.gp .pb div{height:100%;background:var(--red);border-radius:3px}.gp b{text-align:right;color:var(--red);font-variant-numeric:tabular-nums}
-.ls{display:block;font-size:12px;font-weight:400;color:var(--mut);line-height:1.3}.ls.hi{color:var(--red);font-weight:700}
-.kpis[hidden]{display:none}
-table.fit{width:100%}.pcol>.scroll:has(>.fit){flex:1}.cal th.gs{border-left:2px solid var(--bg)}
-#setScore,#setD2,#rkAdj,#t8{display:none!important}
+.note{font-size:14px;line-height:1.65;color:var(--mut);margin:10px 0 0;max-width:72em}
+.prose p,.prose li{max-width:66em;line-height:1.75}.prose .note{line-height:1.65;max-width:72em}
+.prose ol,.prose ul{padding-left:1.4em;margin:10px 0}
+a{color:var(--blue);text-underline-offset:3px}
+.ex{background:var(--tint);padding:14px 18px;margin:14px 0;line-height:1.75}
+.ex>:first-child{margin-top:0}.ex>:last-child{margin-bottom:0}
+.sum{display:flex;flex-wrap:wrap;gap:6px 28px;margin:4px 0 12px;font-size:15px}.sum b{font-size:24px;font-weight:800;color:var(--navy)}
+.chip{display:inline-block;font-size:13px;line-height:1.5;padding:0 7px;background:var(--pale);color:var(--navy);margin-left:6px;font-weight:700}
+.ls{display:block;font-size:13px;font-weight:400;color:var(--mut);line-height:1.4}.ls.hi{color:var(--red);font-weight:700}
+button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:2px;border:1px solid var(--rule);background:var(--bg);color:var(--navy);cursor:pointer}
+button:hover{background:var(--tint)}
+button.on,button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+#vsave:not(:disabled),#vupd:not(:disabled),#rkApply:not(:disabled){background:var(--navy);border-color:var(--navy);color:var(--bg);font-weight:700}
+:is(button,input,select,textarea,summary,a,.scroll):focus-visible{outline:3px solid light-dark(#64aadc,#a9b6ff);outline-offset:2px}
+.mps{display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;margin:0 0 10px}
+.mps>span:not(.seg){font-size:14px;font-weight:700;color:var(--mut);margin-right:12px}
+.mps>i{font-style:normal;color:var(--mut);margin:0 8px 0 9px}
+.rknav,.isl,.seg,.vwb,.rktry{display:flex;flex-wrap:wrap;gap:6px 0}.seg{display:inline-flex}
+.rknav{margin:0 0 20px}.isl{margin:12px 0 18px}.vwb{margin:4px 0 8px}.rktry{margin:0 0 12px}
+:is(.mps,.rknav,.isl,.seg,.vwb,.rktry)>button{min-height:36px;font-size:14px;padding:0 13px;border-radius:0;margin-right:-1px;position:relative}
+.rknav>button{min-height:40px;font-size:15px;padding:0 20px}
+:is(.mps,.rknav,.isl,.seg,.vwb,.rktry)>button:is(.on,[aria-pressed=true]){z-index:1;font-weight:700}
+@media(max-width:600px){h2 small{display:block;margin:2px 0 0}.prose>table th{white-space:normal}table{font-size:14px}th,td{padding-left:7px;padding-right:7px}:is(.mps,.rknav,.isl,.seg,.vwb,.rktry)>button{min-height:40px;padding:0 11px}}
+:is(#rkRes,#isoT,#tyT,#cfdT,#rkT2) button,.feq button,#t10 .lnk{font:inherit;font-weight:700;background:none;border:0;color:var(--navy);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;padding:0;min-height:32px;text-align:left}
+:is(#rkRes,#isoT,#tyT,#cfdT,#rkT2) button:hover,.feq button:hover{color:var(--blue)}
+input[type=number],input[type=text],select,textarea{font:inherit;font-size:16px;width:100%;min-height:40px;border:1px solid var(--rule);border-radius:2px;background:var(--bg);color:var(--ink);padding:0 10px}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}input[type=checkbox]{accent-color:var(--blue)}
+.setr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end}.setl{display:grid;gap:4px;flex:0 1 360px;font-weight:700;font-size:14px}.setl :is(select,input){font-weight:400}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:2px 12px;align-items:center;margin:14px 0}.ctl label{font-size:15px;font-weight:700;grid-column:1/-1}.ctl small{grid-column:1/-1;color:var(--mut);line-height:1.5}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+summary{cursor:pointer;color:var(--navy);font-weight:700;min-height:40px;padding:7px 0}
+.scroll{overflow-x:auto}:is(.note,.chk,p,ul)+.scroll{margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+th{background:var(--th);color:var(--on);font-size:14px;font-weight:700;line-height:1.4;padding:8px 10px;text-align:right;white-space:nowrap}
+th small{font-weight:400;opacity:.85}
+td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr:hover>td{background-color:light-dark(#f7f9fd,#111736)}
+tbody tr:last-child>td{border-bottom-color:var(--rule)}
+th.l,td.l,.prose :is(th,td){text-align:left}.prose td{white-space:normal}.prose table{margin:10px 0 0}.prose .scroll{margin-top:10px}.prose .scroll>table{margin:0}
+th.gs{border-left:1px solid rgb(255 255 255/.45)}td[data-s]{border-left:1px solid var(--line)}
+td.z{color:var(--red);font-weight:700}td.off{opacity:.45}
+tr.avg td{border-top:2px solid var(--navy)}td.grp{border-top:1px solid var(--rule)}
+tr.sel>td,tbody tr.sel:hover>td{background-color:var(--pale)}
+.lvl{display:inline-block;white-space:nowrap}
+.h3>.lvl{background:var(--g5);color:var(--gi);font-weight:700;padding:0 7px;margin:0 -7px}
+td.h3:not(:has(>.lvl)){background:linear-gradient(var(--g5),var(--g5)) no-repeat center/calc(100% - 6px) calc(100% - 6px);color:var(--gi);font-weight:700}
+.h2>.lvl,td.h2:not(:has(>.lvl)),.rkp.h2,.rwk.h2{font-weight:600;text-decoration:underline 3px var(--gu);text-underline-offset:5px;text-decoration-skip-ink:none}
+td.h2 :is(small,.ls){display:inline-block;font-weight:400}td.h2 .ls{display:block;width:fit-content}
+table.fit{width:100%}
+.feq{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr;margin:14px 0 24px}
+.feq>i{align-self:center;justify-self:center;font-style:normal;font-size:22px;line-height:1;font-weight:700;color:var(--navy)}
+.feq>div{border:1px solid var(--rule);display:flex;flex-direction:column}
+.feq b{background:var(--pale);color:var(--navy);font-size:16px;line-height:1.4;padding:5px 14px}.feq .rs{border-color:var(--navy)}.feq .rs b{background:var(--th);color:var(--on)}
+.feq p{margin:8px 14px 6px;font-size:15px;line-height:1.6;flex:1}.feq button{align-self:start;margin:0 14px 6px;font-size:14px}
+@media(max-width:900px){.feq{grid-template-columns:minmax(0,1fr)}.feq>i{line-height:26px;font-size:18px}.feq p{margin-bottom:2px}.feq .rs p{margin-bottom:8px}}
+.pset{margin:28px 0;border:solid var(--rule);border-width:1px 0}.pset>summary{font-size:17px;padding:10px 0;min-height:48px}.psb{padding:4px 0 24px}
+.pst{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 18px;font-size:15px}.pst:not(:empty){border-bottom:1px solid var(--line);padding-bottom:12px}.pst span{flex:1 1 260px}
+.setc{columns:2 340px;column-gap:24px}.setc .d2box{break-inside:avoid;margin-bottom:20px}
+.d2top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin:12px 0 28px}
+.d2box{border:1px solid var(--rule);padding:0 18px 14px}
+.d2box>h3:first-child,.rkbox>h3:first-child{margin:0 -18px 14px;padding:6px 18px;background:var(--pale)}.d2box>h3:first-child::before{display:none}
+.setb{margin:14px 0 24px}.setb p{margin:8px 0 14px;font-size:15px;min-height:1.6em}.setb textarea{display:block;font:13px/1.5 monospace;padding:8px;margin:0 0 8px}
+.rt input[type=number]{width:4.6em;min-height:34px;text-align:right}.rt select{width:auto;min-height:34px}.rt input[type=checkbox]{width:20px;height:20px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 36px;margin-top:14px}.pair .mpm{margin:0}
+.mpm{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 36px;margin:14px 0}.mpm.one .mpc{order:-1}
+.mpc .rklead{font-size:17px;margin:4px 0 2px}.mpc .note{margin:0 0 10px}.mpv .note{margin-top:4px}
+.mpx svg{display:block;width:100%;max-height:640px;background:var(--sea)}
+@media(max-width:999px){.mpc{order:-1}}
+@media(min-width:1000px) and (max-width:1099px){.mpm:not(.one){grid-template-columns:minmax(0,1fr) minmax(380px,34%)}}
+.pcol .wts{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:1100px){.pair:not(:has(>.mpm[hidden])){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}.pair.wideR:not(:has(>.mpm[hidden])){grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.mpm:not(.one){grid-template-columns:minmax(0,11fr) minmax(0,9fr)}.pair>.mpm.one:not([hidden]){display:flex;flex-direction:column}
+.pair .mpv,.mpm:not(.one) .mpv{flex:1;display:flex;flex-direction:column}.pair .mpx,.mpm:not(.one) .mpx{flex:1;min-height:440px;position:relative}.pair .mpx svg,.mpm:not(.one) .mpx svg{position:absolute;inset:0;height:100%;max-height:none}
+.pcol{display:flex;flex-direction:column}.pcol>.scroll{flex:1 0 auto}.pcol>.scroll>table{height:100%}.pcol>.rows{flex:1;grid-auto-rows:1fr}.pcol .track{height:100%;min-height:22px;max-height:30px}.pcol>.gdim{flex:1;align-content:space-evenly}#glist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}}
+.mpl{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font-size:14px}.mpl span{display:inline-flex;align-items:center;gap:7px}
+.mk{width:14px;height:14px;display:inline-block}.mk:is(.l1,.l2,.l3,.no,.g1,.g2,.g3,.g4,.v1,.v2,.v3,.v4,.v5){border:1px solid var(--coast)}.mk.no{border-style:dashed}
+.ml{width:28px;height:0;border-top:3px solid var(--navy)}.ml.m{border-top:3px dashed var(--teal)}.ml.x{border-top:3px dotted var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin:10px 0 0}.legend i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+.l1,.v1,.g4{fill:var(--g1);background:var(--g1)}.l2,.v2,.g2{fill:var(--g2);background:var(--g2)}.l3,.v3{fill:var(--g3);background:var(--g3)}.l4,.v4,.g1{fill:var(--g4);background:var(--g4)}.l5,.v5{fill:var(--g5);background:var(--g5)}
+.g3{fill:light-dark(#b4c6e6,#34458c);background:light-dark(#b4c6e6,#34458c)}
+.s1{fill:light-dark(#b4c6e6,#33407a);background:light-dark(#b4c6e6,#33407a)}.s2,.x1{fill:light-dark(#5b82c4,#5d6fc4);background:light-dark(#5b82c4,#5d6fc4)}.s3,.tyA{fill:var(--navy);background:var(--navy)}.x3{fill:var(--red);background:var(--red)}
+.tyB{fill:light-dark(#64aadc,#4fd1c5);background:light-dark(#64aadc,#4fd1c5)}.tyC{fill:var(--g5);background:var(--g5)}
+.no{fill:light-dark(#e4e8f0,#1a2145);background:light-dark(#e4e8f0,#1a2145)}.is path.no{stroke-dasharray:4 3}
+.tw{fill:var(--land)}.twl{font-size:17px;fill:var(--mut);text-anchor:middle}
+.is{cursor:pointer;outline:none}.tri .is{cursor:default}.is path{stroke:var(--coast);stroke-width:1;transition:fill .5s}.is .hit{fill:transparent}.is:hover .hit,.is:focus-visible .hit{fill:light-dark(#00117912,#8ea0ff22)}.is:focus-visible .hit{stroke:var(--navy);stroke-width:2}.is.sel path{stroke:light-dark(#14161f,#fff);stroke-width:3}.tri .is .hit{display:none}
+.is text{text-anchor:middle;paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round;fill:var(--ink)}.is .nm{font-size:17px;font-weight:700}.is .vl{font-size:15px}.one .is .nm{font-size:24px}.one .is .vl{font-size:21px;transform:translateY(7px)}
+.ed{fill:none;stroke:var(--navy);stroke-width:3;opacity:.75}.ed.m{stroke:var(--teal);stroke-dasharray:9 7;animation:mf 1.6s linear infinite}.ed.x{stroke:var(--red);stroke-dasharray:2 7;opacity:.55;animation:none}.xx{stroke:var(--red);stroke-width:3.5;fill:none}@keyframes mf{to{stroke-dashoffset:-32}}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 24px;margin:18px 0 0}.tri figure{margin:0}.tri figcaption{font-size:16px;color:var(--navy);margin-bottom:6px}.tri svg{display:block;width:100%;background:var(--sea)}.tri .is .nm{font-size:32px;stroke-width:7px}.tri .twl{font-size:26px}
+@media(max-width:700px){.mpx .nm{font-size:27px}.mpx .vl{font-size:23px;transform:translateY(8px)}.mpx .twl{font-size:24px}}
+.rows{display:grid;gap:6px}.row{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3.6em;gap:10px;align-items:center;font-size:15px}.row .nm{font-weight:700;white-space:nowrap}
+.track{position:relative;height:24px;background:var(--tint)}.fill{position:absolute;inset:0 auto 0 0;background:var(--navy);transition:width .25s}.fill.low{background:var(--red)}
+.line80{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--red)}.sc{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+:is(.gdim,.gp,.gap,.wt) :is(.pb,.bar){background:var(--tint)}:is(.gdim,.gp,.gap,.wt) :is(.pb,.bar) div{height:100%;background:var(--blue)}
+.wts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px}
+.wt span{display:block;font-size:14px;color:var(--mut)}.wt b{display:block;font-size:24px;font-weight:800;color:var(--navy);line-height:1.3}.wt .bar{height:6px;margin-top:4px}
+@media(max-width:520px){.pcol .wts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gdim{display:grid;gap:10px;margin:6px 0 16px}.gdim>div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5em;gap:12px;align-items:center;font-size:15px}.gdim .pb{height:16px}
+.gp{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:15px;margin:4px 0}.gp .pb{height:12px}
+.gdim b,.gp b{text-align:right;color:var(--navy);font-variant-numeric:tabular-nums}
+.gap{display:grid;grid-template-columns:2.4em minmax(0,1fr) 7.5em;gap:4px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}.gap .dm{font-weight:800;color:var(--navy)}.gap .tx small{display:block;color:var(--mut);line-height:1.5}.gap .pt{text-align:right;font-variant-numeric:tabular-nums}.gap .pt b{font-size:18px;color:var(--navy)}.gap .pb{height:6px;margin-top:4px}
+.ifn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px 0;margin:18px 0 0}.ifn div{padding:0 20px;font-size:14px;line-height:1.55;border-left:1px solid var(--line)}.ifn div:first-child{padding-left:0;border:0}.ifn b{display:block;font-size:30px;line-height:1.2;font-weight:800;color:var(--navy)}
+#pmat td:first-child{white-space:nowrap}#ltbl td:last-child{white-space:normal;min-width:24em}#ptbl td,#pmat td{white-space:normal}.nst .mk{vertical-align:-2px;margin-right:6px}.nst tr{cursor:pointer}
+.tyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px 36px;margin-top:14px}.tyc h3{margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--navy)}.tyc h3::before{display:none}.tyc p{margin:0 0 8px}.tyc dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:15px}.tyc dt{color:var(--mut)}.tyc dd{margin:0}
+.qc{border-top:1px solid var(--rule);padding:18px 0 14px}.qc h4{margin:0;font-size:17px;line-height:1.5}.qc h4 span{color:var(--navy);font-weight:800;margin-right:8px}
+.qc .meta{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 10px;font-size:15px;margin:8px 0}.qc .meta dt{color:var(--mut)}.qc .meta dd{margin:0}
+.qg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:10px;border:solid var(--line);border-width:1px 0 0 1px}@media(max-width:900px){.qg{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:600px){.qg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.qg div{border:solid var(--line);border-width:0 1px 1px 0;padding:4px 2px;text-align:center;font-size:13px;color:var(--mut);line-height:1.4}.qg div b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}.qg div.lo b{color:var(--red)}.qg div.na b{font-size:13px;color:var(--mut)}
+.qc details{margin-top:4px;font-size:15px}.qc .warn{font-size:14px;color:var(--red);margin-top:6px}
+.cfg{display:grid;grid-template-columns:minmax(0,1fr);gap:16px 36px}@media(min-width:1100px){.cfg{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}.cfc svg{display:block;width:100%;font-size:14px;fill:var(--mut)}.cfc .gl{stroke:var(--line)}.cfc .al{stroke:var(--red);stroke-dasharray:6 5;stroke-width:1.5}.cfc .at{fill:var(--red)}.cfc .bl{stroke:var(--navy);stroke-width:1.5}.cfc .cl{fill:none;stroke:var(--navy);stroke-width:3}.cfc circle{stroke:var(--bg);stroke-width:2}.cfc .g{fill:var(--blue)}.cfc .b{fill:var(--g5)}
+.cfb{position:relative;height:12px;background:var(--tint);min-width:130px}.cfb>div{height:100%;background:var(--g5)}.cfb .g{background:var(--blue)}.cfb i{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--navy)}
+.tyl,.cfs{max-height:330px;overflow:auto}.cfs tr.hit td{background:var(--g3);font-weight:700}#cfd td.gd{background:light-dark(#d5efe9,#174a44);font-weight:700}
+#rkRes :is(th,td){padding-left:11px;padding-right:6px}#rkRes td{padding-top:3px;padding-bottom:3px}#rkRes tr.sel td:not(:first-child){background-color:transparent}
+#rkWhy{margin-top:28px;border:1px solid var(--rule);padding:0 18px 16px}#rkWhy>h3{margin:0 -18px 12px;padding:7px 18px;background:var(--pale)}#rkWhy>h3::before{display:none}#rkWhy h4{display:flex;align-items:center;gap:10px;margin:12px 0 6px;font-size:16px}#rkWhy section{margin:0;border-top:1px solid var(--line)}#rkWhy .note{margin:8px 0 0}
+@media(min-width:1000px){#rkWhy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}#rkWhy>h3,#rkWhy>p{grid-column:1/-1}}
+.rkp{padding:0 8px;font-size:15px}.rkp.h3{background:var(--g5);color:var(--gi)}.rkp.h2{padding:0}
+.rkst{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:15px}.rkeq{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:end;margin:0}.rkeq span{display:grid;font-size:13px;color:var(--mut)}.rkeq b{font-size:16px;color:var(--ink)}.rkeq i{font-style:normal;color:var(--mut)}
+.rkz{color:var(--red)}.rk3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 36px;margin:14px 0}.rk3 p{margin:0}
+.bdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 36px}.bdg section{margin:0}.bdg h3{margin-top:8px}.bdg select{width:auto;max-width:100%}
+.rkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:24px 36px;align-items:start;margin-top:16px}
+#gapMx :is(td,th){vertical-align:top}#gapMx td:first-child{white-space:nowrap}#gapMx td.g2{background:light-dark(#f2c4c4,#6a2429);font-weight:700}#gapMx td.g1{background:light-dark(#fbeaea,#3d1d22)}#rkNote{margin:0 0 18px}#rkNote ul{margin:6px 0}
+#rkSum td.l{min-width:7em}#rkSum td.l:last-child{min-width:16em}.rkpg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 36px}.rkpg h3{margin:6px 0}@media(min-width:1300px){.rkpg{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}.rkpg>div{display:flex;flex-direction:column}.rkpg .scroll{flex:1 0 auto}.rkpg table{height:100%}}.rkpg td.l:last-child{min-width:13em}.rkpg td.l:nth-child(2),.rkPr td.l:nth-child(3){white-space:nowrap}.rkpg .rkPd td.l:nth-child(2){white-space:normal;min-width:11em}.rkpg .rkPd td.l:last-child{min-width:8em}.rkPr tr.nb td{border-top:3px solid var(--navy)}
+.rkside{max-width:760px}#rkOv :is(th,td){padding-left:7px;padding-right:7px}#rkOv td:first-child{white-space:nowrap}
+@media(min-width:1180px){.rkset{display:grid;grid-template-columns:minmax(0,590px) minmax(0,1fr);gap:36px;align-items:start}.rkside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}.rkset h2{margin-top:0}}
+.rkbox{margin:14px 0}.rkbox h3{margin:22px 0 10px}.rkbox>h3:first-child{margin:0 0 14px}.rkbox fieldset{border:0;border-top:1px solid var(--rule);margin:0 0 18px;padding:4px 0 0}
+.rkbox .note+fieldset{margin-top:18px}.rkbox legend{font-weight:700;padding:0 10px 0 0;color:var(--navy)}.rkbox legend small{font-weight:400;color:var(--mut);margin-left:8px}
+.rkr{display:flex;flex-wrap:wrap;gap:8px 14px}.rkn,.rks,.rkw{display:grid;gap:2px;font-size:14px}.rkn{width:128px}.rkw{margin-top:8px}.rkw span{color:var(--mut)}.rkbox .note{margin:6px 0 0}
+.rkc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:8px 24px;margin-top:10px}.rkc>div{display:grid;grid-template-columns:5em minmax(0,1fr) 72px 1.2em;gap:8px;align-items:center;font-size:15px}
+.rkwho{display:block;color:var(--mut);line-height:1.5;margin-top:4px}:is(#rkCut,#rkCut2,#rkCut3) td{vertical-align:top;min-width:7.5em}.rkf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 28px}.rkf .rkn{flex:1 1 92px;width:auto}
+.rkfoot{background:var(--bg);padding:8px 0;border-top:1px solid var(--rule)}.rksec:has(#rkBox[open]) .rkfoot{position:sticky;bottom:0;z-index:2}.rkbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.rwb{margin-top:10px}.rwt{font-size:14px;font-weight:700;margin:0 0 4px}.rwh{font-size:14px;font-weight:700;margin:8px 0 2px;color:var(--navy)}.rwl{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6}.rwk{align-self:start;text-align:center}.rwk.h3{background:var(--g5);color:var(--gi);font-weight:700}.rwv{display:inline-block;margin-right:16px}.rwn{color:var(--mut)}
+.vwt{font-size:14px}.vwt td{padding:3px 6px}.vwt th{padding:6px}.vwt label{display:flex;align-items:center;gap:8px;min-height:36px}.vwt input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;margin:0}.vwt input[type=number]{width:84px;min-height:36px}.vwt input:disabled{opacity:.35}.vwt td:last-child{font-weight:700}
+.vwt tr.vq td{padding:0 6px 8px 36px;font-weight:400}.vwt tr.vq summary{min-height:32px;padding:4px 0 0}.vwt tr.vq label{align-items:start;padding:4px 0;line-height:1.5}.vwt tr.vq small{display:block;color:var(--mut)}
+#verT{max-width:860px}
+#t10 table td{white-space:normal}#t10 td.nw{white-space:nowrap}
+.pk{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}@media(min-width:1000px){.pk{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#isoM path,#isoM circle{vector-effect:non-scaling-stroke}
+#isoM .c{fill:light-dark(#e6ebf3,#1b2448);stroke:light-dark(#fff,#0e1532);stroke-width:1}
+#isoM .tn{stroke:light-dark(#5b6684,#aab4d8);stroke-width:.8;cursor:pointer;outline:none}#isoM .tn:hover,#isoM .tn:focus-visible{stroke:var(--ink);stroke-width:2.5}#isoM .sel{fill:none;pointer-events:none;stroke:light-dark(#001179,#fff);stroke-width:3.5}#isoM .ld2{fill:none;pointer-events:none;stroke:var(--ink);stroke-width:1}
+#isoM .ly{pointer-events:none;fill:none}
+#isoM .fa{stroke:light-dark(#7b2fa8,#d29bf2);stroke-width:2.6;stroke-dasharray:8 3}#isoM .db{stroke:light-dark(#7a4d0a,#e0b060);stroke-width:.8}#isoM .zm .db{stroke-width:1.6}#isoM .ld{fill:light-dark(#8a5a1255,#e0b06055);stroke:light-dark(#8a5a12,#e0b060);stroke-width:1}#isoM .fw{fill:light-dark(#1583c7,#5db9f0);stroke:light-dark(#1583c7,#5db9f0);stroke-width:1}
+#isoM .p{pointer-events:none;stroke:light-dark(#fff,#0b0f24);stroke-width:1}#isoM .p1{fill:light-dark(#ba1f26,#ff6b70)}#isoM .p2{fill:light-dark(#fff,#0b0f24);stroke:light-dark(#ba1f26,#ff6b70);stroke-width:2.4}#isoM .p3{fill:light-dark(#5b6684,#aab4d8)}#isoM .fr{fill:none;stroke:light-dark(#1583c7,#5db9f0);stroke-width:2.2}
+#isoM text{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:light-dark(#fff,#0e1532);stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+.lk{display:inline-block;width:26px;height:0;border-top:3px solid}.lk.fa{border-top-style:dashed;border-color:light-dark(#7b2fa8,#d29bf2)}.lk.db{border-color:light-dark(#8a5a12,#e0b060)}.dk{display:inline-block;width:13px;height:13px;border-radius:50%}.dk.p1{background:light-dark(#ba1f26,#ff6b70)}.dk.p2{border:3px solid light-dark(#ba1f26,#ff6b70)}.dk.p3{width:9px;height:9px;background:light-dark(#5b6684,#aab4d8)}.dk.fr{border:2px solid light-dark(#1583c7,#5db9f0)}.mk.ld{background:light-dark(#8a5a1255,#e0b06055);border:1px solid light-dark(#8a5a12,#e0b060)}.mk.fw{background:light-dark(#1583c7,#5db9f0)}.mk.tw0{background:light-dark(#e6ebf3,#1b2448)}
+#isoT thead th{position:sticky;top:0;z-index:1}
+#isoV td,#isoV th{text-align:left;vertical-align:top}#isoV{min-width:900px}
+.ck{font-weight:700;font-size:14px;margin-right:8px;white-space:nowrap}.ck::before,[class^=rj]::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:light-dark(#ba1f26,#ff6b70)}.ck.q::before{background:none;border:2.5px solid light-dark(#ba1f26,#ff6b70)}.ck.n{font-weight:400;color:var(--mut)}.ck.n::before{height:2px;vertical-align:4px;border-radius:0;background:var(--rule)}
+#isoS td{text-align:left;vertical-align:top}#isoS th{text-align:left}#isoS td:first-child{min-width:6em}
+#isoK table td{text-align:left;vertical-align:top}#isoK th{text-align:left}#isoK{overflow-x:auto}
+#isoNh td{text-align:center}#isoNh td.l{text-align:left}
+#t10 .isoq{max-width:300px}#isoB{margin-bottom:12px}#isoB em .mk{margin:0;width:14px;height:14px}#isoB em .lk{width:24px}
+.isob{display:flex;flex-wrap:wrap;align-items:end;gap:0 16px}#t10 .isoq{flex:1 1 240px;margin-bottom:12px}.isow{position:relative;align-self:start}#isoL>div{display:flex;flex-wrap:wrap;gap:6px 18px}#isoL i{flex:none}
+@media(min-width:700px){#isoL.ov{margin:0;font-size:13px;pointer-events:none}#isoL.ov>div{position:absolute;left:14px;top:14px;flex-direction:column;gap:5px}#isoL.ov>div+div{left:auto;top:auto;right:14px;bottom:14px}}
+@media(max-width:699px){#isoL{font-size:13px}#isoL .lo{display:none}}
+.isoSc{max-height:470px;overflow:auto}#isoS thead th{position:sticky;top:0;z-index:1}.isoTc{max-height:560px;overflow:auto}
+#isoV th:first-child,#isoV td:first-child,#isoT th:first-child,#isoT td:first-child{position:sticky;left:0;z-index:1}#isoV td:first-child,#isoT tr:not(.sel) td:first-child{background:var(--bg)}#isoT thead th:first-child{z-index:2}
+.iset>summary h2,#t10 .iset>summary h2:first-child{display:inline;font-size:17px;margin:0}.iset>summary h2::before{display:none}.iset>div{padding:0 0 18px}
+@media(max-width:700px){
+#isoV{min-width:1080px}#isoV td:first-child,#isoV th:first-child{width:118px;min-width:118px;white-space:normal}#isoV td,#isoT td{border-right:1px solid var(--line)}
+.isoSc{max-height:540px}#t10 .isoq{max-width:none;flex-basis:100%}#isoT td:nth-child(2){min-width:11em}#t10 .crd,.crd tbody,.crd tr,.crd td{display:block;width:100%;min-width:0!important}.crd thead{display:none}#t10 .crd tr{border-bottom:2px solid var(--line);padding:8px 0}#t10 .crd td{border:0;padding:4px 0;text-align:left;white-space:normal}.crd td::before{content:attr(data-h);display:block;font-size:13px;color:var(--mut)}.crd td:first-child::before{display:none}.crd td:first-child{font-size:16px}
+#t10 #isoS td:not(:first-child){display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:0 10px;align-items:start}#isoS td::before{grid-row:1/3}#isoS td .ck{justify-self:start}#isoS td:not(:first-child) .ls{grid-column:2}}
+#isoM .rm{stroke:light-dark(#8b93a5,#7f8ab5);stroke-width:.9}#isoM .rt{stroke:light-dark(#0b3d91,#8fb4ff);stroke-width:1.5}#isoM .zm .rt{stroke-width:2.6}#isoM .sg{stroke:light-dark(#ffcf33,#d9a800);stroke-width:4.5;stroke-linecap:round}#isoM .zm .sg{stroke-width:9}#isoM .rh{stroke:light-dark(#e0115f,#ff7ab0);stroke-width:2.8}#isoM .zm .rh{stroke-width:5}
+.lk.rm{border-top-width:1px;border-color:light-dark(#8b93a5,#7f8ab5)}.lk.rt{border-color:light-dark(#0b3d91,#8fb4ff)}.lk.sg{border-top-width:7px;border-color:light-dark(#ffcf33,#d9a800)}.lk.rh{border-top-width:4px;border-color:light-dark(#e0115f,#ff7ab0)}
+.c2.r td:is(:nth-child(2),:nth-child(3),:nth-child(4)){white-space:nowrap!important}#isoRd td,#isoRd th{text-align:left;vertical-align:top}
+#isoV tr.gr th{background:var(--pale);color:var(--navy);font-weight:700;border-top:2px solid var(--navy)}#isoV tr.gr th:first-child{position:sticky;left:0}
+#isoM .q1{fill:light-dark(#8f0f1c,#ff5a62)}#isoM .q2{fill:light-dark(#fff,#0b0f24);stroke:light-dark(#8f0f1c,#ff5a62);stroke-width:3}#isoM .q3{fill:light-dark(#5b6684,#aab4d8)}#isoM .q4{fill:light-dark(#fff,#0b0f24);stroke:light-dark(#5b6684,#aab4d8);stroke-width:2.4}
+.dk.q1{background:light-dark(#8f0f1c,#ff5a62)}.dk.q2{border:3px solid light-dark(#8f0f1c,#ff5a62)}.dk.q3{background:light-dark(#5b6684,#aab4d8)}.dk.q4{border:2px solid light-dark(#5b6684,#aab4d8)}.rj1::before{background:light-dark(#8f0f1c,#ff5a62)}.rj2::before{background:none;border:2.5px solid light-dark(#8f0f1c,#ff5a62)}.rj3::before{background:light-dark(#5b6684,#aab4d8)}.rj4::before{background:none;border:2px solid light-dark(#5b6684,#aab4d8)}
+#isoRt thead th{position:sticky;top:0;z-index:1}#t10 [data-iv="all"] .scroll{overflow:visible}@media(max-width:1000px){#t10 [data-iv="all"] .scroll{overflow:auto}}
+#isoM .road .rt{stroke-width:2.4}#isoM .road .rh{stroke-width:4}#isoM .road .sg{stroke-width:7}#isoM .road.zm .rt{stroke-width:3.4}#isoM .road.zm .rh{stroke-width:6}#isoM .road.zm .sg{stroke-width:12}#isoNh th:not(.l){text-align:center}
+#isoM{position:relative}#isoM canvas{display:block;width:100%;cursor:grab}#isoM canvas:focus-visible{outline:3px solid light-dark(#5f74bd,#a9b6ff);outline-offset:2px}#isoPr{position:absolute;visibility:hidden;color:light-dark(rgb(1,1,1),rgb(2,2,2))}
+#isoZ{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}#isoZ [data-z=in],#isoZ [data-z=out]{font-size:20px;padding:0}
+#isoT0{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.5;padding:7px 11px;max-width:280px;z-index:2}#isoT0 b{display:block}
+#isoW.wide .pair{grid-template-columns:minmax(0,1fr)!important}#isoL{margin-top:10px}#isoL>div+div{margin-top:6px}
+.lk.c0{border-color:light-dark(#2f7d4f,#6fd39a)}.lk.c1{border-color:light-dark(#7a5a00,#e3c25a)}.lk.c2{border-top-width:2px;border-color:light-dark(#5b6684,#b9c2e2)}.lk.c3{border-top-width:1px;border-color:light-dark(#8b93a5,#8d97c0)}.lk.alt{border-top-style:dashed;border-color:light-dark(#0b7a75,#5fe0d8)}.lk.fire{border-top-width:5px;border-color:light-dark(#c2410c,#ffa36b)}.lk.hosp{border-top-width:7px;border-color:light-dark(#7b2fa8,#d29bf2)}.mk.im{background:light-dark(#b5651d77,#f0a86077);border:1px solid light-dark(#b5651d,#f0a860)}
+#t10 .isob{align-items:end;gap:10px 20px;margin-bottom:12px}#t10 .isob .mps{margin:0}
+#recG{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:24px 28px;margin-top:16px}#recG figure{margin:0;border-top:2px solid var(--navy);padding-top:8px;min-width:0}#recG h3{margin:0;font-size:17px}#recG h3::before{display:none}#recG p{margin:2px 0 6px;font-size:14px;line-height:1.5;min-height:3em;color:var(--mut)}#t10 svg .gl{stroke:var(--line)}#recG svg{display:block;width:100%}#recG svg text{font-size:13px;fill:var(--mut)}#t10 svg .ln{fill:none;stroke:var(--navy);stroke-width:2}#t10 svg .ar{fill:var(--pale)}#recG circle{fill:var(--navy);stroke:var(--navy);stroke-width:1.5}#recG circle.e{fill:var(--bg)}#t10 svg .op{fill:var(--bg);stroke:var(--red);stroke-width:2}
+@media(min-width:1100px){#isoD .isoSc{max-height:640px}}
+.rb{display:flex;align-items:center;gap:10px}.rb b{width:3.4em;text-align:right;flex:none}.rb span{flex:1}.rb i{display:block;height:14px;min-width:2px;background:var(--navy);}
+.pcol>.scroll:has(>.fit){flex:1}
+.pk article{border:1px solid var(--rule);padding:0 20px 16px;display:flex;flex-direction:column}.pk article.a{border-color:var(--navy)}
+.pk .o,.pk h3{margin:0 -20px;padding:10px 20px 0;background:var(--pale);color:var(--navy)}.pk .o{font-size:14px;font-weight:700}.pk h3{display:block;font-size:22px;padding:0 20px 10px;margin-bottom:12px}.pk h3::before{display:none}.pk .a :is(.o,h3){background:var(--th);color:var(--on)}
+.pk p{margin:0 0 8px;font-size:15px}.pk ul{margin:0 0 14px;padding-left:1.2em;font-size:15px}.pk li{margin:4px 0}.pk button{margin-top:auto;align-self:start}
+#isoB{gap:6px}#isoB button{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);margin:0;color:var(--mut);background:var(--bg);font-weight:400}#isoB [aria-pressed=true]{border-color:var(--navy);color:var(--navy);background:var(--bg);font-weight:700}#isoB em{display:inline-flex;align-items:center;justify-content:center;width:26px;font-style:normal}#isoB em .mk{margin:0}#isoB em .lk{width:24px}#isoB [aria-pressed=false]:not([data-z]) em{opacity:.4}
+#isoZ button{min-height:38px;min-width:38px;padding:0 12px;font-weight:700;font-size:14px}#isoZ :is([data-z=in],[data-z=out]){font-size:20px;padding:0}
+.iset{border-top:1px solid var(--rule)}.iset>summary{min-height:48px;padding:11px 0}#t10 .iset>summary h2{border:0;padding:0}
+@media(max-width:900px){.ifn{grid-template-columns:repeat(2,minmax(0,1fr))}.ifn div{padding:0 0 0 14px}.ifn div:nth-child(odd){padding-left:0;border:0}}
+.c2,.c2>*{margin-top:0}@media(min-width:1100px){.c2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;align-items:start}.c2.r{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.li2{columns:2;column-gap:44px}}.li2 li{break-inside:avoid}
+.tight td{padding-top:4px;padding-bottom:4px}.z0{font-weight:400;color:var(--mut)}
+#t10 .isob{align-items:center;gap:6px 22px;margin:12px 0 16px;padding:7px 0;border:solid var(--line);border-width:1px 0}
+#t10 .isob .setl{display:flex;align-items:center;gap:10px;flex:none;max-width:100%;margin:0}.isob .setl span{white-space:nowrap;color:var(--mut)}.isob .setl select{width:auto;min-height:36px;font-size:15px}.isob .chk{margin:0;align-items:center}.isob .chk input{margin:0}
+#t10 #isoB{flex:1 1 560px;gap:2px}#isoB button{padding:0 8px;gap:5px}#isoB [aria-pressed=false]{border-color:transparent}
+#t10 :is([data-iv=res],[data-iv=road]) .isob{border-top:0;margin-top:-14px}
+.isow{display:contents}#isoW .pair{margin:0;gap:0 32px}#isoL{display:grid;gap:4px;margin:12px 0 0}#isoL>div+div{margin:0}#isoW .pcol{margin-top:20px}
+#isoZ{display:grid;top:auto;bottom:12px;grid-template-columns:1fr 1fr;gap:0;width:100px}#isoZ button{min-height:36px;min-width:0;padding:0;margin:0 0 -1px;border-radius:0;font-size:13px}#isoZ button:first-child{margin-right:-1px}#isoZ button:nth-child(n+3){grid-column:1/-1}
+:is(.isoSc,.isoTc){scrollbar-width:thin;scrollbar-color:var(--rule) transparent;border-bottom:1px solid var(--rule)}#isoD h2{margin-bottom:10px}#isoD p{margin:0 0 10px}#isoD .scroll{margin:0 0 10px}#isoT td[data-s]{white-space:nowrap}#isoD .note{margin:8px 0}#isoD .rklead{font-size:18px;margin-bottom:10px}
+#isoW .rkeq{column-gap:14px}#isoW .rkeq b{font-size:17px}#isoW .rkeq span:last-child b{color:var(--navy)}
+@media(min-width:701px){#isoS .ck+.ls{display:inline}#isoS td{padding-top:5px;padding-bottom:5px;line-height:20px}#isoD .rkeq{margin-bottom:0}[data-iv=road] #isoS :is(th,td):nth-child(2){width:11.5em}[data-iv=road] #isoS :is(th,td):nth-child(3){width:42%}}
+@media(min-width:1100px){#isoW:not(.wide) .pair{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#isoW:not(.wide) #isoM{grid-area:1/1}#isoW:not(.wide) #isoL{grid-area:2/1/3/-1}#isoW:not(.wide) .pcol{grid-area:1/2;position:relative;margin:0}
+#isoW:not(.wide) #isoD{position:absolute;inset:0;display:flex;flex-direction:column}#isoW:not(.wide) #isoD>*{flex:none}#isoW:not(.wide) #isoD>.scroll{flex:0 1 auto;min-height:0;max-height:none}#isoW:not(.wide) #isoD>.note:last-child{margin-top:auto;padding-top:10px}}
+@media(max-width:699px){#t10 #isoB{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto}#isoB button{flex:none}#t10 .isob .setl{flex:1 1 100%}.isob .setl select{flex:1}}
+@media(max-width:700px){#t10 [data-iv=road] #isoS td:not(:first-child){display:block}}
+.slim{grid-template-columns:1fr 20px 1fr 20px 1fr 20px .8fr;gap:0 10px;margin:22px 0 0;padding:10px 0;border:solid var(--line);border-width:1px 0}.slim>i{font-size:18px}.slim>div,.slim .rs{border:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-content:start;align-items:center}
+.slim b,.slim .rs b{min-height:26px;background:none;color:var(--navy);padding:0}.slim p{grid-area:2/1/3/-1;margin:0;font-size:14px;line-height:1.55}.slim button{grid-area:1/2;justify-self:start;align-self:center;margin:0;min-height:26px;font-size:13px}
+@media(max-width:900px){.slim{grid-template-columns:minmax(0,1fr)}.slim .rs p{margin:0}}
+#isoT td{padding-top:2px;padding-bottom:2px}#isoT td button,#rkT2 td button{min-height:28px}#isoT .mk{vertical-align:-2px;margin-right:8px}#isoT .ls{display:inline-block;min-width:5.4em;margin-left:4px}#isoT tr:has(+[data-g="2"]):not([data-g="2"])>td,#isoT tr:has(+[data-g="3"]):not([data-g="3"])>td,#isoT tr:has(+[data-g="4"]):not([data-g="4"])>td{border-bottom:2px solid var(--navy)}
+#rkT2 td{padding-top:2px;padding-bottom:2px}#rkT2 :is(th,td):first-child{width:5.5em}#rkT2 :is(th,td):nth-child(3){width:44%}.rb i{height:16px;background:var(--blue)}#rkT2 tr:first-child .rb i{background:var(--navy)}
+#recG{grid-template-columns:repeat(auto-fill,minmax(min(100%,262px),1fr));gap:0 24px}#recG figure{display:grid;grid-template-rows:subgrid;grid-row:span 3;border-top:1px solid var(--rule);padding:8px 0 18px}#recG h3{font-size:16px}#recG p{min-height:0;margin:0 0 4px}#recG .ar{shape-rendering:crispEdges}
+.pk{gap:20px 24px}.pk article{display:grid;grid-template-rows:subgrid;grid-row:span 5;gap:0}.pk p{font-size:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}.pk p b{color:var(--navy)}.pk li{margin:6px 0;line-height:1.6}.pk button{align-self:end;justify-self:start}
+#isoV td{padding-top:6px;padding-bottom:6px}#isoV tr.gr th{padding:5px 10px}@media(min-width:1000px){#isoV{table-layout:fixed}}
+#isoK td:first-child,#isoC2 td:first-child,#isoC1 td:first-child,#isoBt td:first-child{white-space:nowrap}#t10 #isoK td:first-child b{white-space:nowrap}
+@media(min-width:1100px){#isoC1{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:0 44px;align-content:start}#isoC1>h2{grid-column:1/-1}#isoC1>.scroll{grid-area:2/1/4/2;margin-top:0}#isoC1>p{grid-column:2;margin:0 0 12px}
+#isoC3{columns:2;column-gap:44px}#isoC3>h2:first-child,#isoC3>h2:first-child+p{column-span:all}#isoC3>.scroll,#isoC3 li{break-inside:avoid}#isoC3>h2{break-after:avoid}}
+.prose :is(th,td).r{text-align:right}
+@media(min-width:1100px){#rules{display:grid;grid-template-columns:290px minmax(0,1fr);overflow:clip}#rules>*{grid-column:2;margin:0 0 12px}#rules td:first-child{min-width:7.5em}#rules>h2{grid-column:1;margin:24px 0 0;padding:18px 28px 0 0;border:0;font-size:18px;position:relative}#rules>h2:first-child{margin-top:0;padding-top:0}#rules>h2:not(:first-child)::before{content:"";position:absolute;top:0;left:0;width:1700px;border-top:1px solid var(--rule)}#rules>h2:not(:first-child)+*{margin-top:42px}#rules>h2:first-child+*{margin-top:0}}
+.srcl{list-style:none;display:grid;gap:0 44px;padding:0!important;margin:14px 0 0!important}.srcl li{max-width:none!important;padding:12px 0;border-top:1px solid var(--line);line-height:1.65!important}.srcl b{display:block;color:var(--navy)}@media(min-width:900px){.srcl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qc{padding:14px 0}.qc .meta{font-size:14px;margin:6px 0 0;line-height:1.55;grid-template-columns:7em minmax(0,1fr)}.qc .meta{align-content:start}.qg{border:0;margin:8px 0 0}.qg div{border:0;padding:0;display:grid}.qg i{order:-2;width:28px;height:38px;margin:0 auto 2px;background:linear-gradient(var(--blue),var(--blue)) no-repeat bottom/100% calc(var(--v,0)*100%) var(--tint)}.qg b{order:-1}.qg .na i{background:none;border:1px dashed var(--line)}.qg div.na b{line-height:22px}.qc summary{font-size:14px;min-height:32px;padding:4px 0}.qc .warn{margin-bottom:0}
+@media(min-width:601px) and (max-width:900px){.qg{grid-template-columns:repeat(12,minmax(0,1fr))}}@media(max-width:600px){.qg{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 0}}
+@media(min-width:1180px){.qc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 36px}.qc[hidden]{display:none}.qc h4{grid-column:1/-1}}
+:is(#rkSet,#mnSet) .iset>summary h3{display:inline-flex;margin:0;padding:0;background:none;font-size:17px}:is(#rkSet,#mnSet) .iset>summary h3::before{display:none}#rkSet>.iset,#mnBox>.iset:last-of-type{border-bottom:1px solid var(--rule)}.rkbox{margin:0}.rkbox .rkr{align-items:end}.rkbox :is(.rkn,.rkf .rkn){flex:none;width:auto}.rkbox .rkn input{width:104px}.rkbox .scroll+.rkr{margin-top:14px}#hwT input{width:88px;text-align:right}#hwT td{padding-top:4px;padding-bottom:4px}.rkbox .rks select{width:auto;max-width:100%}
+.rkd{border-top:1px solid var(--line)}.rkd>summary{font-size:15px;min-height:38px;padding:6px 0}.rkd>summary small{font-weight:400;color:var(--mut);margin-left:8px}.rkd>div{padding:2px 0 20px}
+@media(min-width:900px){.rkf{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;grid-auto-flow:dense;border-bottom:1px solid var(--line);margin-top:10px}.rkd[open]{grid-column:1/-1}.rkq{display:grid;grid-template-columns:224px minmax(0,1fr);gap:0 28px;padding:6px 0 10px}.rkq+.rkq{border-top:1px solid var(--rule)}.rkq .rwb{grid-area:1/2/3/3;margin:8px 0 0}}
+@media(min-width:700px){[data-pst=risk],[data-pst=main]{position:sticky;top:0;z-index:3;background:var(--bg);padding-top:8px}}@media(min-width:1180px){.rkset{grid-template-columns:minmax(0,560px) minmax(0,1fr)}.rkside{top:66px;max-height:calc(100vh - 74px)}}
+@media(max-width:1179px){.rksec{margin-top:24px}}@media(max-width:1099px){.ver>div+div{margin-top:28px}}.ver{margin-top:6px}.ver .setb{margin:0}#t8 .ver h2{font-size:18px;margin-bottom:8px;margin-top:0}
+.d2box .warn{color:var(--red)}#capB2{width:100%}#capNt .vwb{margin:10px 0 14px}
+section.mt{margin-top:32px}.f27c{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;margin:0 0 18px}.f27c .chk{margin:0;width:auto}.f27g{display:inline-flex;align-items:center;gap:8px;font-size:15px}.f27g[hidden]{display:none}.f27g input{width:84px}.f27b{position:relative;min-width:110px}.f27b span{position:absolute;left:8px;bottom:4px;height:4px;max-width:calc(100% - 16px);background:var(--blue)}.top3.sum3 p{margin:0;font-size:15px;line-height:1.6}.prose .top3.sum3 .on .big,.top3.sum3 .on .big{display:block;font-size:18px;line-height:1.6;font-weight:700;color:var(--ink,inherit);margin:2px 0 6px}.cpb i{display:inline-block;vertical-align:middle;width:90px;height:10px;background:var(--tint,#e6ecf6);margin-right:10px}.cpb i span{display:block;height:100%;background:var(--blue)}.cpb{white-space:nowrap}.chk[hidden]{display:none}#t12 section{margin-top:32px}#t12 .top3{margin-bottom:22px}#f27S p{margin:0;font-size:15px;line-height:1.6;color:var(--muted,inherit)}#f27S p b{color:var(--navy);font-size:17px}#f27S .big{font-size:20px;font-weight:400;margin:2px 0 4px}#f27S .on .big{font-weight:700;color:var(--ink,inherit)}.rkc.two>div{grid-template-columns:5em minmax(0,1fr) 64px 1.2em 64px 1.2em}
+@media(min-width:1100px){.pair.al:not(:has(>.mpm[hidden])){grid-template-rows:auto minmax(480px,1fr) auto auto;row-gap:0}.prose .pair.al .scroll{margin-top:0}
+.pair.al>.mpm.one:not([hidden]),.pair.al>.mpm.one>.mpv,.pair.al:not(:has(>.mpm[hidden]))>.pcol{display:contents}
+.pair.al .mpc{grid-area:1/1/2/-1;padding-bottom:14px}.pair.al .mpc>.mps{display:inline-flex;margin:0 36px 10px 0}.pair.al .mpc .note{margin:0}
+.pair.al .mpx{grid-area:2/1;min-height:0}.pair.al .mpl{grid-area:3/1}.pair.al .mpv>.note{grid-area:4/1}
+.pair.al:not(:has(>.mpm[hidden]))>.pcol>.scroll{grid-area:2/2}.pair.al:not(:has(>.mpm[hidden]))>.pcol>.note{grid-area:3/2/5/3}}
+#risk p:not(.rklead,.wy>p){text-wrap:pretty}
+@media(min-width:1300px){.pair.wideR.al:not(:has(>.mpm[hidden])){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}#pmat :is(td,th){padding-left:6px;padding-right:8px}}@media(min-width:1100px){#cfd .cfs{max-height:264px}}
+.prose ul.df{list-style:none;padding:0;margin:10px 0 0;border-top:1px solid var(--line)}.prose .df li{max-width:none;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.65}.df b{color:var(--navy)}
+@media(min-width:800px){.df li{display:grid;grid-template-columns:20.5em minmax(0,1fr);gap:0 20px}.df.s li{grid-template-columns:9em minmax(0,1fr)}}
+.side{display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px;margin-top:14px}.side section{margin:36px 0 0}.side>p,.side>div>:first-child{margin-top:0}
+@media(min-width:1100px){.side{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.side.n{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prose .side>.scroll{margin-top:0}@media(max-width:1099px){.side>p+p{margin-top:12px}}#d4Tb small{white-space:nowrap}h2+ul.df,.prose h2+ul.df{border-top:0;margin-top:-8px}
+.top3{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 36px;margin:0 0 26px}.top3>div{border-top:2px solid var(--rule);padding-top:8px}.top3>.on{border-color:var(--navy)}
+.prose .top3 p{margin:0;font-size:15px;line-height:1.5}.top3 b{font-size:17px;color:var(--navy);margin:0 2px}.prose .top3 .big{font-size:20px;line-height:1.7;color:var(--mut)}.prose .top3 .on .big{font-size:32px;line-height:1.35;font-weight:800;color:var(--navy);display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}.nb1{white-space:nowrap}.prose .top3.many .on .big{display:block;font-size:22px;line-height:1.6}.top3.many .big>span:last-child{margin-left:10px;white-space:nowrap}.top3 .lvl{font-size:16px;line-height:1.7}
+#risk .feq{margin:0 0 18px;border:solid var(--line);border-width:1px 0;padding:10px 0;grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr}#risk .feq>div{border:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-content:start}
+#risk .feq b{background:none;color:var(--navy);padding:0;line-height:28px}#risk .feq p{grid-area:2/1/3/-1;margin:0;font-size:14px;line-height:1.55;color:var(--mut)}#risk .feq button{margin:0;min-height:28px;font-size:14px;font-weight:400;justify-self:start}
+@media(max-width:900px){#risk .feq{grid-template-columns:18px minmax(0,1fr);gap:6px 8px}#risk .feq>div{grid-column:2}#risk .feq>i{grid-column:1;align-self:start;line-height:28px}}
+@media(min-width:900px){.top3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#rkRes td{padding-top:2px;padding-bottom:2px}#rkWhy>p{margin:0;max-width:none}#rkWhy section{padding-top:4px}.wy{border-top:1px solid var(--line);padding:8px 0;font-size:14px}.wy b{color:var(--navy);font-size:14px}.prose .wy p{margin:0;line-height:1.65;font-size:15px}
+@media(min-width:1000px){#rkWhy{grid-template-rows:auto auto auto auto auto auto}#rkWhy>section{display:grid;grid-row:span 5;grid-template-rows:subgrid;align-content:start;row-gap:0;margin-top:12px}.wy{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:0 12px}.wy b{line-height:25px}#rkWhy .rkeq{padding:2px 0 12px}.nr .wy{grid-template-columns:minmax(0,1fr);border:0}#rkWhy:has(>.nr){grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,3fr)}}
+.ex.two{display:grid;gap:12px 48px}.prose .ex.two p{margin:0}.rk3 p{border-top:1px solid var(--rule);padding-top:8px;font-size:15px}
+@media(min-width:1000px){.ex.two{grid-template-columns:repeat(2,minmax(0,1fr))}#risk .rk3{grid-template-columns:minmax(0,6fr) minmax(0,6fr) minmax(0,3fr);margin-bottom:28px}}
+#risk [data-rv=how] table td br{display:none}#risk [data-rv=how] table td .lvl+br+small{margin-left:14px;color:var(--mut)}
+.prose ul.nl{list-style:none;padding:0;margin:14px 0 0;columns:2 460px;column-gap:48px}.prose .nl li{max-width:none;break-inside:avoid;border-top:1px solid var(--line);padding:10px 0 14px;font-size:15px;line-height:1.7}.nl li b{display:block;font-size:16px;color:var(--navy)}
+@media(min-width:1100px){#tyBox:has(.tyl){display:grid;grid-template-columns:minmax(0,clamp(560px,50% - 18px,900px)) minmax(0,1fr);gap:0 36px}#tyBox:has(.tyl)>.mps{grid-area:1/1}#tyBox:has(.tyl)>h3{grid-area:1/2;margin:0 0 10px;align-self:center}#tyBox:has(.tyl)>.scroll{grid-area:2/1;margin:0}#tyBox>.scroll.tyl{grid-area:2/2;height:0;min-height:100%;max-height:none}#tyBox:has(.tyl)>.note{grid-area:3/1}#tyBox>.tyl+.note{grid-area:3/2}}
+.tyl thead th,.cfs thead th{position:sticky;top:0;z-index:1}:is(#tyT,#cfdT) button{min-height:28px}
+.tri1{margin:18px 0 0;display:flex;flex-direction:column}.tri1 figcaption{color:var(--navy);margin-bottom:6px}.tri1 svg{display:block;width:100%;height:260px;background:var(--sea)}.tri1 .is{cursor:default}.tri1 .hit{display:none}.tri1 .is .nm{font-size:34px;stroke-width:7px}.tri1 .twl{font-size:28px}
+@media(min-width:1300px){.rkpg>div:last-child>.scroll{flex:none}.rkpg>div:last-child:not(:has(.tri1))>.scroll{flex:1}.rkpg>div:last-child:has(.tri1) table{height:auto}.tri1{flex:1}.tri1>div:not(.mpl){flex:1;min-height:230px;position:relative}.tri1 svg{position:absolute;inset:0;height:100%}}
+.rkPd td,.rkPr td{padding-top:5px;padding-bottom:5px}#rkDir{margin-top:36px}#rkDir td.l:nth-child(2){white-space:nowrap}
+@media(min-width:1000px){#rkFin{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 48px}#rkFin>:last-child{grid-area:1/2/3/3}#rkFin :is(p,ul){margin:0}#rkFin ul{margin-top:8px}}
+#gapMx td.g2,#gapMx td.g1{background:none;font-weight:400}.gk{display:inline-block;padding:0 8px;margin-left:-8px}.g2>.gk{background:light-dark(#f2c4c4,#6a2429);font-weight:700}.g1>.gk{background:light-dark(#fbe3e3,#46222a)}#gapMx td small{color:var(--mut)}#gapMx td{padding-top:6px;padding-bottom:6px}#gapMx td:nth-child(6) br{display:none}#gapMx td:nth-child(6) small{margin-left:8px}
+.bz{fill:light-dark(#fbeaea,#3d1d22)}#bdBox svg{min-width:480px}
+@media(min-width:1000px){#bdBox .bdg{grid-template-rows:repeat(5,auto)}#bdBox section{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0}#bdBox section>.note:nth-child(2){align-self:end}}
+#rows{gap:0}#rows .row{border-bottom:1px solid var(--line);min-height:32px}#rows .track{height:14px;min-height:0}#rows .fill{bottom:0}#rows .line80{top:-9px;bottom:-9px}#rows .sc{font-size:17px;color:var(--navy)}
+#t1 .pcol .wts{grid-template-columns:minmax(0,1fr);gap:0}#wts .wt{display:grid;grid-template-columns:12em minmax(0,1fr) 4em;gap:10px;align-items:center;min-height:30px;border-bottom:1px solid var(--line)}#wts .wt span{font-size:15px;color:var(--ink)}#wts .wt b{grid-area:1/3;font-size:16px;text-align:right}#wts .wt .bar{grid-area:1/2;height:10px;margin:0}
+.tyc{display:flex;flex-direction:column}.tyc h3{font-size:18px}.tyc dl{border-top:1px solid var(--line);padding-top:8px;align-items:baseline}.tyc dd:nth-of-type(2) b{font-size:24px;color:var(--navy);line-height:1.2}
+#reqtbl tr:has(td:first-child b) td{border-top:1px solid var(--rule)}#reqtbl tr:has(+tr>td:first-child:empty) td:first-child{border-bottom-color:transparent}
+#risk table:not(.rkPd) td.l:nth-child(-n+2)>b:only-child,#risk td:not(.l),#cfd td,.tyl td{white-space:nowrap}
+#pmat td:last-child{white-space:nowrap}
+@media(max-width:799px){.df b{margin-right:.4em}.rkPr td.l:last-child,#rkSum td.l:last-child{min-width:22em}#rkSum td.l{min-width:8em}}
+@media(max-width:700px){.one .is .nm{font-size:30px;transform:translateY(4px)}.one .is .vl{font-size:25px;transform:translateY(12px)}}
+@media(min-width:1100px) and (max-width:1299px){.pair.al:not(:has(>.mpm[hidden])){grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:28px}}
+@media(min-width:800px) and (max-width:1299px){.rkpg>div:last-child:has(.tri1){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 28px}.rkpg>div:last-child>h3{grid-column:1/-1}.tri1{margin:0}.tri1 svg{height:240px}}
+.mnw{font-size:14px;line-height:1.6;color:var(--mut);margin-top:10px}.mnw b{color:var(--ink)}.mnw>div{display:grid;grid-template-columns:3.2em minmax(0,1fr);padding:3px 0;border-top:1px solid var(--line)}
+#mnBox .rkn,#mnBox .rks{align-content:end;max-width:100%}#mnBox div.rkn b{min-height:40px;display:flex;align-items:center;font-size:16px}#mnBox fieldset{margin-bottom:16px}#mnBox .rkf{border:0}#mnBox fieldset:has(.mnw>div){grid-column:1/-1}#t10 #mnOv td{white-space:nowrap}
+#mnOv :is(th,td){padding:4px 7px}#mnOv thead th{position:sticky;top:0;z-index:1;padding-block:7px}.mnSc{scrollbar-width:thin;scrollbar-color:var(--rule) transparent;border-bottom:1px solid var(--rule)}
+@media(max-width:1179px){.mnSc{max-height:380px;overflow:auto}}@media(min-width:1180px){[data-iv=set] .rkside{display:flex;flex-direction:column;overflow:hidden}[data-iv=set] .rkside>*{flex:none}[data-iv=set] .rkside>.mnSc{flex:0 1 auto;min-height:0;overflow:auto}}
+.adjn{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;margin:0;font-size:15px}.adjn button{background:none;border:0;padding:0;min-height:32px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.adjn button:hover{color:var(--blue)}
+#isoPn{font-weight:700;margin:0 0 14px}#isoPn:empty{display:none}
+:root{--need:light-dark(#dfe8f7,#1d2c5c);--have:light-dark(#dcf0ec,#123f43);--haveh:light-dark(#0b6b63,#1a5f5b)}
+#rtbl td:nth-child(n+4):nth-child(-n+6),#reqtbl td:nth-child(3){background:var(--need)}
+#rtbl td:nth-child(7),#rtbl td:nth-child(8),#reqtbl td:nth-child(4){background:var(--have)}
+#rtbl th:nth-child(7),#rtbl th:nth-child(8),#reqtbl th:nth-child(4){background:var(--haveh)}
+#rtbl td.off:nth-child(n+4):nth-child(-n+8){opacity:1}#rtbl td.off:nth-child(n+4):nth-child(-n+8) input{opacity:.45}
+#vchip b{font-weight:700}#vchip.chg{background:var(--g5);border-color:var(--g5);color:var(--gi)}
+#t8 .vt{width:100%}#t8 .vt td{vertical-align:middle}#t8 .vt .act{display:flex;flex-wrap:wrap;gap:6px}#t8 .vt button{min-height:36px;padding:0 12px;font-size:14px}#t8 .vt tr.sel td{background:var(--tint)}
+#t8 .vt small{color:var(--mut)}#t8 .vst{font-size:17px;margin:0 0 10px}#t8 .sure{background:var(--red);border-color:var(--red);color:var(--bg);font-weight:700}#copied:not(:empty){font-weight:700}
+@media(max-width:600px){#t8 .vt th:nth-child(2),#t8 .vt td:nth-child(2){display:none}}
+#rkWhy .lk5{grid-column:1/-1;border-top:2px solid var(--navy);margin-top:14px;padding-top:4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 32px}.lk5>h4{grid-column:1/-1}.lk5 h4 small{font-weight:400;color:var(--mut);font-size:13px}
+.lk5 h5{display:flex;justify-content:space-between;gap:8px;margin:10px 0 0;font-size:15px;color:var(--navy)}.lk5 h5 b{white-space:nowrap}.prose .lk5 p{margin:4px 0;font-size:15px}.prose .lk5 p.note{font-size:13px;margin:2px 0}.prose .lk5 ul{margin:4px 0 8px;padding-left:1.15em}.prose .lk5 li{margin:0 0 5px;font-size:15px;line-height:1.55}
+@media(min-width:880px) and (max-width:1299px){.lk5>section:first-of-type{grid-row:span 2}}@media(min-width:1300px){#rkWhy .lk5{grid-template-columns:repeat(6,minmax(0,1fr))}.lk5>section:first-of-type{grid-column:span 2}.lk5>section:first-of-type ul{columns:2;column-gap:28px}.lk5 li{break-inside:avoid}}
+.dzh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;margin:26px 0 16px}.dzh .rknav{order:-1}.dzh h2{margin:0;border:0;padding:0}.dzh .rknav{margin:0;padding:0;border:0}.dzh .rknav>button{min-width:104px}
+#rkRes td.cur{background-color:var(--tint)}#rkRes tr.sel td.cur{background-color:var(--pale)}#rkRes td:last-child{color:var(--mut)}
+.kpis{gap:0 28px}.kpis[hidden]{display:none}.kpis>section{margin:0;padding-left:16px;border-left:1px solid rgb(255 255 255/.28)}.kpis h2{margin:0;padding:0;border:0;background:none;font-size:13px;font-weight:700;line-height:1.4;color:var(--on)}.kpis h2::before{display:none}.kpis h2 small{display:inline;color:inherit!important;font-weight:400;font-size:12px;margin-left:8px;opacity:.82}
+.kpis section>div{display:flex;gap:0 20px}.kpi,.kpi:first-child,.kpi:last-child{padding:0;border:0}.kpi b{font-size:20px;line-height:1.25;white-space:nowrap}.kpi b i{font-style:normal;font-size:14px;font-weight:700;margin-right:6px}.kpi b em{font-style:normal}.kpi b em.hi{color:var(--g5)}.kpi span{font-size:12px;line-height:1.35;white-space:nowrap}header p{max-width:46em}
+@media(max-width:600px){.kpis{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:6px}.kpis>section{padding:6px 0 0;border:0;border-top:1px solid rgb(255 255 255/.28)}.kpis section>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}.kpi b{font-size:18px}}
+.rkgp{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--line);padding:2px 0 8px}.rkbox .rkgp+.rkgp{margin-top:6px}.rkgp:first-of-type{border-top:0}.rkbox .vwt{width:100%;table-layout:fixed}.rkbox .vwt th:nth-child(2){width:96px}.rkbox .vwt th:nth-child(3){width:88px}.rkbox .vwt :is(td,th,label,span,small,summary){white-space:normal;overflow-wrap:anywhere}.rkbox .vwt td input[type=number]{width:72px;min-width:0}.rkgp>h4{margin:10px 0 0;font-size:14px;color:var(--mut);font-weight:700}
+.rkgp .rkd>summary em{font-style:normal;font-weight:400;font-size:14px;color:var(--ink);margin-left:auto;padding-left:14px;text-align:right}.rkgp .rkd>summary{display:flex;align-items:baseline;gap:0 4px}.rkgp .rkd>summary::before{content:"▸";width:1.1em;flex:none;color:var(--navy)}.rkgp .rkd[open]>summary::before{content:"▾"}.rkgp .rkd>summary::-webkit-details-marker{display:none}.rkgp .rkd:first-child{border-top:0}
+@media(min-width:760px){.rkgp{grid-template-columns:84px minmax(0,1fr);gap:0 16px}}@media(max-width:600px){.rkgp .rkd>summary{flex-wrap:wrap}.rkgp .rkd>summary small{margin-left:4px}}
+#glD>summary h3{display:inline-flex;margin:0;padding:0;background:none;font-size:17px}#glD>summary h3::before{display:none}#glD{border-bottom:1px solid var(--rule)}.cpd .lo{background:var(--g2);padding:0 4px}
+.cpd{display:grid;grid-template-columns:minmax(0,1fr);gap:0 40px;margin:14px 0 20px}.cpd section{margin:0;border-top:1px solid var(--rule);padding:12px 0 14px}.cpd section:first-child,.cpd section:nth-child(1){grid-column:1/-1}:is(.cpd,.cpq) h3{margin:0 0 6px}:is(.cpd,.cpq) h3 small{font-weight:400;font-size:14px;color:var(--mut);margin-left:10px}
+:is(.cpd,.cpq) ul{margin:0;padding-left:20px}:is(.cpd,.cpq) li{margin:0 0 8px;line-height:1.65}.cpd li.g{color:var(--mut);font-size:14px}.cpd .ef{display:inline-block;margin-left:8px;font-weight:700;color:var(--navy);white-space:nowrap}
+.cpq{margin:0 0 30px}.cpq+.cpq{margin-top:0}.cpq h3{border-bottom:1px solid var(--rule);padding-bottom:6px;margin-bottom:10px}.cpq li p{margin:0}.cpq .qn{color:var(--navy)}.cpq .scroll{margin-top:12px}.cpt td,.cpt th{white-space:nowrap}.cpt td.l{white-space:normal;min-width:15em}
+@media(min-width:1000px){.cpd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hbn{display:inline-block;font-weight:400;color:var(--mut);line-height:1.35;white-space:nowrap}
+@media(min-width:1000px){.cpd section:first-child>ul{columns:2;column-gap:40px}.cpd section:first-child>ul>li{break-inside:avoid}}
+.cpl{margin:8px 0 16px;padding-left:20px;font-size:16px}.cpl li{margin:0 0 4px;line-height:1.6}.cpg td,.cpg th{white-space:nowrap}.cpg td small{color:var(--mut);margin-left:4px}.cpd ul.vs{list-style:none;padding:0;margin:2px 0 4px;font-size:15px}.cpd ul.vs li{margin:0;display:block;line-height:1.6}.cpd ul.vs li>b:first-child{display:inline-block;margin-right:10px;color:var(--mut);font-weight:600}.cpd ul.vs .ef{font-size:14px}
+.cpd .ef.up{color:var(--blue)}.cpd .hi1{background:var(--tint);padding:0 4px}#cpI h3.cph{margin:26px 0 0;font-size:18px}#cpI h3.cph+.cpd{margin-top:8px}.cpl li{margin-bottom:10px}
+#setScore,#setD2,#rkAdj,#t8,#vchip{display:none!important}
 </style>
 </head>
-<body>
-<header class="band">
+<body><header class="band">
   <div class="ttl">
   <h1>離島通訊韌性分數</h1>
-  <p>本頁採用正式參數（v1228-3），不能調整。評估 12 個離島的災害通訊風險：災害有多強（危害性）、通訊設施有多容易受影響（脆弱性）、影響多少人（暴露性），以及應優先補強的地方。</p>
+  <p>本頁採用正式參數（v1229-4），不能調整。評估 12 個離島的災害通訊風險：災害有多強（危害性）、通訊設施有多容易受影響（脆弱性）、影響多少人（暴露性），以及應優先補強的地方。</p>
   </div>
   <div class="kpis">
-    <div class="kpi"><b id="k80">–</b><span>島韌性分數達 80 分</span></div>
-    <div class="kpi"><b id="kmin">–</b><span>韌性分數最低</span></div>
-    <div class="kpi"><b id="kmax">–</b><span>韌性分數最高</span></div>
+    <section aria-labelledby="kpT1"><h2 id="kpT1">離島韌性分數（脆弱性）<small>越低越脆弱</small></h2><div id="kpS"></div></section>
+    <section aria-labelledby="kpT2"><h2 id="kpT2">離島風險分級<small>12 島中各等級的島數</small></h2><div id="kpR"></div></section>
   </div>
+  <div class="hbt"><button id="vchip" type="button" class="anon" data-go="t8"></button></div>
 </header>
 <nav class="tabs" id="nav1" aria-label="地區"></nav>
 <nav class="nv2" id="nav2" aria-label="評估項目"></nav>
@@ -169,7 +395,7 @@ table.fit{width:100%}.pcol>.scroll:has(>.fit){flex:1}.cal th.gs{border-left:2px 
     <h2><span class="nd">六</span>個構面的權重<small>權重越高，對總分的影響越大；以 D-CRITIC 方法依 12 島的得分算出</small></h2>
     <div class="wts" id="wts"></div>
     </div>
-    </div>
+    <div class="mpm one" hidden></div></div>
   </section>
   <details class="pset" id="setScore"><summary>調整計分參數</summary><div class="psb"><div class="pst" data-pst="score" role="status"></div><div><p class="note" style="margin-top:0">設定各題達到不同程度時的分數（0～1 分）。<span class="nd">六</span>個構面的權重由 D-CRITIC 方法自動計算，不能手動調整。</p><div class="setc"><div class="d2box">  <h3>D1 網路基礎設施</h3>
   <div class="ctl"><label for="p14">1-4 只有 1 座關鍵機房時的分數</label><input type="range" id="p14" min="0.5" max="1" step="0.05"><input type="number" id="p14_n" min="0.5" max="1" step="0.05"></div>
@@ -212,36 +438,40 @@ table.fit{width:100%}.pcol>.scroll:has(>.fit){flex:1}.cal th.gs{border-left:2px 
 <div class="panel band" id="t2" hidden>
   <h2>D2 聯外線路<small>各島的需求條數與現有條數</small></h2>
   <p>離島要靠<b>海纜</b>（鋪在海底的通訊纜線）或<b>微波</b>（以無線電波傳送）對外連線，每一條聯外線路在問卷中稱為一條「路由」。比較每座島在各方向的需求條數與現有條數，即可算出 D2 聯外通訊的分數。方向分三種：「對臺灣」是連到臺灣本島，「對同縣」是連到同縣市的其他離島，「對他縣」是連到其他離島縣市。</p>
-  <section style="margin-top:30px"><h2>各島聯外線路的需求與現況<small>只列計分的方向</small></h2>
-  <div class="scroll"><table id="reqtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th class="l">需求</th><th class="l">現況</th><th class="l">轉接</th><th class="l">是否達到需求</th><th>計入轉接後<br>方向分數</th><th>方向權重</th><th>占全島 D2<br>分數的比重</th></tr></thead><tbody></tbody></table></div>
-  <p class="note">「海纜與微波合計」表示不限種類，兩者條數相加達到需求即可。須經其他島轉接的方向，分數會再乘上樞紐島對臺灣的分數。</p></section>
+  <section><h2>各島聯外線路的需求與現況<small>只列計分的方向</small></h2>
+  <div class="scroll"><table id="reqtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th class="l">需求</th><th class="l">現況</th><th class="l">轉接</th><th class="l">是否達到需求</th><th class="cpc">線路條數<br>得分</th><th class="cpc">計入容量後<br>微波得分</th><th>計入轉接後<br>方向分數</th><th>方向權重</th><th>占全島 D2<br>分數的比重</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">「海纜與微波合計」表示不限種類，兩者條數相加達到需求即可。須經其他島轉接的方向，分數會再乘上樞紐島<span class="hbT"></span>。<span id="reqN"></span></p></section>
   <details class="pset" id="setD2"><summary>調整聯外線路需求與給分方式</summary><div class="psb"><div class="pst" data-pst="d2" role="status"></div><div>  <div class="d2top">
   <div class="d2box"><h3>各方向的權重</h3>
   <div class="ctl"><label for="wTW">對臺灣的權重</label><input type="range" id="wTW" min="0" max="1" step="0.05"><input type="number" id="wTW_n" min="0" max="1" step="0.05"></div>
   <div class="ctl"><label for="wSame" id="lSame">對同縣的權重</label><input type="range" id="wSame" min="0" max="1" step="0.05"><input type="number" id="wSame_n" min="0" max="1" step="0.05"></div>
   <div class="ctl"><label for="wOther" id="lOther">對他縣的權重</label><input type="range" id="wOther" min="0" max="1" step="0.05"><input type="number" id="wOther_n" min="0" max="1" step="0.05"></div>
+  <label class="chk"><input type="checkbox" id="hubAll">轉接島乘上樞紐島對外整體的分數（對臺灣與對他縣合併；不勾選時只看對臺灣）</label>
   <p class="note">全島的 D2 分數是各方向分數的加權平均：把每個方向的分數乘上權重後相加，再除以權重合計。只有一個計分方向的島，不受權重影響。</p></div>
   <div class="d2box"><h3>條數不足時的分數</h3>
   <div class="ctl"><label for="pEither">海纜、微波各需要 1 條，但只有其中一種時的分數</label><input type="range" id="pEither" min="0" max="1" step="0.05"><input type="number" id="pEither_n" min="0" max="1" step="0.05"><small>兩種都有＝1，都沒有＝0。</small></div>
   <div class="ctl"><label for="partial">同一種線路需要 2 條以上，但只有 1 條時的分數</label><input type="range" id="partial" min="0" max="1" step="0.05"><input type="number" id="partial_n" min="0" max="1" step="0.05"><small>例如需要微波 2 條、現有 1 條。</small></div>
+  </div>
+  <div class="d2box"><h3>對臺灣的微波容量</h3>
+  <p class="note" style="margin-top:0">微波容量不足的島，對臺灣的微波得分會依可承接的程度降低；容量屬敏感資訊，不公開數值，也不能調整。</p>
   <button id="rreset" type="button" style="margin-top:8px">把 D2 設定還原成所選的參數版本</button></div>
   </div>
   <h2>各島各方向的需求與現況</h2>
-  <p class="note" style="margin-top:0">每一列是一座島的一個方向，只有勾選「計分」的方向才計分。現有條數達到需求得 1 分；同一種線路需要 2 條以上但只有 1 條，得 <span id="ptxt"></span> 分；海纜、微波各需要 1 條但只有其中一種，得 <span id="petxt"></span> 分；一條都沒有得 0 分。需求填 0 表示不評估這一項。須經樞紐島轉接才能連到臺灣的方向，分數會再乘上樞紐島對臺灣的分數；有兩個樞紐島時，只要其中一島能連到臺灣即可。</p>
-  <div class="scroll rt"><table id="rtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th>計分</th><th>海纜需求</th><th>微波需求</th><th>合計需求<br><small>不分海纜或微波</small></th><th>現有海纜</th><th>現有微波</th><th class="l">轉接樞紐島</th><th>方向分數</th><th>樞紐島<br>對臺灣分數</th><th>計入轉接後<br>方向分數</th><th>方向權重</th><th>全島<br>D2 分數</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:0">每一列是一座島的一個方向，只有勾選「計分」的方向才計分。現有條數達到需求得 1 分；同一種線路需要 2 條以上但只有 1 條，得 <span id="ptxt"></span> 分；海纜、微波各需要 1 條但只有其中一種，得 <span id="petxt"></span> 分；一條都沒有得 0 分。需求填 0 表示不評估這一項。須經樞紐島轉接才能連到臺灣的方向，分數會再乘上樞紐島<span class="hbT"></span>；有兩個樞紐島時，只要其中一島能連到臺灣即可。</p>
+  <div class="scroll rt"><table id="rtbl"><thead><tr><th class="l">島</th><th class="l">方向</th><th>計分</th><th>海纜需求</th><th>微波需求</th><th>合計需求<br><small>不分海纜或微波</small></th><th>現有海纜</th><th>現有微波</th><th class="l">轉接樞紐島</th><th class="cpc">線路條數<br>得分</th><th class="cpc">計入容量後<br>微波得分</th><th>方向分數</th><th>樞紐島<br><span id="hbH">對臺灣分數</span></th><th>計入轉接後<br>方向分數</th><th>方向權重</th><th>全島<br>D2 分數</th></tr></thead><tbody></tbody></table></div>
 </div></div></details>
 </div>
 
 <div class="panel band" id="t3" hidden>
-  <h2>各島失分原因<small>選擇一座島，查看與滿分的差距及失分題目</small></h2>
+  <h2>各島失分原因<small>選擇一座島，查看與滿分的差距，以及各題失去幾分</small></h2>
   <p class="note" style="margin-top:0">題目依失分由多到少排列，全部加起來等於 100 減總分。每一題的失分＝100 × 構面權重 × 該題在構面中的比重 × (1 − 該題得分)。失分依目前的權重估算；某一題補強後，權重也會重新計算，實際增加的分數可能不同。</p>
   <div class="isl" id="islbtn"></div>
-  <div class="pair"><div class="pcol">
+  <div class="pair"><div class="mpm one" hidden></div><div class="pcol">
   <div class="sum" id="gsum"></div>
   <h3 style="margin-top:4px">各構面的失分</h3><div class="gdim" id="gdim"></div>
   <div class="mps"><button type="button" id="polBtn" aria-pressed="false">顯示推動方向</button></div>
   <div id="gpol"></div></div></div>
-  <h2 style="margin-top:26px">失分題目<small>依失分由多到少排列</small></h2>
+  <h2 style="margin-top:26px">未達滿分的題目</h2>
   <div id="glist"></div>
 </div>
 
@@ -264,37 +494,39 @@ table.fit{width:100%}.pcol>.scroll:has(>.fit){flex:1}.cal th.gs{border-left:2px 
   <label class="chk"><input type="checkbox" class="exc" id="exc6">不計入 12 島共通的兩項缺口：1-3 雲端核網、3-4 可攜式衛星終端</label>
   <p class="note" style="margin-top:0">將「各島失分原因」的每一題歸入最相關的一個推動方向，再加總 12 島的失分。失分越多，表示這個方向的改善空間越大。失分依目前的權重估算；題目與方向的對應是初步歸類。題目內容見「問卷題目與得分」。「補強後的作用」依主要、替代、應變、緊急四層備援（PACE）的概念說明。</p>
   <div class="scroll"><table id="ptbl"><thead><tr><th class="l">推動方向</th><th class="l">補強後的作用</th><th class="l">對應的問卷題目</th><th>12 島合計失分</th><th>以此方向失分<br>最多的島數</th><th class="l">失分最多的島</th></tr></thead><tbody></tbody></table></div>
-  <section style="margin-top:30px"><h2>各島在各推動方向失去的分數</h2>
-  <div class="pair wideR"><div class="pcol"><div class="scroll"><table id="pmat"><thead></thead><tbody></tbody></table></div></div></div>
+  <section><h2>各島在各推動方向失去的分數</h2>
+  <div class="pair wideR al"><div class="mpm one" hidden></div><div class="pcol"><div class="scroll"><table id="pmat"><thead></thead><tbody></tbody></table></div></div></div>
   <p class="note">紅字為單一方向失分 3 分以上。方向 4「關鍵地點通訊韌性強化」在問卷中沒有直接對應的題目<span class="d4x" hidden>，方向 7 對應的 D4 不計入韌性分數</span>，因此不列；不列不代表沒有缺口。</p></section>
 </div>
 
 <div class="panel band" id="t8" hidden>
   <h2>版本儲存<small>計分參數、聯外線路需求與災害風險的設定，會一併存入同一個版本</small></h2>
-  <div class="setb">
-    <div class="setr"><label class="setl"><span>使用的版本</span><select id="ver"></select></label>
-    <button id="vundo" type="button">放棄調整</button><button id="vprev" type="button" hidden>取回上次未儲存的調整</button></div>
-    <p id="vstate" role="status"></p>
-    <div class="setr"><label class="setl"><span>將目前的設定儲存為新版本</span><input id="vname" type="text" maxlength="60" placeholder="輸入版本名稱，例如 v1224-1"></label>
-    <button id="vsave" type="button">儲存於此瀏覽器</button></div>
+  <p class="note" id="vhow" style="margin-top:0"></p>
+  <div class="c2 ver"><div class="setb">
+    <p id="vstate" class="vst" role="status"></p>
+    <div class="setr"><button id="vupd" type="button" hidden></button><button id="vundo" type="button">放棄調整</button></div>
+    <div class="setr" style="margin-top:14px"><label class="setl"><span>將目前的設定存成新版本</span><input id="vname" type="text" maxlength="60" placeholder="輸入版本名稱，例如 v1229-1"></label>
+    <button id="vsave" type="button">儲存</button></div>
     <p id="copied" role="status"></p>
-    <details><summary>其他：複製、匯出、匯入、刪除版本</summary><div class="setr" style="margin:8px 0"><button id="copy" type="button">複製設定</button><button id="vtxt" type="button">匯出 txt</button><button id="vdel" type="button">刪除目前選取的版本</button></div>
-    <textarea id="vin" rows="3" aria-label="要匯入的設定" placeholder="貼上「複製設定」得到的文字"></textarea><button id="vimp" type="button">匯入並套用</button></details>
   </div>
-  <h2>各頁設定的狀態</h2>
-  <div class="scroll"><table id="verT" style="max-width:860px"><thead><tr><th class="l">設定</th><th class="l">調整位置</th><th class="l">與所選版本比較</th><th class="l"></th></tr></thead><tbody></tbody></table></div>
-  <p class="note">在各頁調整後，所有分頁會立即依新設定更新；確認後，再到本頁一次存成新版本，三項設定會一併儲存。</p>
+  <div><h2>各頁設定的狀態</h2>
+  <div class="scroll"><table id="verT"><thead><tr><th class="l">設定</th><th class="l">調整位置</th><th class="l">與使用中的版本比較</th><th class="l"></th></tr></thead><tbody></tbody></table></div></div></div>
+  <h2>已儲存的版本</h2>
+  <div class="scroll"><table id="vlist" class="vt"><thead><tr><th class="l">版本</th><th class="l">儲存時間</th><th class="l">狀態</th><th class="l">操作</th></tr></thead><tbody></tbody></table></div>
+  <details id="vold"><summary>較早的版本</summary><div class="scroll"><table id="vlist2" class="vt"><thead><tr><th class="l">版本</th><th class="l">儲存時間</th><th class="l">狀態</th><th class="l">操作</th></tr></thead><tbody></tbody></table></div></details>
+  <details><summary>複製、匯出、匯入設定</summary><div class="setr" style="margin:8px 0"><button id="copy" type="button">複製設定</button><button id="vtxt" type="button">匯出 txt</button></div>
+  <textarea id="vin" rows="3" aria-label="要匯入的設定" placeholder="貼上「複製設定」得到的文字"></textarea><button id="vimp" type="button">匯入並套用</button></details>
 </div>
 
 <div class="panel band" id="t7" hidden>
   <div id="risk" class="prose"></div>
-  <div id="rkAdj" hidden><div class="pst" data-pst="risk" role="status"></div><div class="rkset">
+  <div id="rkAdj" hidden><p class="adjn">這一頁調整離島的災害風險。韌性分數的計分參數與聯外線路需求，在各自的頁面調整：<button type="button" data-go="t1" data-k="score">計分參數</button> <button type="button" data-go="t2" data-k="d2">聯外線路需求</button></p><div class="pst" data-pst="risk" role="status"></div><div class="rkset">
   <div class="rkside"><h2>各島結果<small>調整後立即更新</small></h2><div class="rktry" id="rkTry"></div><div class="scroll" id="rkOv"></div><p class="note" id="rkOvN"></p></div>
   <div class="rksec"><div id="rkSet"></div></div></div></div>
 </div>
 <script>
 const LOCKED=true;
-const OFFICIAL={"name": "v1228-3", "cfg": {"d3w": 0.8, "d4s": 0.6, "d4v": false, "d64T": 3, "d6at": 0.8, "d6low": 0.8, "ex65": true, "hsbf": 0.6, "mm64": true, "p110": 0.8, "p111a": 0.6, "p111b": 0.8, "p116a": 0.8, "p116b": 0.7, "p116c": 0.6, "p14": 0.6, "p16": 0.8, "p19a": 0.6, "p19b": 0.9, "pEither": 0.6, "partial": 0.6, "wOther": 0.6, "wSame": 0.6, "wTW": 1}, "rules": [["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", true, 1, 1, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 0, 2, 0, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 0, 2, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", true, 1, 1, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 0, 2, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 0, 0, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 0, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 0, 2, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 0, 2, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 0, 0, 2, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 0, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]], "risk": {"v": 9, "ew": 20, "vw": {"ty": null, "eq": null, "ca": null}, "weak": {"ty": [10, 15], "eq": [10, 15], "ca": [10, 15]}, "ex": {"ty": [], "eq": [], "ca": []}, "dims": {"ty": [1, 1, 1, 0, 1, 1], "eq": [1, 1, 1, 0, 1, 1], "ca": [1, 1, 1, 0, 1, 1]}, "cut": {"vty": [95, 90, 85, 80], "veq": [95, 90, 85, 80], "vca": [95, 90, 85, 80]}, "risk": {"ty": [6, 12], "eq": [6, 12], "ca": [6, 12]}}};
+const OFFICIAL={"name": "v1229-4", "cfg": {"d3w": 0.8, "d4s": 0.6, "d4v": false, "d64T": 3, "d6at": 0.8, "d6low": 0.8, "ex65": true, "hsbf": 0.6, "hubAll": true, "mm64": true, "p110": 0.8, "p111a": 0.6, "p111b": 0.8, "p116a": 0.8, "p116b": 0.7, "p116c": 0.6, "p14": 0.6, "p16": 0.8, "p19a": 0.6, "p19b": 0.9, "pEither": 0.6, "partial": 0.6, "wOther": 0.6, "wSame": 0.6, "wTW": 1}, "rules": [["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 2, 0, 2, "無"], ["Ａ", "對他縣", true, 1, 1, 0, 2, 2, "無"], ["Ｈ", "對臺灣", false, 0, 0, 0, 0, 1, "無"], ["Ｈ", "對同縣", true, 0, 0, 2, 0, 2, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 0, 2, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 1, 1, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", true, 1, 1, 0, 2, 5, "Ａ"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 0, 2, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 1, 1, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 0, 2, 1, "無"], ["Ｊ", "對臺灣", false, 0, 0, 2, 0, 1, "無"], ["Ｊ", "對同縣", true, 2, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", false, 1, 1, 0, 0, 2, "無"], ["Ｌ", "對同縣", true, 2, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 1, 1, 0, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 2, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]], "risk": {"v": 9, "ew": 20, "vw": {"ty": null, "eq": null, "ca": null}, "weak": {"ty": [10, 15], "eq": [10, 15], "ca": [10, 15]}, "ex": {"ty": [], "eq": [], "ca": []}, "dims": {"ty": [1, 0, 1, 0, 1, 1], "eq": [1, 0, 1, 0, 1, 1], "ca": [0, 1, 1, 0, 1, 1]}, "cut": {"vty": [90, 85, 80, 75], "veq": [90, 85, 80, 75], "vca": [90, 85, 80, 75]}, "risk": {"ty": [6, 12], "eq": [6, 12], "ca": [6, 12]}}};
 const D={"isl": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ", "Ｃ", "Ｊ", "Ｌ", "Ｄ", "Ｆ", "Ｇ", "Ｅ"], "short": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ", "Ｃ", "Ｊ", "Ｌ", "Ｄ", "Ｆ", "Ｇ", "Ｅ"], "pop": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "items": {"1-1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "1-3": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "1-4": [1.0, 0.0, 0.0, 1.0, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.0], "1-6": [1.0, null, null, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, null], "1-7": [1, null, null, 1, 1, 1, 1, 1, 1, 1, 1, null], "1-9": [1.0, 1.0, 0.8, 1.0, 1.0, 0.6, 0.6, 0.6, 0.6, 1.0, 1.0, 1.0], "1-10": [1.0, 1.0, 0.5, 1.0, 1.0, 0.5, 0.5, 0.5, 0.5, 1.0, 1.0, 1.0], "1-11": [1.0, 0.66, 0.66, 1.0, 1.0, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 1.0], "1-12": [1.0, 0.66, 0.66, 1.0, 0.66, 0.0, 0.0, 0.0, 0.0, 0.66, 0.66, 1.0], "1-14": [0.0975, 0.3656, 0.0, 0.0573, 0.3847, 0.0933, 0.4574, 0.2162, 0.1989, 0.4331, 1.0, 0.0581], "1-16": [0.6633, 0.6633, 0.55, 0.6633, 0.6633, 0.6633, 0.55, 0.55, 0.6633, 0.55, 0.7733, 0.33], "1-17": [0.7767, 0.7767, 0.6633, 0.6633, 0.7767, 0.7767, 0.7767, 0.6633, 0.7767, 0.7767, 0.7767, 0.6633], "3-1": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "3-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "3-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0], "3-4": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "4-1-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-7": [0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-8": [0.8, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-9": [0.8, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-1-10": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "4-2-7": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0], "4-2-8": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0], "4-2-9": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.8, 0.8, 1.0], "4-2-10": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-1": [0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667], "5-2": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.6667, 0.6667, 1.0], "5-3": [0.6667, 0.6667, 0.6667, 1.0, 1.0, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 0.6667, 1.0], "5-4": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-5": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-6": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "5-7": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "6-1": [0.8, null, null, 0.8, null, 0.6, 0.7417, 1.0, 0.6, null, null, 1.0], "6-2": [0.825, 1.0, 1.0, 0.6667, 0.8417, 0.6, 0.7417, 1.0, 0.6, 0.7833, 1.0, 1.0], "6-3": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], "6-4": [0.4457, 1.0, 1.0, 0.3171, 0.4629, 0.2571, 0.3771, 1.0, 0.2571, 0.4114, 1.0, 1.0], "6-5": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "6-6": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]}, "dim": {"1-1": "D1", "1-2": "D1", "1-3": "D1", "1-4": "D1", "1-6": "D1", "1-7": "D1", "1-9": "D1", "1-10": "D1", "1-11": "D1", "1-12": "D1", "1-14": "D1", "1-16": "D1", "1-17": "D1", "3-1": "D3", "3-2": "D3", "3-3": "D3", "3-4": "D3", "4-1-2": "D4", "4-1-3": "D4", "4-1-4": "D4", "4-1-5": "D4", "4-1-7": "D4", "4-1-8": "D4", "4-1-9": "D4", "4-1-10": "D4", "4-2-2": "D4", "4-2-3": "D4", "4-2-4": "D4", "4-2-5": "D4", "4-2-7": "D4", "4-2-8": "D4", "4-2-9": "D4", "4-2-10": "D4", "5-1": "D5", "5-2": "D5", "5-3": "D5", "5-4": "D5", "5-5": "D5", "5-6": "D5", "5-7": "D5", "6-1": "D6", "6-2": "D6", "6-3": "D6", "6-4": "D6", "6-5": "D6", "6-6": "D6"}, "label": {"1-1": "貴公司在該島之4G以上行動網路人口涵蓋率是否達95%（頻率使用費…", "1-2": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，可否被其他實體…", "1-3": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，是否有雲端核網…", "1-4": "貴公司在該島有幾座海纜登陸站以外之關鍵基礎設施電信傳輸機房（包含…", "1-6": "若上述電信傳輸機房遭破壞導致服務中斷，可否被其他機房接手替代主要…", "1-7": "若該區規模最大或層級最高機房之主要傳輸設備受損無法修復，必須更換…", "1-9": "該區（島內）規模最大的任兩座電信傳輸機房實體骨幹鏈路數為何？", "1-10": "若該區（島內）容量最大的單一骨幹鏈路因外力發生單點中斷，仍可維持…", "1-11": "主用與備援鏈路實體分離比例為何？", "1-12": "承上題，實體分離的備援鏈路中，有多少長度比例是用不同管道、橋梁、…", "1-14": "貴公司於該島現有幾座定點式高抗災基地臺？（數量須包含政府補助建置…", "1-16": "依網路配置與需求評估，該島「全新建置」定點式高抗災基地臺（不含既…", "1-17": "綜合網路配置、通訊需求及地點條件，該島將現有一般基地臺「改建」為…", "3-1": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成衛星行動…", "3-2": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成可攜式衛…", "3-3": "極端情境下，若須於24小時內完成調度，以衛星行動基地臺車維持本區…", "3-4": "極端情境下，若須於24小時內完成調度，以可攜式衛星終端設備維持本…", "4-1-2": "固網的可歸責的重大通訊中斷事件共發生幾次？", "4-1-3": "固網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "4-1-4": "固網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何…", "4-1-5": "固網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損…", "4-1-7": "固網的不可歸責的重大通訊中斷事件共發生幾次？", "4-1-8": "固網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少…", "4-1-9": "固網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為…", "4-1-10": "固網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時…", "4-2-2": "行網的可歸責的重大通訊中斷事件共發生幾次？", "4-2-3": "行網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "4-2-4": "行網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何…", "4-2-5": "行網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損…", "4-2-7": "行網的不可歸責的重大通訊中斷事件共發生幾次？", "4-2-8": "行網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少…", "4-2-9": "行網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為…", "4-2-10": "行網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時…", "5-1": "貴公司營運持續管理計畫（Business Continuity …", "5-2": "營運持續管理計畫是否包含複合災害情境，以在最壞的情況下對應多種危…", "5-3": "該島所適用之營運持續管理計畫，是否詳細說明該島覆蓋地區與網路承載…", "5-4": "該年度期間內（2025年7月1日至2026年6月30日）發生電信…", "5-5": "該年度期間內（2025年7月1日至2026年6月30日）因事故或…", "5-6": "是否對當地社區及第一線工作人員進行有關緊急應變通信設備使用與維護…", "5-7": "在平時或應急需使用的資訊通信技術中，是否已確定緊急情況下的特殊措…", "6-1": "該島關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）…", "6-2": "該島非關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電…", "6-3": "當發生災害或通訊中斷時，該島是否具常備之可攜式發電機，或能於24…", "6-4": "在運輸中斷且無法補充燃料與電池的極端情境下，若僅維持民眾基本維生…", "6-5": "自行儲備之備用供電或油料不足時，是否有跟外部合約廠商（如中油）簽…", "6-6": "該年度期間內（2025年7月1日至2026年6月30日），該島受…"}, "op": {"1-16": [[1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.33], [0.66, 0.66, 0.33], [1.0, 0.66, 0.66], [0.66, 0.33, 0.0]], "1-17": [[1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33], [1.0, 0.66, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 1.0, 0.33], [1.0, 0.66, 0.33]]}, "hsb": [[0.11574445590839035, 0, 0], [0.2742259174311927, 0, 0], [0.0, 0, 0], [0.06822612858229775, 0, 0], [0.3709281282316442, 0, 0], [0.13996195493122623, 0, 0], [0.5145239376008607, 0, 0], [0.4865208545269583, 0, 0], [0.22379503977538606, 0, 0], [0.7795436022819886, 0, 0], [1.0, 0, 0], [0.13077659283565765, 0, 0]], "hours": {"6-1": [120.0, null, null, 120.0, null, 72.0, 106.0, 168.0, 72.0, null, null, 168.0], "6-2": [126.0, 168.0, 168.0, 88.0, 130.0, 72.0, 106.0, 168.0, 72.0, 116.0, 168.0, 168.0], "6-4": [5.2, 7.0, 7.0, 3.7, 5.4, 3.0, 4.4, 7.0, 3.0, 4.8, 7.0, 7.0]}, "rules": [["Ａ", "對臺灣", true, 2, 2, 0, 2, 2, "無"], ["Ａ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ａ", "對他縣", false, 0, 0, 0, 2, 2, "無"], ["Ｈ", "對臺灣", true, 0, 2, 0, 1, 1, "無"], ["Ｈ", "對同縣", false, 0, 2, 0, 0, 0, "Ａ"], ["Ｋ", "對臺灣", false, 0, 2, 0, 0, 0, "無"], ["Ｋ", "對同縣", true, 0, 2, 0, 0, 2, "Ａ"], ["Ｂ", "對臺灣", true, 2, 2, 0, 1, 5, "無"], ["Ｂ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｂ", "對他縣", false, 0, 0, 0, 2, 5, "無"], ["Ｉ", "對臺灣", false, 0, 0, 0, 0, 0, "無"], ["Ｉ", "對同縣", true, 0, 2, 0, 0, 2, "Ｂ"], ["Ｃ", "對臺灣", true, 1, 2, 2, 1, 1, "無"], ["Ｃ", "對同縣", true, 1, 1, 2, 2, 1, "無"], ["Ｊ", "對臺灣", true, 0, 2, 0, 0, 1, "無"], ["Ｊ", "對同縣", true, 1, 1, 0, 2, 1, "Ｃ＋Ｄ"], ["Ｌ", "對臺灣", true, 0, 2, 0, 0, 2, "無"], ["Ｌ", "對同縣", true, 1, 1, 0, 1, 1, "Ｃ＋Ｄ"], ["Ｄ", "對臺灣", true, 1, 2, 0, 1, 1, "無"], ["Ｄ", "對同縣", true, 1, 1, 0, 1, 2, "無"], ["Ｆ", "對臺灣", true, 0, 0, 2, 0, 4, "無"], ["Ｆ", "對同縣", false, 0, 0, 0, 0, 2, "無"], ["Ｇ", "對臺灣", true, 0, 0, 2, 0, 6, "無"], ["Ｇ", "對同縣", false, 0, 0, 0, 0, 4, "無"], ["Ｅ", "對臺灣", true, 0, 0, 2, 2, 4, "無"]], "cnt": {"4-1-2": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "4-1-7": [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], "4-2-2": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "4-2-7": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0]}};
 const EXT={"events": [{"date": "2016", "isl": ["Ｇ", "Ｆ"], "type": "強烈颱風"}, {"date": "2016", "isl": ["Ｈ"], "type": "豪雨／暴洪"}, {"date": "2016", "isl": ["Ｂ", "Ｉ"], "type": "強烈颱風"}, {"date": "2016", "isl": ["Ｅ"], "type": "強烈颱風"}, {"date": "2016", "isl": ["Ａ", "Ｈ", "Ｋ"], "type": "中度颱風"}, {"date": "2017", "isl": ["Ｅ"], "type": "中度颱風（雙颱）"}, {"date": "2018", "isl": ["Ｄ", "Ｃ"], "type": "強烈颱風"}, {"date": "2018", "isl": ["Ａ"], "type": "淺層地震"}, {"date": "2021", "isl": ["Ｃ", "Ｊ", "Ｌ", "Ｄ"], "type": "海纜障礙"}, {"date": "2022", "isl": ["Ｃ", "Ｊ", "Ｌ", "Ｄ"], "type": "海纜全斷"}, {"date": "2022", "isl": ["Ａ"], "type": "強震波及"}, {"date": "2023", "isl": ["Ｃ", "Ｊ", "Ｌ", "Ｄ"], "type": "海纜雙斷"}, {"date": "2023", "isl": ["Ｆ"], "type": "淺層地震"}, {"date": "2023", "isl": ["Ｂ", "Ｉ"], "type": "中度颱風"}, {"date": "2023", "isl": ["Ａ", "Ｈ", "Ｋ"], "type": "中度颱風"}, {"date": "2023", "isl": ["Ｇ", "Ｆ"], "type": "中度颱風"}, {"date": "2023", "isl": ["Ｆ"], "type": "中度颱風"}, {"date": "2024", "isl": ["Ｅ"], "type": "電網過載停電"}, {"date": "2024", "isl": ["Ａ"], "type": "中度颱風"}, {"date": "2024", "isl": ["Ｅ"], "type": "強烈颱風"}, {"date": "2024", "isl": ["Ｆ", "Ｇ", "Ｃ", "Ｄ"], "type": "強烈颱風"}, {"date": "2025", "isl": ["Ｃ", "Ｊ", "Ｌ", "Ｄ"], "type": "海纜雙斷"}, {"date": "2025", "isl": ["Ａ", "Ｈ", "Ｋ", "Ｂ", "Ｉ"], "type": "海纜全斷"}, {"date": "2025", "isl": ["Ｈ", "Ｋ", "Ｆ", "Ｂ", "Ｉ"], "type": "中度颱風＋豪雨"}, {"date": "2025", "isl": ["Ｆ", "Ｇ"], "type": "中度颱風"}, {"date": "2026", "isl": ["Ｇ", "Ｆ"], "type": "淺層地震"}, {"date": "2026", "isl": ["Ｆ", "Ｅ"], "type": "強烈颱風"}]};
 const QDATA={"1-1": {"text": "貴公司在該島之4G以上行動網路人口涵蓋率是否達95%（頻率使用費折扣標準）？", "form": "是／否", "merge": "取最佳 (只要有一家業者達到 95%，就算達到)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "1-2": {"text": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，可否被其他實體核網機房接手替代主要流量處理功能？", "form": "單選題", "merge": "取最佳 (只要有一家業者有備援核網機房，就算有)", "std": "（0、0.8、1）", "opts": "(1) 無法藉由其他機房替代、(2) 有1個備援機房可替代、(3) 有2個以上備援機房可替代", "raw": []}, "1-3": {"text": "貴公司服務該島的通訊核網機房若遭破壞導致服務中斷，是否有雲端核網可接手替代維持必要流量處理功能？", "form": "單選題", "merge": "取最佳 (只要有一家業者有雲端核網，就算有)", "std": "（0、0.8、1）", "opts": "(1)無雲端核網可替代、(2)僅部分核網功能上雲，部分替代、 (3)有雲端核網，緊急時刻可接手替代維持必要流量處理功能", "raw": []}, "1-4": {"text": "貴公司在該島有幾座海纜登陸站以外之關鍵基礎設施電信傳輸機房（包含使用同企業集團機房）？", "form": "數值", "merge": "加總 (三家在該島的機房總數)", "std": "分級(0 個=0、1 個=0.8、2 個以上=1)", "opts": "", "raw": []}, "1-6": {"text": "若上述電信傳輸機房遭破壞導致服務中斷，可否被其他機房接手替代主要流量處理功能？", "form": "單選題", "merge": "取最佳 (該島災時備援條件最好的業者)", "std": "（0、0.8、1）", "opts": "(1) 無法藉由其他機房替代、(2) 有1個備援機房可替代、(3) 有2個以上備援機房可替代", "raw": []}, "1-7": {"text": "若該區規模最大或層級最高機房之主要傳輸設備受損無法修復，必須更換時，預估恢復正常服務平均所需時間屬於下列哪一級距？", "form": "單選題", "merge": "取最差 (該島災時最長的平均恢復時間)", "std": "（1、0.75、0.5、0.25、0）", "opts": "(1) 未達4小時、(2) 4小時～未達12小時、(3) 12小時～未達48小時、(4) 48小時～未達72小時、(5) 72小時以上 此級距參考各行動網路業者之行動寬頻服務契約", "raw": []}, "1-9": {"text": "該區（島內）規模最大的任兩座電信傳輸機房實體骨幹鏈路數為何？", "form": "單選題", "merge": "取最佳", "std": "（0、0.8、0.9、1）", "opts": "(1) 該區(島內)僅一座以下電信傳輸機房、(2) 1條、(3) 2-3條、(4) 4條以上", "raw": []}, "1-10": {"text": "若該區（島內）容量最大的單一骨幹鏈路因外力發生單點中斷，仍可維持的容量比例為何？", "form": "單選題", "merge": "取最佳", "std": "（1、0.8、0）", "opts": "(1) 幾乎可完全維持不受影響、(2) 影響不超過50%、(3) 影響超過50%", "raw": []}, "1-11": {"text": "主用與備援鏈路實體分離比例為何？", "form": "單選題", "merge": "取最佳", "std": "（0、0.6、0.8、1）", "opts": "(1) 未達25%、(2) 25%～未達50%、(3) 50%～未達90%、(4) 90%以上", "raw": []}, "1-12": {"text": "承上題，實體分離的備援鏈路中，有多少長度比例是用不同管道、橋梁、隧道？", "form": "單選題", "merge": "取最佳", "std": "（0、0.6、0.8、1）", "opts": "(1) 未達25%、(2) 25%～未達50%、(3) 50%～未達90%、(4) 90%以上", "raw": []}, "1-14": {"text": "貴公司於該島現有幾座定點式高抗災基地臺？（數量須包含政府補助建置及業者自行建置之定點式高亢災基地台）", "form": "數值", "merge": "取最大 (業者共用高抗災基地臺，取三家中座數最多者)", "std": "級距(0 座=0、1 座=0.8、2 座以上=1)", "opts": "", "raw": []}, "1-16": {"text": "依網路配置與需求評估，該島「全新建置」定點式高抗災基地臺（不含既有基地臺改建）的迫切程度屬於下列哪一級距？", "form": "單選題", "merge": "平均 (三業者平均的迫切程度)", "std": "（1、0.8、0.6、0）", "opts": "(1) 已完備，現階段無需求、(2) 需求低，可列入長期規劃、(3) 有明確需求，宜於1-3年內辦理、 (4) 有1年內之立即需求，否則將影響災時通訊", "raw": []}, "1-17": {"text": "綜合網路配置、通訊需求及地點條件，該島將現有一般基地臺「改建」為定點式高抗災基地臺的迫切程度屬於下列哪一級距？", "form": "單選題", "merge": "平均 (三業者平均的迫切程度)", "std": "（1、0.8、0.6、0）", "opts": "(1) 已完備，現階段無需求、(2) 需求低，可列入長期規劃、(3) 有明確需求，宜於1-3年內辦理、 (4) 有1年內之立即需求，否則將影響災時通訊", "raw": []}, "3-1": {"text": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成衛星行動基地臺車的調度？", "form": "是／否", "merge": "取最佳 (災時用戶可改用其他業者的網路，只要有一家做得到，就代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-2": {"text": "當發生災害或通訊中斷時，該島是否常備或能於24小時內完成可攜式衛星終端設備的調度？", "form": "是／否", "merge": "取最佳 (災時用戶可改用其他業者的網路，只要有一家做得到，就代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-3": {"text": "極端情境下，若須於24小時內完成調度，以衛星行動基地臺車維持本區域內具通訊服務之各離島用戶基本維生需求，貴公司衛星行動基地臺車數量是否足夠？", "form": "是／否", "merge": "取最佳 (災時用戶可改用其他業者的網路，只要有一家做得到，就代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "3-4": {"text": "極端情境下，若須於24小時內完成調度，以可攜式衛星終端設備維持本區域內具通訊服務之各離島用戶基本維生需求，貴公司可攜式衛星終端設備數量是否足夠？", "form": "是／否", "merge": "取最佳 (災時用戶可改用其他業者的網路，只要有一家做得到，就代表全島)", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "4-1-2": {"text": "固網的可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-1-3": {"text": "固網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最差 (平均恢復時間最長的業者)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-4": {"text": "固網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最差 (該島恢復最久的單次事件)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-5": {"text": "固網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最差 (該島用戶小時損失最大的單次事件)", "std": "Min-Max", "opts": "", "raw": []}, "4-1-7": {"text": "固網的不可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-1-8": {"text": "固網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最差 (平均恢復時間最長的業者)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-9": {"text": "固網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最差 (該島恢復最久的單次事件)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-1-10": {"text": "固網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最差 (該島用戶小時損失最大的單次事件)", "std": "Min-Max", "opts": "", "raw": []}, "4-2-2": {"text": "行網的可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-2-3": {"text": "行網的可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最差 (平均恢復時間最長的業者)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-4": {"text": "行網的可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最差 (該島恢復最久的單次事件)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-5": {"text": "行網的可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最差 (該島用戶小時損失最大的單次事件)", "std": "Min-Max", "opts": "", "raw": []}, "4-2-7": {"text": "行網的不可歸責的重大通訊中斷事件共發生幾次？", "form": "數值", "merge": "加總 (該島發生的總次數)", "std": "絕對：0 起=1，發生 1 起以上=0", "opts": "", "raw": []}, "4-2-8": {"text": "行網的不可歸責的重大通訊中斷事件的平均恢復時間（MTTR）是多少？", "form": "數值", "merge": "取最差 (平均恢復時間最長的業者)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-9": {"text": "行網的不可歸責電信事業重大事故中，通訊中斷至復原的單次最長時長為何？", "form": "數值", "merge": "取最差 (該島恢復最久的單次事件)", "std": "級距(同1-7)：<4h=0.8、4-12h=0.6、12-48h=0.4、48-72h=0.2、≥72h=0", "opts": "", "raw": []}, "4-2-10": {"text": "行網的不可歸責的重大通訊中斷事件中，最嚴重單次事件造成的用戶小時損失為何？", "form": "數值", "merge": "取最差 (該島用戶小時損失最大的單次事件)", "std": "Min-Max", "opts": "", "raw": []}, "5-1": {"text": "貴公司營運持續管理計畫（Business Continuity Plan, BCP）是否針對本區曾經或經常發生的災害類型規劃因應作為？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-2": {"text": "營運持續管理計畫是否包含複合災害情境，以在最壞的情況下對應多種危害？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-3": {"text": "該島所適用之營運持續管理計畫，是否詳細說明該島覆蓋地區與網路承載能力、特殊優先服務等情形？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-4": {"text": "該年度期間內（2025年7月1日至2026年6月30日）發生電信中斷事故或執行跨媒介備援切換演練，切換啟動任一備援傳輸系統（如微波、衛星等備援機制）的次數為何？", "form": "數值", "merge": "取最佳  (該島只要有一業者演練一次，就代表全島有演練過)", "std": "是否(是=1、否=0)  (只要有演練過就是1，否則為0)", "opts": "", "raw": []}, "5-5": {"text": "該年度期間內（2025年7月1日至2026年6月30日）因事故或演練，實際發生服務優先級切換的次數為何？", "form": "數值", "merge": "取最佳  (該島只要有一業者演練一次，就代表全島有演練過)", "std": "是否(是=1、否=0)  (只要有演練過就是1，否則為0)", "opts": "", "raw": []}, "5-6": {"text": "是否對當地社區及第一線工作人員進行有關緊急應變通信設備使用與維護的培訓，並確保當地第一線應變者知道預先設置的設備存放位置？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "5-7": {"text": "在平時或應急需使用的資訊通信技術中，是否已確定緊急情況下的特殊措施，包括確定要更換的設備、在需要時快速採購設備的來源、確定冗餘的備用系統以及物流能力？", "form": "是／否", "merge": "平均", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "6-1": {"text": "該島關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）平均可持續正常傳輸供電之時數為何？", "form": "數值", "merge": "取最佳", "std": "0 小時=0；未達 72 小時=0.9×時數÷72；達 72 小時=0.9；超過依最大值加至 1", "opts": "", "raw": []}, "6-2": {"text": "該島非關鍵基礎設施電信機房斷電後，備援電力（包含使用替代能源供電）平均可持續正常傳輸供電之時數為何？", "form": "數值", "merge": "取最佳", "std": "0 小時=0；未達 72 小時=0.9×時數÷72；達 72 小時=0.9；超過依最大值加至 1", "opts": "", "raw": []}, "6-3": {"text": "當發生災害或通訊中斷時，該島是否具常備之可攜式發電機，或能於24小時內完成可攜式發電機之調度？", "form": "是／否", "merge": "取最佳", "std": "是否(是=1、否=0)", "opts": "", "raw": []}, "6-4": {"text": "在運輸中斷且無法補充燃料與電池的極端情境下，若僅維持民眾基本維生通訊，貴公司既有自備電力及油料（不含外部廠商）預估可支撐該島通訊運作幾日？", "form": "數值", "merge": "取最佳", "std": "0 日=0；未達 3 日=0.9×日數÷3；達 3 日=1（12 島最大值即 3 日）", "opts": "", "raw": []}, "6-5": {"text": "自行儲備之備用供電或油料不足時，是否有跟外部合約廠商（如中油）簽訂額外的優先供應協議？", "form": "是／否", "merge": "—", "std": "不計分", "opts": "", "raw": []}, "6-6": {"text": "該年度期間內（2025年7月1日至2026年6月30日），該島受通報之通訊中斷事件中，肇因為電力中斷之比例為何？", "form": "數值", "merge": "取最差", "std": "百分比尺度(0-100)", "opts": "", "raw": []}, "2-1-2": {"text": "該島與本島間，由貴公司建置可提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (三家在該島的海纜條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-1-7": {"text": "該島連線至臺灣本島間的微波路由總數？", "form": "數值", "merge": "加總 (三家在該島的微波條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-2-2": {"text": "該島與其他離島縣市間，由貴公司建置可提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (三家在該島的海纜條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-2-7": {"text": "該島連線至其他離島縣市間的微波路由總數？", "form": "數值", "merge": "加總 (三家在該島的微波條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-3-2": {"text": "該島與同縣之其他離島間，由貴公司建置可獨立提供聯外傳輸之海纜路由數量？", "form": "數值", "merge": "加總 (三家在該島的海纜條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}, "2-3-7": {"text": "該島與同縣之其他離島間微波路由總數？", "form": "數值", "merge": "加總 (三家在該島的微波條數)", "std": "依方向聯外路由計分（見結果檔「D2連線任務」）；本欄合併後為三家合計條數", "opts": "", "raw": []}};
@@ -307,6 +539,9 @@ function remap(arr,keys,vals){return arr.map(v=>{if(v===null)return null;let k=0
 function dcor(x,y){const n=x.length;const A=v=>{const d=v.map(a=>v.map(b=>Math.abs(a-b)));const rm=d.map(r=>r.reduce((s,z)=>s+z,0)/n);const g=rm.reduce((s,z)=>s+z,0)/n;return d.map((r,i)=>r.map((z,j)=>z-rm[i]-rm[j]+g))};
   const a=A(x),b=A(y);let ab=0,aa=0,bb=0;for(let i=0;i<n;i++)for(let j=0;j<n;j++){ab+=a[i][j]*b[i][j];aa+=a[i][j]**2;bb+=b[i][j]**2}
   const den=Math.sqrt(aa*bb);return den===0?0:Math.sqrt(Math.max(ab,0)/den)}
+const CPM=[0.8424, null, null, 0.8305, null, 1, null, null, 1, null, null, null],capOn=c=>true,capMul=(c,q)=>q;
+const d2Cap=(n,dir)=>dir==='對臺灣'?CPM[NS.indexOf(n)]??null:null;
+const hubTx=x=>x.hubA?'對外整體的分數':'對臺灣的分數';
 const D2MIX='海纜與微波各 1 條';
 const d2Wt=(dir,c)=>({'對臺灣':c.wTW,'對同縣':c.wSame,'對他縣':c.wOther})[dir]??1;
 function d2Rules(rules,c){const p=c.partial;
@@ -315,10 +550,14 @@ function d2Rules(rules,c){const p=c.partial;
     const mix=nc===1&&nm===1,both=(hc>0)+(hm>0);
     const items=mix?{[D2MIX]:both===2?1:both===1?c.pEither:0,'路由合計':it(hc+hm,nt)}:{'海纜':it(hc,nc),'微波':it(hm,nm),'路由合計':it(hc+hm,nt)};
     const v=(mix?[items[D2MIX],items[D2MIX],items['路由合計']]:Object.values(items)).filter(x=>x!==null);
-    return {isl,dir,inc,need:[nc,nm,nt],have:[hc,hm],hub,items,score:(inc&&v.length)?mean(v):null}});
+    const ln=(inc&&v.length)?mean(v):null,cp=ln!==null&&capOn(c)?d2Cap(isl,dir):null;let sc=ln,mw=null;
+    if(cp!==null){const k=capMul(c,cp);mw=mix?hm>0?(both===2?1:c.pEither)*k:0:items['微波']===null?null:items['微波']*k;const a=mix?[both===2?1:items[D2MIX],hm>0?mw:items[D2MIX],items['路由合計']]:[items['海纜'],mw,items['路由合計']];sc=mean(a.filter(x=>x!==null))}
+    return {isl,dir,inc,need:[nc,nm,nt],have:[hc,hm],hub,items,line:ln,cap:cp,mw,score:sc}});
   const tw=(i,d)=>{const x=rows.find(r=>r.isl===i&&r.dir===d);return x&&x.score!==null?x.score:0};
   const hv={'Ａ':tw('Ａ','對臺灣'),'Ｂ':tw('Ｂ','對臺灣'),'Ｃ＋Ｄ':1-(1-tw('Ｃ','對臺灣'))*(1-tw('Ｄ','對臺灣'))};
-  rows.forEach(r=>{r.hubf=hv[r.hub]??1;r.final=r.score===null?null:r.score*r.hubf});
+  // hubAll：同縣轉接的島乘樞紐島「對臺灣＋對他縣」依方向權重合併的分數；對他縣的方向仍只乘對臺灣，避免繞回原島重複計算
+  const ho=n=>{let a=0,s=0;rows.forEach(x=>{if(x.isl!==n||x.dir==='對同縣'||x.score===null)return;const k=d2Wt(x.dir,c);a+=k*x.score*(x.dir==='對他縣'?hv[x.hub]??1:1);s+=k});return s>0?a/s:hv[n]};
+  rows.forEach(r=>{r.hubA=!!c.hubAll&&r.dir==='對同縣'&&(r.hub==='Ａ'||r.hub==='Ｂ');r.hubf=r.hubA?ho(r.hub):hv[r.hub]??1;r.final=r.score===null?null:r.score*r.hubf});
   // share：該方向占島 D2 的比重（權重合計為 0 時改為平均分配）
   rows.forEach(r=>{r.wt=d2Wt(r.dir,c);const g=rows.filter(x=>x.isl===r.isl&&x.final!==null),t=g.reduce((s,x)=>s+d2Wt(x.dir,c),0);r.share=r.final===null?0:t>0?r.wt/t:1/g.length});
   return rows}
@@ -362,7 +601,7 @@ function compute(D,c,rules){
     return g.sort((a,b)=>b.lost-a.lost)});
   return {S,X,w,sd,it,rows,gaps}}
 const topTie=(a,v)=>a.filter((x,k)=>k<3||Math.abs(v(x)-v(a[2]))<0.005);
-const PRESET={partial:0.75,wTW:1,wSame:1,wOther:1,pEither:0.5,p14:0.8,p16:0.8,p19a:0.8,p19b:0.9,p110:0.8,p111a:0.6,p111b:0.8,p116a:0.8,p116b:0.6,p116c:0.4,hsbf:0.75,d6at:0.9,d6low:0.9,d64T:3,mm64:false,d3w:0.6,d4s:1,ex65:true,d4v:true};
+const PRESET={hubAll:false,partial:0.75,wTW:1,wSame:1,wOther:1,pEither:0.5,p14:0.8,p16:0.8,p19a:0.8,p19b:0.9,p110:0.8,p111a:0.6,p111b:0.8,p116a:0.8,p116b:0.6,p116c:0.4,hsbf:0.75,d6at:0.9,d6low:0.9,d64T:3,mm64:false,d3w:0.6,d4s:1,ex65:true,d4v:true};
 
 
 const KEYS=Object.keys(PRESET);
@@ -403,11 +642,11 @@ function rulesTable(r){setTimeout(()=>reqTable(r));
     <td class="${first?'grp':''}"><input type="checkbox" data-i="${i}" data-j="2" ${x[2]?'checked':''} aria-label="${dn(x[0])} ${x[1]} 計分"></td>
     ${[3,4,5,6,7].map(j=>`<td class="${first?'grp':''}">${num(j)}</td>`).join('')}
     <td class="l${first?' grp':''}"><select data-i="${i}" data-j="8" aria-label="${dn(x[0])} ${x[1]} 經哪座島轉接">${HUBS.map(h=>`<option value="${h}"${h===x[8]?' selected':''}>${dh(h)}</option>`).join('')}</select></td>
-    <td class="sd${first?' grp':''}"></td><td class="hf${first?' grp':''}"></td><td class="fn${first?' grp':''}"></td><td class="dw${first?' grp':''}"></td><td class="d2${first?' grp':''}"></td></tr>`}).join('');
+    <td class="cpc ln${first?' grp':''}"></td><td class="cpc cp${first?' grp':''}"></td><td class="sd${first?' grp':''}"></td><td class="hf${first?' grp':''}"></td><td class="fn${first?' grp':''}"></td><td class="dw${first?' grp':''}"></td><td class="d2${first?' grp':''}"></td></tr>`}).join('');
     tb.dataset.built=1;
     tb.addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,j=+t.dataset.j;if(Number.isNaN(i))return;
       rules[i][j]=t.type==='checkbox'?t.checked:(t.tagName==='SELECT'?t.value:Math.max(0,Math.round(+t.value||0)));upd()})}
-  r.rows.forEach((x,i)=>{const tr=tb.rows[i];tr.querySelector('.sd').textContent=f2(x.score);tr.querySelector('.hf').textContent=x.hub==='無'?'':f2(x.hubf);
+  r.rows.forEach((x,i)=>{const tr=tb.rows[i];tr.querySelector('.sd').textContent=f2(x.score);tr.querySelector('.ln').textContent=x.line===null?'':f2(x.line);tr.querySelector('.cp').innerHTML=x.line===null?'':x.cap===null?'—':`<span class="lvl${x.cap<1?' z':''}">${capV(x)}</span>`;tr.querySelector('.hf').textContent=x.hub==='無'?'':f2(x.hubf);
     tr.querySelector('.fn').textContent=f2(x.final);tr.querySelector('.dw').textContent=x.final===null?'':f2(x.wt);
     tr.querySelectorAll('td').forEach((td,k)=>{if(k>0)td.classList.toggle('off',!x.inc)});
     const first=i===0||rules[i-1][0]!==rules[i][0];tr.querySelector('.d2').innerHTML=first?`<b>${f2(r.X[NS.indexOf(x.isl)][1])}</b>`:''})}
@@ -419,13 +658,15 @@ function reqTable(r){
     const short=nm.map((k,j)=>x.need[j]>hv[j]?`${k}缺 ${x.need[j]-hv[j]} 條`:'').filter(Boolean);
     const hubTxt=x.hub!=='無'?`經${dh(x.hub)}轉接`:'—';
     const ok=x.score!==null&&short.length===0;
-    out.push(`<tr><td class="l">${x.isl!==last?'<b>'+dn(x.isl)+'</b>':''}</td><td class="l">${x.dir}</td><td class="l">${need}</td><td class="l">${have}</td><td class="l">${hubTxt}</td><td class="l">${x.score===null?'—':ok?(x.hubf<1-1e-9?'條數達到需求，但樞紐島對臺灣的分數未滿分':'達到需求'):short.join('、')}</td><td>${f2(x.final)}</td><td>${f2(x.wt)}</td><td>${(x.share*100).toFixed(1)}%</td></tr>`);last=x.isl});
+    out.push(`<tr><td class="l">${x.isl!==last?'<b>'+dn(x.isl)+'</b>':''}</td><td class="l">${x.dir}</td><td class="l">${need}</td><td class="l">${have}</td><td class="l">${hubTxt}</td><td class="l">${x.score===null?'—':ok?(x.hubf<1-1e-9?'條數達到需求，'+(capOn(cfg)?'<br>':'')+`但樞紐島${hubTx(x)}未滿分`:'達到需求'):short.join('、')}${x.cap!==null&&x.cap<1?'<br>微波容量不足':''}</td>${capOn(cfg)?`<td>${f2(x.line)}</td><td>${x.cap===null?'—':capV(x)}</td>`:''}<td>${f2(x.final)}</td><td>${f2(x.wt)}</td><td>${(x.share*100).toFixed(1)}%</td></tr>`);last=x.isl});
+  document.querySelectorAll('#reqtbl .cpc,#rtbl .cpc').forEach(e=>e.hidden=!capOn(cfg));$('reqN').textContent=capOn(cfg)?'對臺灣的方向分數，是海纜得分與「計入容量後微波得分」的平均。':'';
   $('reqtbl').tBodies[0].innerHTML=out.join('')}
 function d2Why(g){const x=g.d2,parts=[];
   const nm=['海纜','微波','路由合計'],hv=[x.have[0],x.have[1],x.have[0]+x.have[1]];
   const mx=x.items[D2MIX];if(mx!==undefined&&mx<1)parts.push(`海纜與微波各需 1 條，現有海纜 ${hv[0]} 條、微波 ${hv[1]} 條，得 ${f2(mx)} 分`);
   nm.forEach((k,j)=>{const s=x.items[k];if(s!==undefined&&s!==null&&s<1)parts.push(`${j===2?'海纜與微波合計':k}需 ${x.need[j]} 條，現有 ${hv[j]} 條，得 ${f2(s)} 分`)});
-  if(x.hubf<1-1e-9)parts.push(`需經${dh(x.hub)}轉接，而${dh(x.hub)}對臺灣的線路未滿分，因此再乘 ${f2(x.hubf)}`);
+  if(x.cap!==null&&x.cap<1)parts.push(`${capTx(x)}，微波的得分由 ${f2(x.mw/capMul(cfg,x.cap))} 降為 ${f2(x.mw)}`);
+  if(x.hubf<1-1e-9)parts.push(`需經${dh(x.hub)}轉接，而${dh(x.hub)}${x.hubA?'對外整體的分數':`對臺灣的${capOn(cfg)?'分數':'線路'}`}未滿分，因此再乘 ${f2(x.hubf)}`);
   if(x.share<1-1e-9)parts.push(`此方向占該島 D2 的 ${(x.share*100).toFixed(1)}%`);
   return parts.join('；')}
 let showPol=false;
@@ -439,13 +680,18 @@ function gapsView(r){$('polBtn').textContent=showPol?'隱藏推動方向':'顯�
     <span class="pt"><b>−${x.lost.toFixed(2)}</b> 分<div class="pb"><div style="width:${100*x.lost/mx}%"></div></div></span></div>`).join(''):'<p>所有項目皆已滿分。</p>';
   if($('gtbl'))$('gtbl').tBodies[0].innerHTML=NS.map((n,k)=>{const by=DIMS.map(d=>r.gaps[k].filter(x=>x.d===d).reduce((s,x)=>s+x.lost,0));const top=r.gaps[k][0];
     return `<tr><td class="l">${dn(n)}</td><td><b>${r.S[k].toFixed(2)}</b></td>${by.map(v=>`<td${v>=3?' class="z"':''}>${v>0.005?'−'+v.toFixed(2):'0'}</td>`).join('')}<td class="l">${top?(top.d==='D2'?'D2 '+top.q:top.q+' '+top.label)+'（−'+top.lost.toFixed(2)+'）':''}</td></tr>`}).join('')}
-function d2Tab(r){$('ptxt').textContent=cfg.partial;$('petxt').textContent=cfg.pEither;
+
+const capV=x=>f2(x.mw+1e-9);
+const capTx=x=>x.cap===null||x.cap===undefined?'':x.cap>=1?'對臺微波容量足以承接尖峰用量':'對臺微波容量不足';
+function d2Tab(r){document.querySelectorAll('.hbT').forEach(e=>e.textContent=cfg.hubAll?'對外整體的分數（對臺灣與對他縣合併計算）':'對臺灣的分數');$('hbH').textContent=cfg.hubAll?'分數':'對臺灣分數';$('ptxt').textContent=cfg.partial;$('petxt').textContent=cfg.pEither;
   const L=a=>a.map(dn).join('、');
   $('lSame').textContent=`對同縣的權重（${L(['Ｃ','Ｊ','Ｌ','Ｄ'])}）`;$('lOther').textContent=`對他縣的權重（${L(['Ａ','Ｂ'])}）`;
   const o=NS.map((_,i)=>i).sort((a,b)=>r.S[b]-r.S[a]);}
 function upd(){
   const r=compute(D,cfg,rules);d2Tab(r);document.querySelectorAll('.nd').forEach(e=>e.textContent=cfg.d4v?'六':'五');document.querySelectorAll('.d4x').forEach(e=>e.hidden=cfg.d4v);
-  $('k80').textContent=r.S.filter(s=>s>=80).length+'/12';$('kmin').textContent=Math.min(...r.S).toFixed(1);$('kmax').textContent=Math.max(...r.S).toFixed(1);
+  {const lo=Math.min(...r.S),hi=Math.max(...r.S),nmOf=v=>{const a=NS.filter((_,i)=>r.S[i]===v);return a.length>1?a.length+' 島同分':dn(a[0])},m=rkCalc(rkA,r);
+   $('kpS').innerHTML=[['平均',mean(r.S),'12 島'],['最低',lo,nmOf(lo)],['最高',hi,nmOf(hi)]].map(([t,v,n])=>`<div class="kpi"><b>${v.toFixed(1)}</b><span>${t==='平均'?'12 島平均':t+'：'+n}</span></div>`).join('');
+   $('kpR').innerHTML=RKO.map(o=>{const k=[3,2,1].map(l=>m[o.R].filter(x=>x===l).length),z=12-k[0]-k[1]-k[2];return `<div class="kpi"><b><i>${o.n}</i><em${k[0]?' class="hi"':''}>高 ${k[0]}</em></b><span>中 ${k[1]}、低 ${k[2]}${z?`、無 ${z}`:''}</span></div>`}).join('')}
   const ord=r.S.map((s,i)=>i).sort((a,b)=>r.S[b]-r.S[a]);const lo=40;const pos=v=>Math.max(0,(v-lo)/(100-lo)*100);
   $('rows').innerHTML=ord.map(i=>`<div class="row"><span class="nm">${dn(NS[i])}</span><div class="track"><div class="fill${r.S[i]<80?' low':''}" style="width:${pos(r.S[i])}%"></div><div class="line80" style="left:${pos(80)}%"></div></div><span class="sc">${r.S[i].toFixed(2)}</span></div>`).join('');
   $('wts').innerHTML=DIMS.map((d,k)=>`<div class="wt"><span>${d} ${DNAME[d]}</span><b>${k===3&&!cfg.d4v?'不計入':(r.w[k]*100).toFixed(1)+'%'}</b><div class="bar"><div style="width:${r.w[k]*100/0.45}%"></div></div></div>`).join('')+(cfg.d4v?'':'<p class="note" style="grid-column:1/-1">D4 服務可用性反映過去一年是否發生重大通訊中斷，不計入韌性分數，改在「危害性」中使用。</p>');
@@ -467,11 +713,11 @@ function navGo(v){const c=NVW.find(x=>x.v===v)||NVW.find(x=>x.v==='t7:res');nvCu
   const [t,k]=c.v.split(':'),G=NAV.find(x=>x[0]===c.g),P=G[2].find(x=>x[0]===c.p),B=(d,n,on)=>`<button type="button" data-nv="${d}"${on?' aria-current="page"':''}>${n}</button>`,f=document.activeElement&&document.activeElement.dataset.nv;
   $('nav1').innerHTML=NAV.map(x=>B(x[0],x[1],x===G)).join('');$('nav2').innerHTML=G[2].map(x=>(x[2]?`<i aria-hidden="true">${x[2]}</i>`:'')+B(x[0],x[1],x===P)).join('');$('nav2').hidden=G[2].length<2;
   $('nav3').innerHTML=P[3].map(x=>B(x[0],x[1],x[0]===c.v)).join('');$('nav3').hidden=P[3].length<2;
-  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==t);document.querySelector('.kpis').hidden=c.g!=='isl';if(k&&t==='t7'){rkV=k;rkShow()}
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==t);if(k&&t==='t7'){rkV=k;rkShow()}
   if(f){const b=document.querySelector(`[data-nv="${f}"]`);if(b)b.focus({preventScroll:true})}}
 ['nav1','nav2','nav3'].forEach(n=>$(n).onclick=e=>{const b=e.target.closest('[data-nv]');if(!b)return;const d=b.dataset.nv,L=NVW.filter(x=>x.g===d||x.p===d);navGo(NAV.some(x=>x[0]===d)?nvLast[d]||(d==='isl'?'t7:res':L[0].v):L.length?L[0].v:d)});
 $('islbtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;selIsl=+b.dataset.i;upd()};
-$('rreset').onclick=()=>{keepPrev();const v=allVers()[verSel]||_D0,b={...PRESET,...v.cfg};rules=JSON.parse(JSON.stringify(v.rules));['partial','pEither','wTW','wSame','wOther'].forEach(k=>cfg[k]=b[k]);delete $('rtbl').tBodies[0].dataset.built;bind();upd()};
+$('rreset').onclick=()=>{const v=allVers()[verSel]||_D0,b={...PRESET,...v.cfg};rules=JSON.parse(JSON.stringify(v.rules));['hubAll','partial','pEither','wTW','wSame','wOther'].forEach(k=>cfg[k]=b[k]);delete $('rtbl').tBodies[0].dataset.built;bind();upd()};
 function paramText(){const n=($('vname').value.trim()||verSel||'未命名').slice(0,60);return JSON.stringify({name:n,exportedAt:new Date().toISOString(),...snap()},null,1)}
 $('copy').onclick=()=>{const t=paramText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copied').textContent='已複製全部設定，可直接貼給計畫團隊。',()=>{$('vin').value=t;$('vin').closest('details').open=true;$('vin').select();$('copied').textContent='瀏覽器不允許自動複製，已把設定放在下方文字框，請按 Ctrl+C（Mac：⌘+C）複製'})};
 $('vtxt').onclick=()=>{const t=paramText(),o=JSON.parse(t);const d=new Date(),pad=x=>String(x).padStart(2,'0');
@@ -520,19 +766,19 @@ function itemsView(r){
       const warn=q==='1-4'?'<p class="warn">本題部分填答經確認後更正，計分以更正後為準。</p>':(d==='D2'?'<p class="warn">D2 以「D2 聯外線路」的現有條數計分（已包含後續確認的更正'+(anon?'':'，例如對同縣海纜條數')+'）。</p>':'');
       return `<article class="qc" data-d="${d}" data-q="${q}"><h4><span>${q}${d==='D2'?'（'+D2Q[q]+'）':''}</span>${x.text}</h4>
         <dl class="meta"><dt>作答方式</dt><dd>${x.form||'—'}</dd>${x.opts?`<dt>選項</dt><dd>${x.opts}</dd>`:''}<dt>業者合併方式</dt><dd>${x.merge||'—'}</dd><dt>計分方式</dt><dd class="std"></dd></dl>
-        <div class="qg"></div>${warn}</article>`}).join('');
+        <div class="qr"><div class="qg"></div>${warn}</div></article>`}).join('');
     qBuilt=true;showDim()}
   document.querySelectorAll('#qlist .qc').forEach(el=>{const q=el.dataset.q;el.querySelector('.std').textContent=stdText(q,cfg);
     const g=el.querySelector('.qg');
     if(q.startsWith('2-')){const k=q.split('-')[1],typ=q.endsWith('-2')?0:1,dir={1:'對臺灣',2:'對他縣',3:'對同縣'}[k];
-      g.innerHTML=NS.map(n=>{const row=rules.find(x=>x[0]===n&&x[1]===dir);const v=row?row[6+typ]:0;return `<div>${dn(n)}<b>${v}</b></div>`}).join('');return}
-    if(!(q in r.it)){g.innerHTML=NS.map(n=>`<div class="na">${dn(n)}<b>不計分</b></div>`).join('');return}
-    g.innerHTML=NS.map((n,i)=>{const v=r.it[q][i];return v===null?`<div class="na">${dn(n)}<b>不適用</b></div>`:`<div class="${v<0.6?'lo':''}">${dn(n)}<b>${v.toFixed(2)}</b></div>`}).join('')})}
+      const a=NS.map(n=>{const row=rules.find(x=>x[0]===n&&x[1]===dir);return row?row[6+typ]:0}),mx=Math.max(1,...a);g.innerHTML=NS.map((n,i)=>`<div style="--v:${a[i]/mx}">${dn(n)}<b>${a[i]}</b><i></i></div>`).join('');return}
+    if(!(q in r.it)){g.innerHTML=NS.map(n=>`<div class="na">${dn(n)}<b>不計分</b><i></i></div>`).join('');return}
+    g.innerHTML=NS.map((n,i)=>{const v=r.it[q][i];return v===null?`<div class="na">${dn(n)}<b>不適用</b><i></i></div>`:`<div class="${v<0.6?'lo':''}" style="--v:${v}">${dn(n)}<b>${v.toFixed(2)}</b><i></i></div>`}).join('')})}
 function showDim(){document.querySelectorAll('#dimbtn button').forEach(b=>b.classList.toggle('on',b.dataset.d===dimSel));
   document.querySelectorAll('#qlist .qc').forEach(el=>el.hidden=el.dataset.d!==dimSel)}
 function lyEx(r){const ly=r.rows.find(x=>x.isl==='Ｉ'&&x.dir==='對同縣'),km=r.rows.find(x=>x.isl==='Ｂ'&&x.dir==='對臺灣');
   if(!ly||ly.score===null||!km||km.score===null)return '';
-  return `<div class="ex">例：${dn('Ｉ')}往${dn('Ｂ')}現有海纜 ${ly.have[0]} 條、微波 ${ly.have[1]} 條（需求為${ly.need[2]>0?`不分種類合計 ${ly.need[2]} 條`:`海纜 ${ly.need[0]} 條、微波 ${ly.need[1]} 條`}），方向分數 ${f2(ly.score)}；但要經${dn('Ｂ')}轉接，${dn('Ｂ')}對臺灣的分數是 ${f2(km.score)}（海纜現有 ${km.have[0]} 條、需求 ${km.need[0]} 條；微波現有 ${km.have[1]} 條、需求 ${km.need[1]} 條），所以${dn('Ｉ')}這個方向＝${f2(ly.score)} × ${f2(km.score)}＝${f2(ly.final)}。</div>`}
+  return `<div class="ex">例：${dn('Ｉ')}往${dn('Ｂ')}現有海纜 ${ly.have[0]} 條、微波 ${ly.have[1]} 條（需求為${ly.need[2]>0?`不分種類合計 ${ly.need[2]} 條`:`海纜 ${ly.need[0]} 條、微波 ${ly.need[1]} 條`}），方向分數 ${f2(ly.score)}；但要經${dn('Ｂ')}轉接，${dn('Ｂ')}${ly.hubA?'對外整體':'對臺灣'}的分數是 ${f2(ly.hubf)}（${ly.hubA?`對臺灣 ${f2(km.score)}，再與對他縣的分數依權重合併；`:''}對臺灣的海纜現有 ${km.have[0]} 條、需求 ${km.need[0]} 條；微波現有 ${km.have[1]} 條、需求 ${km.need[1]} 條${km.cap===null?'':`；計入容量後，微波得分 ${f2(km.mw)}`}），所以${dn('Ｉ')}這個方向＝${f2(ly.score)} × ${f2(ly.hubf)}＝${f2(ly.final)}。</div>`}
 function rulesView(r){const c=cfg,w=r.w.map(x=>(x*100).toFixed(1)+'%');
   $('rules').innerHTML=`
 <h2>一、評估對象與內容</h2>
@@ -574,7 +820,8 @@ function rulesView(r){const c=cfg,w=r.w.map(x=>(x*100).toFixed(1)+'%');
 <li>每一項（海纜、微波，或不分種類的合計條數）：達到需求＝1；需要 2 條以上但只有 1 條＝${c.partial}；0 條＝0；需求填 0 表示不評估這一項。</li>
 <li>海纜與微波各需 1 條的方向：兩種都有＝1，只有其中一種＝${c.pEither}，都沒有＝0。</li>
 <li>其他情形的方向分數＝該方向各項分數的平均。</li>
-<li>有些島須經樞紐島才能連到臺灣，這個方向的分數會再乘上樞紐島對臺灣的分數。${anon?'可經兩個樞紐島轉接的島，只要其中一個樞紐島能連到臺灣即可。':'的Ｊ、Ｌ可經Ｃ或Ｄ轉接，只要其中一島能連到臺灣即可。'}</li>
+<li>對臺灣的方向，微波的得分會依容量調整：海纜全部中斷時，微波容量足以承接尖峰用量就不扣分，不足時依可承接的程度扣分；海纜的得分不受影響。容量屬敏感資訊，不公開數值。</li>
+<li>有些島須經樞紐島才能連到臺灣，這個方向的分數會再乘上樞紐島${c.hubAll?'對外整體的分數，也就是把樞紐島對臺灣、對他縣兩個方向依權重合併；樞紐島可以經其他離島縣市連到臺灣，轉接島也能使用這條路':'對臺灣的分數'}。${anon?'可經兩個樞紐島轉接的島，只要其中一個樞紐島能連到臺灣即可。':'的Ｊ、Ｌ可經Ｃ或Ｄ轉接，只要其中一島能連到臺灣即可。'}</li>
 <li>全島的 D2 分數是各計分方向分數的加權平均，也就是權重越高的方向影響越大。對臺灣的權重為 ${c.wTW}、對同縣為 ${c.wSame}、對他縣為 ${c.wOther}；只有一個計分方向的島不受權重影響。</li>
 </ul>
 ${lyEx(r)}
@@ -603,44 +850,64 @@ ${c.d4v?'':'<tr><td>D4 服務可用性</td><td>題目問的是過去一年發生
 const OFF=typeof OFFICIAL!=='undefined'?OFFICIAL:null;
 const BUILTIN={...(OFF?{[OFF.name]:OFF}:{}),'v1223-3':V1223_3,'v1223-2':V1223_2,'v1222-4':V1222_4,'v1222-2':V1222_1,'v1221-3':V1221_3,'12/21 定版':FIXED,'v9 預設':{cfg:{...PRESET},rules:JSON.parse(JSON.stringify(D.rules))}};
 const DEFV=OFF?OFF.name:'v1223-4';
-let vers=store.get('vers9')||{},verSel=DEFV,cloud={},cloudCur=null,cdb=null;
+let vers=store.get('vers9')||{},verSel=DEFV,cloud={},cloudCur=null,cdb=null,dbSt='no',vAsk='',vBusy=false;// dbSt：wait 讀取中、ok 可用、no 無法使用（改存瀏覽器）
 const allVers=()=>({...BUILTIN,...cloud,...vers});
-const isCur=n=>n===(cloudCur||DEFV),vlabel=n=>n+(isCur(n)?'（正式版本）':vers[n]?'（僅存於此瀏覽器）':cloud[n]?'（雲端）':'（內建）');
+const isCur=n=>n===(cloudCur||DEFV),vlabel=n=>n+(isCur(n)?'（正式版本）':vers[n]?'（只在此瀏覽器）':'');
 const pick=c=>JSON.stringify(KEYS.map(k=>({...PRESET,...c})[k]));
-const riskOf=v=>v&&v.risk?rkNorm(v.risk):jcp(v===V1223_3?RKDEF:RKOLD);
+const riskOf=v=>v&&v.risk?rkNorm(v.risk):jcp(RKOLD);
 const same=v=>!!v&&pick(v.cfg)===pick(cfg)&&JSON.stringify(v.rules)===JSON.stringify(rules)&&rkSame(rkA,riskOf(v));
 const snap=()=>({cfg:Object.fromEntries(KEYS.map(k=>[k,cfg[k]])),rules:jcp(rules),risk:jcp(rkA)});
-let prev=store.get('draft10')||(store.get('cfg9')&&store.get('rules9')?{cfg:store.get('cfg9'),rules:store.get('rules9'),risk:store.get('rk10')||null}:null),start=null;
-function verUI(){const A=allVers();if(!A[verSel])verSel=DEFV;if(start===null)start=JSON.stringify(snap());const ok=same(A[verSel]),e=rkErr(rkD);setBar(e);
-  if(!ok)store.set('draft10',snap());
-  $('ver').innerHTML=Object.keys(A).sort((a,b)=>isCur(b)-isCur(a)).map(n=>`<option value="${esc(n)}"${n===verSel?' selected':''}>${esc(vlabel(n))}</option>`).join('');
-  $('vdel').disabled=!vers[verSel];$('vundo').disabled=ok&&!e;$('vsave').disabled=!!e;$('vprev').hidden=!prev||same(prev);
-  $('vstate').innerHTML=e?`<b class="rkz">${e}，請修正；修正前，災害風險維持上一次的結果。</b>`:ok?`目前使用「${esc(verSel)}」的設定，未經調整。`:`<b class="rkz">設定已調整，尚未儲存。</b>各分頁已依調整後的設定更新；重新開啟網頁時會恢復為正式版本。`}
+const tab={get:()=>null,set(){}};
+let keep=tab.get()||(d=>d&&{n:null,v:d})(store.get('draft10')),start=null;
+function verUI(){const A=allVers();if(!A[verSel])verSel=DEFV;if(start===null)start=JSON.stringify(snap());const ok=same(A[verSel]),e0=rkErr(rkD),e=e0;setBar(e0);
+  if(!keep)tab.set(ok?null:{n:verSel,v:snap()});
+  vList(A,ok);
+  const own=(cloud[verSel]&&dbSt==='ok'||vers[verSel])&&!isCur(verSel);$('vundo').hidden=ok&&!e;$('vsave').disabled=!!e||vBusy||dbSt==='wait';
+  $('vupd').hidden=!own||ok||!!e;$('vupd').disabled=vBusy;$('vupd').textContent=`儲存變更到「${verSel}」`;
+  $('vchip').innerHTML=`版本：<b>${esc(verSel)}</b>${ok&&!e?isCur(verSel)?'（正式）':'':'，有調整尚未儲存'}`;$('vchip').classList.toggle('chg',!ok||!!e);
+  $('vhow').textContent=dbSt==='no'?'版本只會存在這個瀏覽器，清除瀏覽資料後就會消失。重要的設定請用下方的「匯出 txt」另外保留。':'儲存的版本會存在這份網頁的雲端，重新開啟或換一台電腦都看得到，其他能開啟這份網頁的人也看得到。每次開啟網頁時，會先顯示「正式版本」；要看其他版本，在下方清單按「使用」。';
+  $('vstate').innerHTML=e?`<b class="rkz">${e}，請修正；修正前，結果維持上一次的內容。</b>`:ok?`使用中的版本：<b>${esc(verSel)}</b>${isCur(verSel)?'（正式版本）':''}`:`以「${esc(verSel)}」為基礎，<b class="rkz">有調整尚未儲存。</b>關閉這個分頁後就會消失，請先儲存。`}
+const vTime=t=>{const d=new Date(t);return t&&!isNaN(d)?d.toLocaleString('zh-TW',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'—'};
+function vList(A,ok){const at=n=>(vers[n]||cloud[n]||{}).at||'',L=Object.keys(A).sort((a,b)=>isCur(b)-isCur(a)||(b===verSel)-(a===verSel)||at(b).localeCompare(at(a))),w=dbSt==='ok',bt=(a,n,t)=>{const q=vAsk===a+'|'+n;return `<button type="button" data-va="${a}" data-n="${esc(n)}"${q?' class="sure"':''}${vBusy?' disabled':''}>${q?{use:'確定切換？',off:'確定設為正式版本？',del:'確定刪除？'}[a]:t}</button>`};
+  const row=n=>{const c=isCur(n),u=n===verSel;return `<tr${u?' class="sel"':''}><td class="l"><b>${esc(n)}</b></td><td class="l">${vTime(at(n))}</td><td class="l">${[c?'<b>正式版本</b>':'',u?ok?'使用中':'使用中，有調整尚未儲存':'',vers[n]?'只存在這個瀏覽器':''].filter(Boolean).join('、')||'—'}</td><td><div class="act">${u?'':bt('use',n,'使用')}${vers[n]&&w?bt('up',n,'存到雲端'):''}${w&&cloud[n]&&!c?bt('off',n,'設為正式版本'):''}${!c&&(vers[n]||w&&cloud[n])?bt('del',n,'刪除'):''}</div></td></tr>`};
+  const f=document.activeElement&&document.activeElement.dataset,k=f&&f.va?[f.va,f.n]:null;
+  $('vlist').tBodies[0].innerHTML=L.slice(0,6).map(row).join('');$('vlist2').tBodies[0].innerHTML=L.slice(6).map(row).join('');$('vold').hidden=L.length<7;$('vold').firstElementChild.textContent=`較早的版本（${L.length-6} 個）`;
+  if(k){const b=[...document.querySelectorAll('#t8 [data-va]')].find(b=>b.dataset.va===k[0]&&b.dataset.n===k[1]);if(b)b.focus({preventScroll:true})}}
 const setDiff=()=>{const v=allVers()[verSel];return {score:KEYS.filter(k=>!D2K.includes(k)).some(k=>({...PRESET,...v.cfg})[k]!==cfg[k]),d2:D2K.some(k=>({...PRESET,...v.cfg})[k]!==cfg[k])||JSON.stringify(v.rules)!==JSON.stringify(rules),risk:!rkSame(rkA,riskOf(v))}};
-const D2K=['partial','pEither','wTW','wSame','wOther'];
+const D2K=['hubAll','partial','pEither','wTW','wSame','wOther'];
 const goTab=t=>{navGo(t);window.scrollTo(0,0)};
-function setBar(e){const d=setDiff();document.querySelectorAll('[data-pst]').forEach(b=>{const k=b.dataset.pst,x=k==='risk'&&e;b.innerHTML=`<span>${x?`<b class="rkz">${e}，請修正；修正前維持上一次的結果。</b>`:d[k]?'<b class="rkz">本頁設定已調整，尚未儲存。</b>':`目前與「${esc(verSel)}」相同，調整後立即生效。`}</span>${d[k]||x?`<button type="button" data-rs="${k}">還原本頁設定</button>`:''}<button type="button" data-go="t8">前往版本儲存</button>`});
+function setBar(e0,e1){const d=setDiff();document.querySelectorAll('[data-pst]').forEach(b=>{const k=b.dataset.pst,e=k==='risk'?e0:'',x=!!e;b.innerHTML=`<span>${x?`<b class="rkz">${e}，請修正；修正前維持上一次的結果。</b>`:d[k]?'<b class="rkz">本頁設定已調整，尚未儲存。</b>':`目前與「${esc(verSel)}」相同，調整後立即生效。`}</span>${d[k]||x?`<button type="button" data-rs="${k}">還原本頁設定</button>`:''}<button type="button" data-go="t8">前往版本儲存</button>`});
   $('verT').tBodies[0].innerHTML=[['score','計分參數','韌性分數','t1'],['d2','聯外線路需求與給分','D2 聯外線路','t2'],['risk','災害風險','調整災害風險參數','t7:set']].map(([k,n,p,t])=>`<tr><td class="l"><b>${n}</b></td><td class="l">${p}</td><td class="l">${d[k]?'<b class="rkz">已調整</b>':'相同'}</td><td class="l"><button type="button" data-go="${t}" data-k="${k}">前往調整</button></td></tr>`).join('')}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go],[data-rs]');if(!b)return;
-  if(b.dataset.rs){const v=allVers()[verSel],o={...PRESET,...v.cfg},k=b.dataset.rs;keepPrev();if(k==='risk'){rkA=riskOf(v);rkD=jcp(rkA);rkSetView()}else{KEYS.filter(z=>D2K.includes(z)===(k==='d2')).forEach(z=>cfg[z]=o[z]);if(k==='d2'){rules=jcp(v.rules);delete $('rtbl').tBodies[0].dataset.built}bind()}upd();return}
+  if(b.dataset.rs){const v=allVers()[verSel],o={...PRESET,...v.cfg},k=b.dataset.rs;if(k==='risk'){rkA=riskOf(v);rkD=jcp(rkA);rkSetView()}else{KEYS.filter(z=>D2K.includes(z)===(k==='d2')).forEach(z=>cfg[z]=o[z]);if(k==='d2'){rules=jcp(v.rules);delete $('rtbl').tBodies[0].dataset.built}bind()}upd();return}
   const k=b.dataset.k;goTab(b.dataset.go);const s={score:'setScore',d2:'setD2'}[k];if(s){$(s).open=true;$(s).scrollIntoView({block:'start'})}});
 function setAll(v){cfg={...PRESET,...v.cfg};rules=jcp(v.rules);rkA=riskOf(v);rkD=jcp(rkA);delete $('rtbl').tBodies[0].dataset.built;bind();rkSetView();upd()}
-function keepPrev(){if(!same(allVers()[verSel]))prev=snap()}
-function applyVer(n){const v=allVers()[n];if(!v)return;keepPrev();verSel=n;setAll(v)}
-$('ver').onchange=()=>{$('copied').textContent='';applyVer($('ver').value)};
+function resume(){const k=keep;keep=null;try{localStorage.removeItem('draft10')}catch(e){}if(!k||!k.v||cfgBad(k.v.cfg)||rulesBad(k.v.rules))return;if(k.n&&allVers()[k.n])verSel=k.n;setAll(k.v)}
+function applyVer(n){const v=allVers()[n];if(!v)return;verSel=n;setAll(v)}
 $('vundo').onclick=()=>{applyVer(verSel);$('copied').textContent='已恢復為所選版本的設定。'};
-$('vprev').onclick=()=>{const p=prev;prev=null;setAll(p);$('copied').textContent='已取回上次未儲存的調整。'};
+const vId=n=>n.replace(/[\/\s#?]/g,'_'),say=t=>{$('copied').textContent=t};
 const newName=()=>{const n=$('vname').value.trim();if(!n){$('copied').textContent='請先輸入版本名稱。';$('vname').focus();return ''}
-  if(BUILTIN[n]||cloud[n]||vers[n]){$('copied').textContent='此名稱已使用，請更換名稱，以免覆蓋原有版本。';return ''}return n};
-$('vsave').onclick=()=>{const n=newName();if(!n)return;vers[n]=snap();store.set('vers9',vers);verSel=n;$('vname').value='';$('copied').textContent=`已儲存「${n}」，僅能在此瀏覽器使用。`;verUI()};
-$('vdel').onclick=()=>{const n=verSel;if(!vers[n])return;delete vers[n];store.set('vers9',vers);prev=snap();verSel=allVers()[cloudCur]?cloudCur:DEFV;setAll(allVers()[verSel]);$('copied').textContent=`已刪除「${n}」。`};
+  if(BUILTIN[n]||cloud[n]||vers[n]||Object.values(cloud).some(v=>v.id===vId(n))){$('copied').textContent='此名稱已使用，請更換名稱，以免覆蓋原有版本。';return ''}return n};
+async function vPut(n,v,id){const at=new Date().toISOString();if(dbSt==='ok'){await cdb.doc('versions/'+(id||vId(n))).set({name:n,cfg:v.cfg,rules:v.rules,risk:v.risk||null,savedAt:at});cloud[n]={...jcp(v),at,id:id||vId(n)};return '雲端'}
+  vers[n]={...v,at};store.set('vers9',vers);if(!(store.get('vers9')||{})[n]){delete vers[n];throw new Error('local')}return '這個瀏覽器'}
+async function vRun(f){if(vBusy)return;vBusy=true;vAsk='';say('處理中…');verUI();try{say(await f())}catch(e){say(dbSt==='ok'?'沒有儲存成功。可能是網路中斷，或這個帳號沒有編輯權限；設定還在畫面上，可以再試一次，或用「複製設定」保留。':'沒有儲存成功：這個瀏覽器不允許網頁保存資料。請用「匯出 txt」保留設定。')}vBusy=false;verUI()}
+$('vsave').onclick=()=>{const n=newName();if(!n)return;const v=snap();vRun(async()=>{const w=await vPut(n,v);verSel=n;$('vname').value='';return `已將「${n}」儲存到${w}。${w==='雲端'?'正式版本沒有改變；如果要讓大家開啟網頁就看到這個版本，請在下方清單按「設為正式版本」。':''}`})};
+$('vupd').onclick=()=>{const n=verSel,v=snap(),id=(cloud[n]||{}).id;vRun(async()=>{const w=await vPut(n,v,id);return `已更新「${n}」。`})};
+$('t8').addEventListener('click',ev=>{const b=ev.target.closest('[data-va]');if(!b){if(vAsk){vAsk='';verUI()}return}const a=b.dataset.va,n=b.dataset.n,key=a+'|'+n;
+  if(a==='use'&&!same(allVers()[verSel])&&vAsk!==key){vAsk=key;say(`目前的調整還沒有儲存，切換到「${n}」後就會消失。確定要切換，請再按一次。`);verUI();return}
+  if(a==='use'){vAsk='';applyVer(n);say(`已改用「${n}」。`);verUI();return}
+  if((a==='off'||a==='del')&&vAsk!==key){vAsk=key;say(a==='off'?`再按一次確認：之後每個人開啟網頁，都會先看到「${n}」。`:`再按一次確認：刪除「${n}」後無法復原。`);verUI();return}
+  vRun(async()=>{if(a==='up'){const v=vers[n];await vPut(n,v);delete vers[n];store.set('vers9',vers);return `已將「${n}」存到雲端。`}
+    if(a==='off'){await cdb.doc('meta/current').set({name:n,savedAt:new Date().toISOString()});cloudCur=n;return `已將「${n}」設為正式版本。`}
+    const u=n===verSel;if(vers[n]){delete vers[n];store.set('vers9',vers)}else{await cdb.doc('versions/'+(cloud[n].id||vId(n))).delete();delete cloud[n]}
+    if(u){verSel=allVers()[cloudCur]?cloudCur:DEFV;setAll(allVers()[verSel])}return `已刪除「${n}」。`})});
 const cfgBad=c=>!c||typeof c!=='object'||KEYS.some(k=>typeof PRESET[k]==='boolean'?k in c&&typeof c[k]!=='boolean':k in c&&!(typeof c[k]==='number'&&isFinite(c[k])&&c[k]>=0&&c[k]<=(k==='d64T'?7:1)))||!['p14','partial','hsbf'].every(k=>k in c);
 const rulesBad=a=>!Array.isArray(a)||a.length!==D.rules.length||a.some((x,i)=>!Array.isArray(x)||x.length!==9||x[0]!==D.rules[i][0]||x[1]!==D.rules[i][1]||typeof x[2]!=='boolean'||x.slice(3,8).some(v=>!Number.isInteger(v)||v<0||v>20)||!HUBS.includes(x[8]));
 $('vimp').onclick=()=>{let o;try{o=JSON.parse($('vin').value)}catch(e){o=null}
   const IC=Object.fromEntries(Object.entries(CODE).map(([k,v])=>[v,k]));let nr=o&&o.rules;
   if(Array.isArray(nr))nr=nr.map(x=>{if(!Array.isArray(x))return x;const y=x.slice();y[0]=IC[y[0]]||y[0];if(typeof y[8]==='string')y[8]=y[8].replace(/[Ａ-Ｌ]/g,c=>IC[c]||c);return y});
   if(!o||cfgBad(o.cfg)||(o.rules!==undefined&&rulesBad(nr))){$('copied').textContent='內容不完整或格式不正確，設定沒有變動。請貼上「複製設定」得到的完整文字。';return}
-  keepPrev();setAll({cfg:o.cfg,rules:nr||rules,risk:o.risk});$('copied').textContent='已匯入並套用。';$('vin').value=''};
+  setAll({cfg:o.cfg,rules:nr||rules,risk:o.risk});$('copied').textContent='已匯入並套用。';$('vin').value=''};
 
 const POL=[
  [1,'關鍵節點與傳輸路由強化','避免主要與替代線路因共用機房或路徑而同時中斷',['1-2','1-3','1-4','1-6','1-7','1-9','1-10','1-11','1-12']],
@@ -677,7 +944,7 @@ const polChip=g=>{const p=polOf(g);return p?`<span class="chip">方向 ${p}｜${
 
 
 
-const RKLV={"Ty": [3.0, 2.0, 4.0, 3.0, 2.0, 1.5, 1.5, 1.0, 1.0, 4.0, 4.0, 2.5], "Q": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 1.0], "Ca": [1.0, 0.0, 2.5, 1.5, 2.5, 4.0, 4.0, 4.0, 4.0, 0.0, 0.0, 1.0], "E": [5, 2, 1, 5, 2, 3, 2, 1, 2, 2, 2, 3], "TyB": [3, 3, 3, 3, 2, 2, 2, 2, 2, 5, 5, 2], "OF": [5, 3, 4, 4, 3, 2, 2, 1, 1, 5, 5, 4], "D4L": [2, 1, 5, 1, 1, 1, 1, 1, 1, 2, 2, 1], "QB": [1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 5, 2], "CaB": [1, 0, 2, 2, 3, 5, 5, 5, 5, 0, 0, 1], "how": ["direct", "none", "hub", "direct", "hub", "direct", "hub", "hub", "direct", "none", "none", "direct"], "hubUp": 1, "hw": {"ty": [40, 25], "eq": [40, 25], "ca": [0, 25]}, "mw": [2, 0, 2, 2, 2, 1, 1, 1, 1, 0, 0, 1], "mu": 1, "cfd": [[1, 1], [0, -1], null, [1, 1], null, [0, 1], [0, 1], [0, 1], [0, 0], [1, 0], [0, 1], [0, 1]], "gap": [[0, 0, 1, 0, 0, 0], [2, 0, 0, 2, 0, 0], [2, 1, 2, null, 0, 0], [0, 0, 1, 0, 0, 0], [1, 0, 0, null, 0, 0], [1, 2, 1, 1, 0, 0], [1, 2, 0, 1, 0, 0], [1, 2, 0, 1, 0, 2], [1, 2, 1, 1, 0, 0], [1, 0, 0, 0, 0, 0], [1, 0, 0, 2, 0, 0], [2, 0, 1, 1, 0, 2]], "set": {"v": 9, "ew": 20, "vw": {"ty": null, "eq": null, "ca": null}, "weak": {"ty": [10, 15], "eq": [10, 15], "ca": [10, 15]}, "ex": {"ty": [], "eq": [], "ca": []}, "dims": {"ty": [1, 1, 1, 0, 1, 1], "eq": [1, 1, 1, 0, 1, 1], "ca": [1, 1, 1, 0, 1, 1]}, "cut": {"vty": [95, 90, 85, 80], "veq": [95, 90, 85, 80], "vca": [95, 90, 85, 80]}, "risk": {"ty": [6, 12], "eq": [6, 12], "ca": [6, 12]}}, "ord": [[3, 1, 2, 0, 9, 10, 4, 6, 11, 5, 8, 7], [1, 6, 10, 9, 4, 3, 5, 8, 11, 7, 2, 0], [6, 5, 4, 8, 7, 2, 3, 0, 11]]};
+const RKLV={"Ty": [3.0, 2.0, 3.5, 3.0, 2.0, 1.5, 1.5, 1.0, 1.0, 4.0, 4.0, 2.5], "Q": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 1.0], "Ca": [1.0, 1.5, 3.0, 1.5, 2.0, 3.5, 4.0, 4.0, 4.0, 0.0, 0.0, 1.0], "E": [5, 2, 1, 5, 2, 3, 2, 1, 2, 2, 2, 3], "TyB": [2, 2, 2, 3, 2, 2, 2, 2, 2, 4, 4, 2], "OF": [5, 3, 4, 4, 3, 2, 2, 1, 1, 5, 5, 4], "D4L": [2, 1, 5, 1, 1, 1, 1, 1, 1, 2, 2, 1], "QB": [1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 5, 2], "CaB": [1, 2, 2, 2, 3, 5, 5, 5, 5, 0, 0, 1], "how": ["direct", "hub", "hub", "direct", "hub", "direct", "hub", "hub", "direct", "none", "none", "direct"], "hubUp": 1, "hw": {"ty": [40, 30], "eq": [40, 30], "ca": [0, 30]}, "mw": [2, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 1], "mu": 0, "tyU": "\u5efa\u7bc9\u7269\u8010\u98a8\u8a2d\u8a08\u898f\u7bc4\u3001\u6b77\u5e74\u98b1\u98a8\u7d93\u904e\u6b21\u6578\u8207\u6df9\u6c34\u6f5b\u52e2", "cfd": [[1, 1], [0, -1], null, [1, 1], null, [0, 1], [0, 1], [0, 1], [0, 0], [1, 0], [0, 1], [0, 1]], "gap": [[0, 0, 1, 0, 0, 0], [2, 0, 0, 2, 0, 0], [2, 1, 2, null, 0, 0], [0, 0, 1, 0, 0, 0], [1, 0, 0, null, 0, 0], [1, 2, 1, 1, 0, 0], [1, 2, 0, 1, 0, 0], [1, 2, 0, 1, 0, 2], [1, 2, 1, 1, 0, 0], [1, 0, 0, 0, 0, 0], [1, 0, 0, 2, 0, 0], [2, 0, 1, 1, 0, 2]], "set": {"v": 9, "ew": 20, "vw": {"ty": null, "eq": null, "ca": null}, "weak": {"ty": [10, 15], "eq": [10, 15], "ca": [10, 15]}, "ex": {"ty": [], "eq": [], "ca": []}, "dims": {"ty": [1, 0, 1, 0, 1, 1], "eq": [1, 0, 1, 0, 1, 1], "ca": [0, 1, 1, 0, 1, 1]}, "cut": {"vty": [90, 85, 80, 75], "veq": [90, 85, 80, 75], "vca": [90, 85, 80, 75]}, "risk": {"ty": [6, 12], "eq": [6, 12], "ca": [6, 12]}}, "ord": [[9, 2, 11, 0, 3, 5, 10, 6, 8, 7, 1, 4], [9, 5, 10, 11, 8, 6, 7, 2, 3, 0, 1, 4], [7, 5, 8, 6, 2, 4, 3, 0, 1, 11]]};
 const RKDEF=RKLV.set;
 const DIMN={ty:'颱風',eq:'地震',ca:'海纜中斷'};
 const VK={vty:'ty',veq:'eq',vca:'ca'};
@@ -720,19 +987,20 @@ function rkCalc(c,r){const m={src:c,Ty:RKLV.Ty,Q:RKLV.Q,Ca:RKLV.Ca,E:RKLV.E,CS:R
     m['S'+z]=NS.map((_,i)=>{let a=0,s=0;v.forEach((x,d)=>{if(x&&X[i][d]!==null){a+=x*X[i][d];s+=x}});return s>0?100*a/s:0});m['V'+z]=m['S'+z].map(s=>vulLv(s,c.cut['v'+k]));if(k==='ca'){m.VB=m.VC;m.VC=m.VB.map((v,i)=>RKLV.mu&&m.CS[i]?Math.min(5,v+1):v)}
     m['W'+z]=m[h].map((x,i)=>r2(x*m['V'+z][i]));m['L'+z]=m['W'+z].map(p=>lv(p,c.weak[k]));m['P'+z]=m['W'+z].map((w,i)=>Math.round(w*EK[i]*100)/100);m['R'+z]=m['P'+z].map(p=>lv(p,c.risk[k]))});return m}
 const dimL=(c,k)=>c.dims[k].map((x,i)=>x&&!(c.vw[k]&&c.vw[k][i]===0)?DIMS[i]+(i!==1&&rkQs(c,k,DIMS[i]).length<RKQ(DIMS[i]).length?`（${rkQs(c,k,DIMS[i]).length} 題）`:''):'').filter(Boolean).join('、');
-const rkUsed=(c,k,r)=>{const h=vShare(c,k,r);return `<details><summary style="cursor:pointer;color:var(--navy);font-weight:700;min-height:36px">展開脆弱性採計的題目與構面比重</summary><div class="scroll"><table><thead><tr><th class="l">構面</th><th>比重</th><th class="l">採計的題目</th></tr></thead><tbody>${DIMS.map((d,i)=>h[i]?`<tr><td class="l"><b>${d} ${DNAME[d]}</b></td><td>${(h[i]*100).toFixed(1)}%</td><td class="l" style="white-space:normal">${i===1?'各方向的聯外線路條數':rkQs(c,k,d).map(q=>q+' '+QDATA[q].text).join('<br>')}</td></tr>`:'').join('')}</tbody></table></div></details>`};
+function rkNow(c){const j=a=>a.map(x=>typeof x==='number'&&isFinite(x)?x:'—').join('／'),st=z=>{const v=Object.values(c[z]).map(j);return v.every(x=>x===v[0])?v[0]:'三種災害不同'},vd=k=>DIMS.filter((_,i)=>c.dims[k][i]).join('、'),T={vty:()=>vd('ty'),veq:()=>vd('eq'),vca:()=>vd('ca'),ew:()=>`±${c.ew}%`,risk:()=>st('risk'),weak:()=>st('weak')};
+  document.querySelectorAll('#rkSet [data-now]').forEach(e=>{const k=e.dataset.now;e.textContent=T[k]?T[k]():''})}
+const rkUsed=(c,k,r)=>{const h=vShare(c,k,r);return `<details><summary>展開脆弱性採計的題目與構面比重</summary><div class="scroll"><table><thead><tr><th class="l">構面</th><th>比重</th><th class="l">採計的題目</th></tr></thead><tbody>${DIMS.map((d,i)=>h[i]?`<tr><td class="l"><b>${d} ${DNAME[d]}</b></td><td>${(h[i]*100).toFixed(1)}%</td><td class="l" style="white-space:normal">${i===1?'各方向的聯外線路條數':rkQs(c,k,d).map(q=>q+' '+QDATA[q].text).join('<br>')}</td></tr>`:'').join('')}</tbody></table></div></details>`};
 function rkOverview(){const r=rkR;if(rkErr(rkD)||!$('rkBox'))return;
   $('rkTry').innerHTML=[['all','全部'],['ty','颱風計算過程'],['eq','地震計算過程'],['ca','海纜中斷計算過程']].map(([a,b])=>`<button type="button" data-v="${a}">${b}</button>`).join('');
   const m=rkCalc(rkD,r);
-  const L=(l,n)=>`<td${lvC(l)}>${l?lvTxt(l)+' '+l:'無'}</td>`,R=(k,p)=>`<td${rkC(k)}><b>${RKN[k]}</b>${p?' '+p:''}</td>`,nm=i=>`<td class="l"><b>${dn(NS[i])}</b></td>`,row=f=>NS.map((_,i)=>`<tr>${nm(i)}${f(i)}</tr>`).join('');
+  const L=(l,n)=>`<td${lvC(l)}><span class="lvl">${lvTxt(l)}</span></td>`,R=(k,p)=>`<td${rkC(k)}><b class="lvl">${RKN[k]}</b>${p?' '+p:''}</td>`,nm=i=>`<td class="l"><b>${dn(NS[i])}</b></td>`,row=f=>NS.map((_,i)=>`<tr>${nm(i)}${f(i)}</tr>`).join('');
   const K={ty:['Ty','VT','WT','LT','PT','RT'],eq:['Q','VQ','WQ','LQ','PQ','RQ'],ca:['Ca','VC','WC','LC','PC','RC']}[rkTry];
   const CM=rkTry==='ca'&&RKLV.mu;
-  $('rkOv').innerHTML=K?`<table><thead><tr><th class="l">島</th><th>危害性</th><th>× 脆弱性</th><th>＝ 設施<br>受影響程度</th><th>× 暴露性</th><th>＝ 風險</th></tr></thead><tbody>${row(i=>m[K[0]][i]?L(m[K[0]][i])+L(m[K[1]][i]).replace('</td>',CM&&m.CS[i]?'<br><small>含微波容量不足加 1 級</small></td>':'</td>')+R(m[K[3]][i],m[K[2]][i])+`<td${lvC(m.E[i])}>${lvTxt(m.E[i])} ${ekT(m.EK[i])}</td>`+R(m[K[5]][i],m[K[4]][i]):`<td colspan="5">平常不靠海纜對外連線，沒有海纜中斷風險</td>`)}</tbody></table>`
+  $('rkOv').innerHTML=K?`<table><thead><tr><th class="l">島</th><th>危害性</th><th>× 脆弱性</th><th>＝ 設施<br>受影響程度</th><th>× 暴露性</th><th>＝ 風險</th></tr></thead><tbody>${row(i=>m[K[0]][i]?L(m[K[0]][i])+L(m[K[1]][i]).replace('</td>',CM&&m.CS[i]?'<br><small>含微波容量不足加 1 級</small></td>':'</td>')+R(m[K[3]][i],m[K[2]][i])+`<td${lvC(m.E[i])}><span class="lvl">${lvTxt(m.E[i])}</span></td>`+R(m[K[5]][i],m[K[4]][i]):`<td colspan="5">平常不靠海纜對外連線，沒有海纜中斷風險</td>`)}</tbody></table>`
   :`<table><thead><tr><th class="l" rowspan="2">島</th><th rowspan="2">韌性<br>分數</th>${RKH.map(h=>`<th colspan="2" class="gs">${h[0]}</th>`).join('')}</tr><tr>${RKH.map(()=>'<th class="gs">設施<br>受影響程度</th><th>風險</th>').join('')}</tr></thead><tbody>${row(i=>`<td><b>${r.S[i].toFixed(1)}</b></td>`+RKH.map(h=>R(m[h[1]][i]).replace('<td','<td data-s="1"')+R(m[h[2]][i])).join(''))}</tbody></table>`;
-  $('rkOvN').textContent=K?'危害性與脆弱性的數字 1～5 是級數，暴露性的數字是倍率；設施受影響程度與風險的數字是相乘的結果。由左往右讀：危害性 × 脆弱性＝設施受影響程度，再 × 暴露性倍率＝風險。':'危害性 × 脆弱性＝設施受影響程度，再依暴露性（影響人數）小幅增減＝風險。深橘＝高、淺橘＝中、沒有底色＝低；「無」表示平常不靠海纜。';
-  document.querySelectorAll('#rkTry button').forEach(b=>{const on=b.dataset.v===rkTry;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  document.querySelectorAll('[data-hw]').forEach(e=>{const k=e.dataset.hw,w=rkD.hw&&rkD.hw[k];if(w)e.innerHTML='<b>'+r2(100-w[1]-(k==='ca'?0:w[0]))+'%</b>'});
-  rkRaw(rkD,m,r)}
+  $('rkOvN').textContent=K?'低、中低、中、中高、高依序為 1～5 分，危害性以加權後的小數相乘；設施受影響程度與風險的數字是相乘的結果。由左往右讀：危害性 × 脆弱性＝設施受影響程度，再 × 暴露性倍率＝風險。':'危害性 × 脆弱性＝設施受影響程度，再依暴露性（影響人數）小幅增減＝風險。深橘＝高、淺橘＝中、沒有底色＝低；「無」表示平常不靠海纜。';
+  document.querySelectorAll('#rkTry button').forEach(b=>{const on=b.dataset.v===(K?rkTry:'all');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  rkNow(rkD);rkRaw(rkD,m,r)}
 $('rkTry').onclick=e=>{const b=e.target.closest('button');if(!b)return;rkTry=b.dataset.v;rkOverview()};
 const BDH={Ty:'颱風',Q:'地震'};
 const median=v=>{const a=v.filter(x=>x!==null).sort((x,y)=>x-y),n=a.length;return n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2};
@@ -755,7 +1023,7 @@ function bdChart(H,b,r,ht){const v=b.v(r),base=b.base(v),ok=NS.map((_,i)=>i).fil
     const over=g.length?ly[g.length-1]-(h-Bt-8):0,un=g.length?10-ly[0]:0;g.forEach((i,k)=>pts.push([i,X(l)-cw*0.36,Y(v[i]),ly[k]-Math.max(0,over)+Math.max(0,un)]))}
   const nm=i=>anon?dn(NS[i]):NS[i].replace('本島','');
   return {svg:`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${ht}危害性與${b.t}的對照圖" style="width:100%;height:auto;display:block">
-<rect x="${L+cw*3}" y="${Y(base)}" width="${cw*2}" height="${h-Bt-Y(base)}" fill="light-dark(#fdeadb,#3a2413)"/>
+<rect x="${L+cw*3}" y="${Y(base)}" width="${cw*2}" height="${h-Bt-Y(base)}" class="bz"/>
 ${[1,2,3,4,5].map(l=>`<text x="${X(l)}" y="${h-Bt+18}" text-anchor="middle" font-size="13" fill="var(--ink)">${LVN[l-1]}</text>`).join('')}
 <line x1="${L}" x2="${W-Rr}" y1="${h-Bt}" y2="${h-Bt}" stroke="var(--mut)"/><line x1="${L}" x2="${W-Rr}" y1="${Y(base)}" y2="${Y(base)}" stroke="var(--red)" stroke-dasharray="5 4"/>
 <text x="${L-6}" y="${Y(base)+4}" text-anchor="end" font-size="12" fill="var(--red)">${b.f(base)}</text>
@@ -768,13 +1036,13 @@ let rkTry='all',bdH=store.get('bdh10')||'Ty',bdB=store.get('bdb10')||'d1';if(!['
 function bdView(m,r){const c1=bdChart(m[bdH].map(lvR),BDB[bdB],r,BDH[bdH]),c2=bdChart(m.Ca.map(lvR),BDB.d2,r,'海纜中斷'),j=a=>a.map(i=>dn(NS[i])).join('、');
   const say=(c,n)=>c.bad.length?`<b class="rkz">${j(c.bad)}</b> 的${n}危害性在「中高」以上，而且設施低於基準，宜優先檢視。`:`沒有島同時出現${n}危害性「中高」以上、設施低於基準的情形。`,op=(o,v)=>o.map(([a,t])=>`<option value="${a}"${a===v?' selected':''}>${t}</option>`).join('');
   $('bdBox').innerHTML=`<div class="bdg"><section><h3>颱風、地震與島內設施</h3><div class="rkr"><label class="rks"><span>災害</span><select id="bdH">${op(Object.entries(BDH),bdH)}</select></label><label class="rks"><span>設施項目</span><select id="bdB">${op(['d1','ln','rm'].map(a=>[a,BDB[a].t]),bdB)}</select></label></div>
-${c1.svg}<p>${say(c1,BDH[bdH])}</p><p class="note">${corTxt(rankCor(m[bdH].map(lvR),c1.v))}紅色虛線為基準：${BDB[bdB].bt}。</p></section>
-<section><h3>海纜中斷與聯外線路</h3><p class="note" style="margin-top:0">只列平常使用海纜或經海纜轉接的島。</p>${c2.svg}<p>${say(c2,'海纜中斷')}</p><p class="note">${corTxt(rankCor(m.Ca.map(lvR),c2.v))}紅色虛線為基準：${BDB.d2.bt}。</p></section></div>`;
+<div class="scroll">${c1.svg}</div><p>${say(c1,BDH[bdH])}</p><p class="note">${corTxt(rankCor(m[bdH].map(lvR),c1.v))}紅色虛線為基準：${BDB[bdB].bt}。</p></section>
+<section><h3>海纜中斷與聯外線路</h3><p class="note" style="margin-top:0">只列平常使用海纜或經海纜轉接的島。</p><div class="scroll">${c2.svg}</div><p>${say(c2,'海纜中斷')}</p><p class="note">${corTxt(rankCor(m.Ca.map(lvR),c2.v))}紅色虛線為基準：${BDB.d2.bt}。</p></section></div>`;
   $('bdH').onchange=e=>{bdH=e.target.value;store.set('bdh10',bdH);bdView(m,r)};$('bdB').onchange=e=>{bdB=e.target.value;store.set('bdb10',bdB);bdView(m,r)}}
 const GAPC=['機房備援','線路分離','高抗災基地臺','設施分散','備援電力','衛星調度'];
-function gapTb(){const H=NS.map((_,i)=>Math.max(RKLV.Ty[i],RKLV.Q[i])),g=RKLV.gap,sc=i=>g[i].reduce((s,x)=>s+(x||0),0),o=NS.map((_,i)=>i).sort((a,b)=>lvR(H[b])-lvR(H[a])||sc(b)-sc(a)),f=(i,l)=>g[i].map((x,k)=>x===l?GAPC[k]:'').filter(Boolean).join('、'),T=l=>`<td${lvC(l)}>${lvTxt(l)}</td>`;
+function gapTb(){const H=NS.map((_,i)=>Math.max(RKLV.Ty[i],RKLV.Q[i])),g=RKLV.gap,sc=i=>g[i].reduce((s,x)=>s+(x||0),0),o=NS.map((_,i)=>i).sort((a,b)=>lvR(H[b])-lvR(H[a])||sc(b)-sc(a)),f=(i,l)=>g[i].map((x,k)=>x===l?GAPC[k]:'').filter(Boolean).join('、'),T=l=>`<td${lvC(l)}><span class="lvl">${lvTxt(l)}</span></td>`;
   return `<p>颱風或地震危害性達「中高」以上的島，宜優先補強下列缺口：</p><ul>${o.filter(i=>lvR(H[i])>=4).map(i=>{const a=f(i,2),b=f(i,1);return `<li><b>${dn(NS[i])}</b>　${a?'不足：'+a:''}${a&&b?'；':''}${b?'部分不足：'+b:''}${a||b?'':'各項都足夠'}。</li>`}).join('')}</ul>
-<div class="scroll"><table id="gapMx"><thead><tr><th class="l">島</th><th>颱風<br>危害性</th><th>地震<br>危害性</th>${GAPC.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${o.map(i=>`<tr><td class="l"><b>${dn(NS[i])}</b></td>${T(RKLV.Ty[i])}${T(RKLV.Q[i])}${g[i].map(l=>`<td class="${l===2?'g2':l===1?'g1':''}">${l===null?'沒有資料':['足夠','部分不足','不足'][l]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<div class="scroll"><table id="gapMx"><thead><tr><th class="l">島</th><th>颱風<br>危害性</th><th>地震<br>危害性</th>${GAPC.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${o.map(i=>`<tr><td class="l"><b>${dn(NS[i])}</b></td>${T(RKLV.Ty[i])}${T(RKLV.Q[i])}${g[i].map(l=>`<td class="${l===2?'g2':l===1?'g1':''}"><span class="${l?'gk':''}">${l===null?'沒有資料':['足夠','部分不足','不足'][l]}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <p class="note">紅底＝不足，淺紅底＝部分不足。危害性高的島排在上面；危害性相同時，缺口多的島在前。只公開判定結果，不列原始數值。</p>`}
 function rkRaw(c,m,r){const nm=i=>dn(NS[i]),grp=(ix,val,fmt)=>{const g=new Map();ix.forEach(i=>{const k=fmt(val[i],i);g.set(k,[...(g.get(k)||[]),nm(i)])});return [...g].map(([k,a])=>`<span class="rwv"><b>${k}</b> ${a.join('、')}</span>`).join('')};
   [['vty',m.ST,m.VT,'ty'],['veq',m.SQ,m.VQ,'eq'],['vca',m.SC,m.VB,'ca']].forEach(([z,S,L,k])=>{const e=document.querySelector(`[data-raw="${z}"]`);if(!e)return;const all=NS.map((_,i)=>i).filter(i=>k!=='ca'||m.Ca[i]).sort((a,b)=>S[b]-S[a]),no=NS.filter((_,i)=>k==='ca'&&!m.Ca[i]).map(dn);
@@ -795,23 +1063,22 @@ function rkPanel(){const c=rkD,num=(p,v,st,lb)=>`<label class="rkn"><span>${lb}<
 <p class="rwt">構面權重</p><div class="vwb"><button type="button" data-vb="${k}.role">依災害關係給分</button><button type="button" data-vb="${k}.auto">即時計算 D-CRITIC</button><button type="button" data-vb="${k}.eq">權重相同</button></div>
 <table class="vwt"><thead><tr><th class="l">採計的構面與題目</th><th>權重</th><th>實際比重</th></tr></thead><tbody>${DIMS.map((d,j)=>`<tr><td class="l"><label><input type="checkbox" data-p="dims.${k}.${j}" ${c.dims[k][j]?'checked':''}>${d} ${DNAME[d]}</label></td><td><input type="number" min="0" step="1" data-p="vw.${k}.${j}" aria-label="${DIMN[k]} ${d} 權重"></td><td data-sh="${k}.${j}"></td></tr><tr class="vq"><td class="l" colspan="3">${j===1?'<small>依各方向的聯外線路條數計分，不分題</small>':`<details><summary><span data-qn="${k}.${j}"></span></summary>${RKQ(d).map(q=>`<label><input type="checkbox" data-q="${k}|${q}"><span>${q} ${QDATA[q].text}<small>${rng(q)}</small></span></label>`).join('')}</details>`}</td></tr>`).join('')}</tbody></table>
 <p class="note">「依災害關係給分」：主要受損原因 3、次要受損原因 2、協助應變 1、無關 0，由計畫團隊判定。「即時計算 D-CRITIC」：依目前採計的題目重新計算，反映 12 島在各構面的差異大小，不反映構面對該災害的重要性。12 島同分的題目不影響島與島的高低，但會影響得分高低。</p><p class="rwt">分級標準</p>`;
-  const stBox=z=>Object.entries(DIMN).map(([k,n])=>`<p class="rwh">${n}</p><div class="rkr">${c[z][k].map((v,j)=>num(`${z}.${k}.${j}`,v,1,RKN[j+2]+'：下限')).join('')}</div><div class="rwb" data-raw="${z}.${k}"></div>`).join('');
-  return `<div id="rkBox" class="rkbox">
-<h3>分級標準：設定各等級的下限</h3>
-<p class="note">危害性與暴露性只公開分級，不能調整。各項下方列出 12 島目前的結果，可先檢視分布再決定標準。如果不使用某一級，將該級與上一級的下限填入相同數字即可。</p>
-<div class="rkf"><fieldset><legend>第一階段：設施受影響程度<small>危害性 × 脆弱性（1～25）</small></legend><p class="note">三種災害可分別設定。</p>${stBox('weak')}${why('weak')}</fieldset>
-<fieldset><legend>第二階段：風險<small>設施受影響程度 × 暴露性倍率</small></legend><p class="note">三種災害可分別設定；暴露性倍率由三種災害共用，因為同一座島的人口相同。</p>${stBox('risk')}${why('risk')}</fieldset>
-<fieldset><legend>暴露性倍率<small>依常住人口的等級換算</small></legend>${num('ew',c.ew,5,'最大增減幅度（%）')}<p class="note">常住人口先分成五級，「中」為 1 倍，「高」增加、「低」減少這個幅度，「中高」與「中低」為一半。填 0 表示不考慮人口。</p><div class="rwb" data-raw="ekx"></div></fieldset>${RKI.filter(z=>!(z[0]==='of'&&c.hw)).map(([k,nm,u,st])=>`<fieldset><legend>${nm}<small>${u}</small></legend>${VK[k]?vwBox(VK[k]):''}<div class="rkr">${c.cut[k].map((v,j)=>num(`cut.${k}.${j}`,v,st,VK[k]?LVN[j]+'：下限（分）':LVN[j+1]+'：下限')).join('')}</div>${VK[k]?'<p class="note">低於「中高」下限者為「高」。</p>':''}<div class="rwb" data-raw="${k}"></div>${why(k)}</fieldset>`).join('')}
-</div>
-<h3>設定脆弱性權重時的參考資料</h3>
-<p class="note">D4 服務可用性反映過去一年通訊中斷的結果，不是設施本身的條件，因此不納入脆弱性，改用來判斷危害性。</p>
-<div class="rwb" data-raw="dimx"></div></div>`}
+  const stBox=z=>Object.entries(DIMN).map(([k,n])=>`<div class="rkq"><p class="rwh">${n}</p><div class="rkr">${c[z][k].map((v,j)=>num(`${z}.${k}.${j}`,v,1,RKN[j+2]+'：下限')).join('')}</div><div class="rwb" data-raw="${z}.${k}"></div></div>`).join('');
+  // 依「危害性 × 脆弱性 × 暴露性＝風險」分節；每一項右側顯示目前的設定（data-now，由 rkNow 更新）
+  const F=(k,t,u,b)=>`<details class="rkd" data-g="${k}"><summary>${t}${u?`<small>${u}</small>`:''}<em data-now="${k}"></em></summary><div>${b}</div></details>`,G=(k,h,b)=>`<details class="iset" data-g="${k}"><summary><h3>${h}</h3></summary><div>${b}</div></details>`,
+    P=(n,...a)=>`<section class="rkgp"><h4>${n}</h4><div>${a.join('')}</div></section>`,
+    Vf=(k,t)=>F(k,t,'採計的構面、權重與分級',`${vwBox(VK[k])}<div class="rkr">${c.cut[k].map((v,j)=>num(`cut.${k}.${j}`,v,1,LVN[j]+'：下限（分）')).join('')}</div><p class="note">低於「中高」下限者為「高」。</p><div class="rwb" data-raw="${k}"></div>${why(k)}`);
+  return `<div id="rkBox" class="rkbox"><p class="note" style="margin:0 0 12px">危害性與暴露性只公開分級，不能調整；這裡可以調整脆弱性、暴露性倍率與風險的分級標準。每個分級都要填「下限」，也就是達到多少才算這一級；不使用某一級時，填和上一級相同的數字。</p>
+${G('s2','一、脆弱性：通訊設施有多容易受影響',`${P('各災害',Vf('vty','颱風的脆弱性'),Vf('veq','地震的脆弱性'),Vf('vca','海纜中斷的脆弱性'))}${P('參考資料',F('dimx','各島各構面的得分','設定權重時對照',`<div class="rwb" data-raw="dimx"></div>`))}`)}
+${G('s3','二、暴露性：通訊中斷會影響多少人',P('三種災害',F('ew','人口最多讓風險增減多少','暴露性倍率',`${num('ew',c.ew,5,'最大增減幅度（%）')}<p class="note">常住人口分成五級，「中」為 1 倍，「高」增加、「低」減少這個幅度，「中高」與「中低」為一半。填 0 表示不考慮人口。</p><div class="rwb" data-raw="ekx"></div>`)))}
+${G('s4','三、風險：相乘後多少算高、中、低',`${P('結果',F('risk','風險的分級','危害性 × 脆弱性 × 暴露性倍率',`<p class="note">三種災害可分別設定。</p>${stBox('risk')}`))}${P('參考指標',F('weak','設施受影響程度的分級','危害性 × 脆弱性，不考慮人口',`<p class="note">用來找出人口少、但設施較難承受當地災害的島，不影響風險等級。</p>${stBox('weak')}`))}`)}</div>`}
 let rkTm=0;
-function rkSetView(){$('rkSet').innerHTML=rkPanel();
+function rkSetView(){const op=$('rkBox')?[...document.querySelectorAll('#rkSet [data-g][open]')].map(e=>e.dataset.g):['s2','s4'];
+  $('rkSet').innerHTML=rkPanel();op.forEach(g=>{const e=document.querySelector(`#rkSet [data-g="${g}"]`);if(e)e.open=true});
   const mk=k=>{if(!rkD.vw[k]){const h=vShare(rkD,k,rkR);rkD.vw[k]=h.map((x,d)=>rkD.dims[k][d]?+(x*100).toFixed(1):+(rkR.w[d]*100).toFixed(1))}};
   const go=()=>{clearTimeout(rkTm);rkTm=setTimeout(()=>{if(!rkErr(rkD)){rkA=jcp(rkD);upd()}else verUI()},150)};
   $('rkBox').oninput=e=>{const z=e.target.dataset.q;if(z){const [k,q]=z.split('|');rkD.ex[k]=e.target.checked?rkD.ex[k].filter(x=>x!==q):[...rkD.ex[k],q];const j=DIMS.indexOf(D.dim[q]),el=document.querySelector(`[data-qn="${k}.${j}"]`);if(el)el.textContent=`採計 ${rkQs(rkD,k,DIMS[j]).length}／${RKQ(DIMS[j]).length} 題`;go();return}const p=e.target.dataset.p;if(!p)return;if(p.startsWith('vw.'))mk(p.split('.')[1]);const q=p.split('.'),last=q.pop();let o=rkD;q.forEach(x=>o=o[x]);
-    o[last]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.type==='number'?(e.target.value.trim()===''?NaN:+e.target.value):['radius','hubUp','use'].includes(last)?+e.target.value:e.target.value;go()};
+    o[last]=e.target.type==='checkbox'?(e.target.checked?1:0):e.target.type==='number'?(e.target.value.trim()===''?NaN:+e.target.value):['radius','hubUp','use','tm4'].includes(last)?+e.target.value:e.target.value;go()};
   $('rkBox').onclick=e=>{const y=e.target.closest('[data-iq]');if(y){const [k,v]=y.dataset.iq.split('.');rkD.ex[k]=v==='all'?[]:rkSug(k);go();return}const b=e.target.closest('[data-vb]');if(!b)return;const [k,v]=b.dataset.vb.split('.');rkD.vw[k]=v==='auto'?null:v==='role'?RKDEF.vw[k].slice():Array(6).fill(+(100/rkD.dims[k].filter(x=>x).length).toFixed(1));go()};
   if(rkR)rkOverview()}
 let rkV='res',rkHz=['ty','eq','ca'].includes(store.get('rkh11'))?store.get('rkh11'):'ty',rkSel=-1;
@@ -827,12 +1094,15 @@ const rkShared=c=>['ty','eq','ca'].every(k=>!c.vw[k]&&!c.ex[k].length&&c.dims[k]
 function rkFx(m,r,c,o){const v=vShare(c,o.k,r),X=rkX(c,o.k,r),f=NS.map((_,i)=>{const q={},T=v.reduce((a,x,d)=>X[i][d]===null?a:a+x,0),add=(g,x)=>{const n=polOf(g);if(n&&RKD[n]!==undefined&&x>1e-6)q[n]=(q[n]||0)+x};
     DIMS.forEach((d,k)=>{if(!v[k]||X[i][k]===null)return;if(k===1){add({d},100*v[k]/T*(1-X[i][1]));return}const Q=rkQs(c,o.k,d).filter(z=>r.it[z]&&r.it[z][i]!==null),s=Q.reduce((a,z)=>a+rkQw(z),0);Q.forEach(z=>{if(!(exCommon&&COMMON.includes(z)))add({d,q:z},100*v[k]/T*rkQw(z)/s*(1-r.it[z][i]))})});return q});
   const ix=rkOrd(m,o),mh=mean(ix.map(i=>m[o.H][i])),dir=POL.map(p=>p[0]).map(n=>({n,s:ix.reduce((a,i)=>a+(f[i][n]||0)*m[o.H][i]/mh,0),top:ix.filter(i=>(f[i][n]||0)>0.05).sort((a,b)=>f[b][n]*m[o.H][b]-f[a][n]*m[o.H][a])}))/*T*/.map(d=>({...d,top:topTie(d.top,i=>f[i][d.n]*m[o.H][i])})).filter(d=>d.s>0.05).sort((a,b)=>b.s-a.s);return {f,ix,dir}}
+function rkTop(m,o,ix=rkOrd(m,o)){return {l:3,a:ix.filter(i=>m[o.R][i]===3)}}
+const rkTop2=(m,o,ix)=>{const l=[3,2].find(l=>ix.some(i=>m[o.R][i]===l))||0;return {l,a:l?ix.filter(i=>m[o.R][i]===l):[]}};
 const jn=a=>a.map(i=>dn(NS[i])).join('、');
-function rkSay(m,o,x){const hi=x.ix.filter(i=>m[o.R][i]===3),wk=x.ix.filter(i=>m[o.L][i]===3&&m[o.R][i]<3);
-  return `就${o.n}來說，${hi.length?`需要優先補強的島是${jn(hi)}（風險高）`:'沒有島的風險達到「高」'}${wk.length?`；${jn(wk)}設施受影響程度高，但影響人數較少，風險未達「高」，仍須留意`:''}。`}
-function rkLead(m){return `<p class="rklead">需要優先補強的島，因災害類型而異</p><ul>${RKO.map(o=>`<li>${rkSay(m,o,{ix:rkOrd(m,o)})}</li>`).join('')}</ul>`}
+function rkSay(m,o,x){const {l,a:hi}=rkTop2(m,o,x.ix),wk=x.ix.filter(i=>m[o.L][i]===3&&!hi.includes(i));
+  return `就${o.n}來說，${hi.length?`需要優先補強的島是${jn(hi)}（風險${RKN[l]}）`:'各島的風險都是「低」'}${wk.length?`；${jn(wk)}設施受影響程度高，但影響人數較少，仍須留意`:''}。`}
+function rkLead(m){return `<p class="rklead">需要優先補強的島，因災害類型而異</p><div class="top3${RKO.some(o=>rkTop(m,o).a.length>3)?' many':''}">${RKO.map(o=>{const x=rkOrd(m,o),{l,a:hi}=rkTop(m,o,x),wk=x.filter(i=>m[o.L][i]===3&&!hi.includes(i));
+  return `<div${hi.length?' class="on"':''}><p>就<b>${o.n}</b>來說，${hi.length?'需要優先補強的島是':''}</p><p class="big">${hi.length?`<span>${hi.map((i,k)=>`<span class="nb1">${dn(NS[i])}${k<hi.length-1?'、':''}</span>`).join('')}</span> <span class="h${l}"><span class="lvl">風險${RKN[l]}</span></span>`:'沒有島的風險達到「高」'}</p>${wk.length?`<p>${jn(wk)}設施受影響程度高，但影響人數較少，仍須留意。</p>`:''}</div>`}).join('')}</div>`}
 const PUBO=NS.map((_,i)=>i).sort((a,b)=>dn(NS[a])<dn(NS[b])?-1:1);
-function rkWhy(m,r,c){const i=rkSel,lb=l=>l===3?' h3':l===2?' h2':'',L5=l=>lvTxt(l),w={ty:`危害性依災害地理資訊「${L5(RKLV.TyB[i])}」、官方通報災情「${L5(RKLV.OF[i])}」與問卷 D4「${L5(RKLV.D4L[i])}」加權。`,eq:`危害性依災害地理資訊「${L5(RKLV.QB[i])}」加權；12 島沒有地震造成通訊中斷的紀錄，其餘兩項都以最低計。`,ca:{none:'平常不靠海纜對外連線，沒有海纜中斷風險。',hub:'須經樞紐島的海纜對外連線，樞紐島的海纜中斷時會一併受影響。',direct:''}[RKLV.how[i]]+(RKLV.how[i]==='none'?'':`危害性依海纜中斷次數「${L5(RKLV.CaB[i])}」與問卷 D4「${L5(RKLV.D4L[i])}」加權。`)};
+function rkWhy(m,r,c){const i=rkSel,lb=l=>l===3?' h3':l===2?' h2':'',L5=l=>lvTxt(l),w={ty:`危害性依官方資料「${L5(RKLV.TyB[i])}」、NCC 與 NCDR 歷史災情「${L5(RKLV.OF[i])}」與問卷 D4「${L5(RKLV.D4L[i])}」加權。`,eq:`危害性依建築物耐震設計規範「${L5(RKLV.QB[i])}」加權；12 島沒有地震造成通訊中斷的紀錄，其餘兩項都以最低計。`,ca:{none:'平常不靠海纜對外連線，沒有海纜中斷風險。',hub:'須經樞紐島的海纜對外連線，樞紐島的海纜中斷時會一併受影響。',direct:''}[RKLV.how[i]]+(RKLV.how[i]==='none'?'':`危害性依海纜中斷次數「${L5(RKLV.CaB[i])}」與問卷 D4「${L5(RKLV.D4L[i])}」加權。`)};
   $('rkWhy').innerHTML=`<h3>${dn(NS[i])}的分級原因</h3><p style="margin:0 0 4px">暴露性為「${lvTxt(m.E[i])}」，風險乘以 ${ekT(m.EK[i])}，三種災害都相同；危害性與脆弱性則依災害分別評估。</p>`+RKO.map(o=>{const H=m[o.H][i],V=m[o.V][i],L=m[o.L][i],R=m[o.R][i],A=o.k==='ca'&&RKLV.mu&&m.CS[i]?m.VB[i]:0;
     return `<section><h4>${o.n}${R?`<span class="rkp${lb(R)}">風險${RKN[R]}</span>`:''}</h4>${R?`<p class="rkeq"><span>危害性<b>${lvTxt(H)}</b></span><i>×</i><span>脆弱性<b>${lvTxt(V)}</b></span><i>×</i><span>暴露性<b>${lvTxt(m.E[i])}</b></span><i>＝</i><span>風險<b>${RKN[R]}</b></span></p>`:''}<p class="note">${w[o.k]}${R?`脆弱性依 ${dimL(c,o.k)} 的得分判斷，加權平均為 ${m[o.S][i].toFixed(1)} 分，分數越低越容易受影響。${A?`依得分為「${lvTxt(A)}」；海纜中斷時微波容量不足以承接尖峰用量，再加 1 級${V===A?'（已是最高級，不再增加）':`，為「${lvTxt(V)}」`}。`:''}不考慮人口時，設施受影響程度為「${RKN[L]}」。`:''}</p></section>`}).join('');
   document.querySelectorAll('#rkRes tbody tr').forEach(x=>{const on=+x.dataset.i===i;x.classList.toggle('sel',on);x.querySelector('button').setAttribute('aria-pressed',on)})}
@@ -851,40 +1121,13 @@ function cfdView(r){const cf=cfdM==='cfd',k=cf?0:1,Z=RKLV.cfd,g=v=>PUBO.filter(i
 <h2>計算方法</h2><ol><li><b>災害假設：</b>災害為圓形，圓內的設施全部失效；依序以每座設施為中心，找出符合失效條件的最小半徑。</li><li><b>設施連線：</b>關鍵失效距離假設設施兩兩相連，屬於理想情境。</li><li><b>島嶼基準距離：</b>√（長半軸 × 短半軸）÷ 2，長、短半軸取自島嶼的最小外接橢圓；島嶼越大，要求的分散程度越高。</li></ol>
 <p class="note">設施位置屬敏感資訊，不公開。設施點位由計畫團隊蒐集整理，不是業者填報。</p>`;
   $('cfdNav').onclick=e=>{const b=e.target.closest('button');if(!b)return;cfdM=b.dataset.m;cfdView(r);$('cfdNav').querySelector(`[data-m=${cfdM}]`).focus({preventScroll:true})}}
-function riskView(r){rkR=r;const c=rkA,m=rkCalc(c,r),E=m.E,T=l=>`<td${lvC(l)}>${lvTxt(l)}</td>`,R=k=>`<td${rkC(k)}><b>${RKN[k]}</b></td>`,nm=i=>`<td class="l"><b>${dn(NS[i])}</b></td>`,sm='cursor:pointer;color:var(--navy);font-weight:700;min-height:36px';
+function riskView(r){rkR=r;const c=rkA,m=rkCalc(c,r),E=m.E,T=l=>`<td${lvC(l)}><span class="lvl">${lvTxt(l)}</span></td>`,R=k=>`<td${rkC(k)}><b class="lvl">${RKN[k]}</b></td>`,nm=i=>`<td class="l"><b>${dn(NS[i])}</b></td>`,sm='cursor:pointer;color:var(--navy);font-weight:700;min-height:36px';
   const lost=NS.map((_,i)=>polLost(r,i)),HM=NS.map((_,i)=>Math.max(m.Ty[i],m.Q[i],m.Ca[i])),mH=mean(HM),FX=RKO.map(o=>rkFx(m,r,c,o,lost));
   const PD=POL.filter(p=>p[3].length).map(([n,nm])=>{const raw=lost.reduce((s,o)=>s+(o[n]||0),0),hw=lost.reduce((s,o,i)=>s+(o[n]||0)*HM[i]/mH,0);
     const top=NS.map((_,i)=>[i,(lost[i][n]||0)*HM[i]]).filter(x=>x[1]>0.005).sort((a,b)=>b[1]-a[1]);return {n,nm,raw,hw,top:topTie(top,x=>x[1])}}).sort((a,b)=>b.hw-a.hw);
   const sm3=(a,b,z)=>NS.every((_,i)=>m[a][i]===m[b][i]||z&&!m.RC[i]),HN={ty:'颱風',eq:'地震',ca:'海纜<br>中斷'},VG=sm3('VT','VQ')?sm3('VT','VC',1)?[['三種災害相同','VT']]:[['颱風<br>地震','VT'],['海纜<br>中斷','VC',1]]:[['颱風','VT'],['地震','VQ'],['海纜<br>中斷','VC',1]],W=RKLV.hw,sh=rkShared(c),
     LVT=(k,h)=>`<div class="scroll"><table><thead><tr><th class="l">${h}</th>${LVN.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${k.map(([n,q])=>`<tr><td class="l"><b>${n}</b></td>${LVN.map((_,l)=>{const a=c.cut[q];return `<td>${l===0?a[0]+' 以上':l===4?'未滿 '+a[3]:a[l]===a[l-1]?'—':a[l]+'～未滿 '+a[l-1]}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`;
-  $('risk').innerHTML=`<style>
-.rkbox{border:1px solid var(--line);border-radius:10px;padding:4px 16px 12px;margin:14px 0;background:var(--card)}
-.rkbox summary{cursor:pointer;color:var(--navy);font-weight:700;min-height:44px;line-height:44px}
-.rkbox h3{margin:18px 0 8px}.rkbox fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:6px 12px 12px;background:var(--bg)}
-.rkbox legend{font-weight:700;padding:0 4px}.rkbox legend small{font-weight:400;color:var(--mut);margin-left:8px}
-.rkr{display:flex;flex-wrap:wrap;gap:8px 14px}.rkn,.rks,.rkw{display:grid;gap:2px;font-size:14px}.rkn{width:128px}.rkw{margin-top:8px}.rkw span{color:var(--mut)}
-.rkbox input,.rkbox select{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px}
-.rkbox .note{margin:6px 0 0}.rkc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:8px 24px;margin-top:10px}
-.rkc>div{display:grid;grid-template-columns:5em minmax(0,1fr) 72px 1.2em;gap:8px;align-items:center;font-size:15px}
-.rkwho{display:block;color:var(--mut);line-height:1.5;margin-top:4px}#rkCut td,#rkCut2 td,#rkCut3 td{vertical-align:top;min-width:7.5em}.rkz{color:var(--red)}.rkf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 14px}.rkf .rkn{flex:1 1 92px;width:auto}
-.rkfoot{background:var(--bg);padding:8px 0;border-top:1px solid var(--line)}.rksec:has(#rkBox[open]) .rkfoot{position:sticky;bottom:0;z-index:2}
-@media(max-width:600px){.rkbar button{font-size:14px;padding:0 10px}}
-.rkbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.rkbar button:disabled{opacity:.45;cursor:default}
-#rkApply:not(:disabled){background:var(--navy);color:var(--bg);font-weight:700}
-.bdg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px 32px}.bdg h3{margin-top:8px}.bdg select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);padding:0 8px;max-width:100%}
-.rknav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding-bottom:16px;border-bottom:1px solid var(--line)}.rklead{font-size:20px;font-weight:700;line-height:1.5;margin:0 0 8px;color:var(--navy)}
-.rkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:24px 40px;align-items:start;margin-top:16px}.rkg>*{min-width:0}
-#rkRes{width:100%}#rkRes th,#rkRes td{padding-left:7px;padding-right:7px}.rktry{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#rkOv table{width:100%;font-size:14px}#rkOv th,#rkOv td{padding-left:6px;padding-right:6px}.rkside{max-width:760px}@media(min-width:1180px){.rkset{display:grid;grid-template-columns:minmax(0,590px) minmax(0,1fr);gap:32px;align-items:start}.rkside{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto}.rkset h2{margin-top:0}}#rkOv td:first-child{white-space:nowrap}#rkOv th.gs,#rkOv td[data-s],#rkRes th.gs,#rkRes td[data-s]{border-left:2px solid var(--bg)}#rkRes th{white-space:nowrap}#rkRes button{font:inherit;font-weight:700;background:none;border:0;color:var(--navy);text-decoration:underline;text-underline-offset:3px;padding:0;min-height:40px;cursor:pointer;text-align:left}#rkRes td{padding-top:2px;padding-bottom:2px}#rkRes tr.sel td:first-child{background:var(--pale)}
-#rkWhy{border:1px solid var(--line);border-radius:10px;padding:4px 18px 14px;background:var(--card)}#rkWhy h4{display:flex;align-items:center;gap:10px;margin:14px 0 6px;font-size:16px}#rkWhy section{border-top:1px solid var(--line)}#rkWhy .note{margin:6px 0 0}#rkWhy{margin-top:20px}#rkWhy section{margin-top:0}@media(min-width:1000px){#rkWhy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}#rkWhy>h3,#rkWhy>p{grid-column:1/-1}}
-.rkp{padding:1px 12px;border-radius:6px;border:1px solid var(--line);font-size:15px}.rkp.h3{background:light-dark(#f3a76b,#8a4a1c)}.rkp.h2{background:light-dark(#fbd9bd,#4d2c14)}.rkst{display:flex;align-items:center;gap:10px;margin:8px 0 2px;font-size:15px}.rkeq{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:end;margin:0}.rkeq span{display:grid;font-size:13px;color:var(--mut)}.rkeq b{font-size:16px;color:var(--ink)}.rkeq i{font-style:normal;color:var(--mut)}
-.rwb{margin-top:10px}.rwt{font-size:14px;font-weight:700;margin:0 0 4px}.rwh{font-size:14px;font-weight:700;margin:8px 0 2px;color:var(--navy)}.rwl{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6}.rwk{align-self:start;text-align:center;border-radius:5px}.rwk.h3{background:light-dark(#f3a76b,#8a4a1c);font-weight:700}.rwk.h2{background:light-dark(#fbd9bd,#4d2c14)}.rwv{display:inline-block;margin-right:16px}.rwn{color:var(--mut)}
-.vwt tr.vq td{padding:0 6px 8px 36px;font-weight:400}.vwt tr.vq td:last-child{font-weight:400}.vwt tr.vq summary{cursor:pointer;color:var(--navy);min-height:32px;padding-top:4px}.vwt tr.vq label{align-items:start;padding:4px 0;line-height:1.5}.vwt tr.vq small{display:block;color:var(--mut)}.vwb button.on{background:var(--navy);color:var(--bg)}
-.vwb{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.vwt{width:100%;font-size:14px}.vwt td{padding:3px 6px}.vwt th{padding:6px}.vwt label{display:flex;align-items:center;gap:8px;min-height:36px}.vwt input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:0}.vwt input[type=number]{width:84px;min-height:36px}.vwt input:disabled{opacity:.35}.vwt td:last-child{font-weight:700}
-#gapMx td,#gapMx th{vertical-align:top}#gapMx th small{font-weight:400}#gapMx td:first-child{white-space:nowrap}#gapMx td.g2{background:light-dark(#f3c3c4,#6a2429);font-weight:700}#gapMx td.g1{background:light-dark(#fbe6e6,#3d1d22)}#rkNote{margin:0 0 18px}#rkNote ul{margin:6px 0}
-#rkSum td.l{white-space:normal;min-width:7em}#rkSum td.l:last-child{min-width:16em}.rkpg{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 32px}@media(min-width:1300px){.rkpg{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}.rkpg h3{margin:6px 0}@media(min-width:1300px){.rkpg>div{display:flex;flex-direction:column}.rkpg .scroll{flex:1}.rkpg table{height:100%}}.rkpg td.l:last-child{white-space:normal;min-width:13em}.rkpg td.l:nth-child(2),.rkPr td.l:nth-child(3){white-space:nowrap}.rkpg .rkPd td.l:nth-child(2){white-space:normal;min-width:11em}.rkpg .rkPd td.l:last-child{min-width:8em}.rkPr tr.nb td{border-top:3px solid var(--navy)}
-.rk3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 28px;margin:8px 0}.rk3 p{margin:0}
-</style>
-<div data-rv="res"><h2>各島風險等級<small>風險＝危害性 × 脆弱性 × 暴露性，颱風、地震、海纜中斷分開評估</small></h2>
+  $('risk').innerHTML=`<div data-rv="res"><h2>各島風險等級<small>風險＝危害性 × 脆弱性 × 暴露性，颱風、地震、海纜中斷分開評估</small></h2>
 <div class="feq"><div><b>危害性</b><p>當地災害有多強、多常發生。三種災害各有不同的等級。</p><button type="button" data-go="t7:haz">查看各島危害性</button></div><i>×</i><div><b>脆弱性</b><p>通訊設施有多容易受災害影響。韌性分數越低，脆弱性越高。</p><button type="button" data-go="t7:vul">查看各島脆弱性</button></div><i>×</i><div><b>暴露性</b><p>通訊中斷時會影響多少人。依常住人口分級，最多使風險增減 ${c.ew}%。</p><button type="button" data-go="t7:exp">查看各島暴露性</button></div><i>＝</i><div class="rs"><b>風險</b><p>分為高、中、低三級，用來判斷哪些島應優先補強。</p></div></div>
 ${rkLead(m)}<div class="scroll"><table id="rkRes"><thead><tr><th class="l" rowspan="2">島<br><small>點選可查看原因</small></th><th colspan="3" class="gs">危害性</th><th colspan="${VG.length}" class="gs">× 脆弱性</th><th class="gs">× 暴露性</th><th colspan="3" class="gs">＝ 風險</th></tr><tr>${RKO.map((o,q)=>`<th${q?'':' class="gs"'}>${HN[o.k]}</th>`).join('')}${VG.map(([n],q)=>`<th${q?'':' class="gs"'}>${n}</th>`).join('')}<th class="gs">影響人數</th>${RKO.map((o,q)=>`<th${q?'':' class="gs"'}>${HN[o.k]}</th>`).join('')}</tr></thead><tbody>
 ${PUBO.map(i=>{const g=(t,q)=>q?t:t.replace('<td','<td data-s="1"');return `<tr data-i="${i}"><td class="l"><button type="button">${dn(NS[i])}</button></td>${RKO.map((o,q)=>g(T(m[o.H][i]),q)).join('')}${VG.map(([,v,ca],q)=>g(T(ca&&!m.RC[i]?0:m[v][i]),q)).join('')}${g(T(E[i]),0)}${RKO.map((o,q)=>g(R(m[o.R][i]),q)).join('')}</tr>`}).join('')}</tbody></table></div>
@@ -893,30 +1136,31 @@ ${PUBO.map(i=>{const g=(t,q)=>q?t:t.replace('<td','<td data-s="1"');return `<tr 
 <h2>需要留意的島</h2>${findings(c,m)}</div>
 <div data-rv="haz"><h2>各島危害性<small>當地災害的強度與發生頻率，級數越高，災害越強或越常發生</small></h2>
 <div class="scroll"><table><thead><tr><th class="l">島</th><th>颱風</th><th>地震</th><th>海纜中斷</th></tr></thead><tbody>${PUBO.map(i=>`<tr>${nm(i)}${RKO.map(o=>T(m[o.H][i])).join('')}</tr>`).join('')}</tbody></table></div><p class="note">「無」表示平常不靠海纜對外連線。</p>
-<h2>危害性依據哪些資料</h2><div class="scroll"><table><thead><tr><th class="l">災害</th><th class="l">災害地理資訊</th><th class="l">官方通報災情</th><th class="l">問卷 D4：去年實際服務情況</th></tr></thead><tbody><tr><td class="l"><b>颱風</b></td><td class="l"><b>${r2(100-W.ty[0]-W.ty[1])}%</b>　設計風速、歷年經過次數與淹水潛勢</td><td class="l"><b>${W.ty[0]}%</b>　基地臺或市話中斷的通報，平均每年次數</td><td class="l"><b>${W.ty[1]}%</b>　單次最長中斷時間</td></tr><tr><td class="l"><b>地震</b></td><td class="l"><b>${r2(100-W.eq[0]-W.eq[1])}%</b>　耐震設計規範的地震係數</td><td class="l"><b>${W.eq[0]}%</b>　沒有通報紀錄，12 島都以最低計</td><td class="l"><b>${W.eq[1]}%</b>　沒有地震造成的中斷，12 島都以最低計</td></tr><tr><td class="l"><b>海纜中斷</b></td><td class="l">不適用</td><td class="l"><b>${r2(100-W.ca[1])}%</b>　官方公布的海纜中斷次數</td><td class="l"><b>${W.ca[1]}%</b>　單次最長中斷時間</td></tr></tbody></table></div>
-<h2>各項資料的分級</h2><div class="scroll"><table><thead><tr><th class="l" rowspan="2">島</th><th colspan="3" class="gs">颱風</th><th class="gs">地震</th><th colspan="3" class="gs">海纜中斷</th></tr><tr><th class="gs">災害地理資訊</th><th>官方通報災情</th><th>問卷 D4</th><th class="gs">災害地理資訊</th><th class="gs">連接方式</th><th>海纜中斷次數</th><th>問卷 D4</th></tr></thead><tbody>${PUBO.map(i=>`<tr>${nm(i)}${T(RKLV.TyB[i])}${T(RKLV.OF[i])}${T(RKLV.D4L[i])}${T(RKLV.QB[i])}<td>${HOW[RKLV.how[i]]}</td>${T(RKLV.CaB[i])}${RKLV.how[i]==='none'?'<td>—</td>':T(RKLV.D4L[i])}</tr>`).join('')}</tbody></table></div>
-<p class="note">須經樞紐島海纜轉接的島，計入樞紐島海纜的中斷次數${RKLV.hubUp?`，等級再提高 ${RKLV.hubUp} 級`:''}。設計風速與地震係數代表當地可能承受的外力強度，不代表設施是否已依規範建置。比重與分級由計畫團隊判定。</p></div>
+<h2>危害性依據哪些資料</h2><div class="scroll"><table><thead><tr><th class="l">災害</th><th class="l">設計規範等官方資料</th><th class="l">NCC 與 NCDR 歷史災情</th><th class="l">問卷 D4 業者回報過去一年災情</th></tr></thead><tbody><tr><td class="l"><b>颱風</b></td><td class="l"><b>${r2(100-W.ty[0]-W.ty[1])}%</b>　${RKLV.tyU}</td><td class="l"><b>${W.ty[0]}%</b>　基地臺或市話中斷的通報，平均每年次數</td><td class="l"><b>${W.ty[1]}%</b>　單次最長中斷時間</td></tr><tr><td class="l"><b>地震</b></td><td class="l"><b>${r2(100-W.eq[0]-W.eq[1])}%</b>　建築物耐震設計規範（短週期設計水平譜加速度係數）</td><td class="l"><b>${W.eq[0]}%</b>　沒有通報紀錄，12 島都以最低計</td><td class="l"><b>${W.eq[1]}%</b>　沒有地震造成的中斷，12 島都以最低計</td></tr><tr><td class="l"><b>海纜中斷</b></td><td class="l">不適用</td><td class="l"><b>${r2(100-W.ca[1])}%</b>　數位發展部韌性建設司公布的海纜中斷次數</td><td class="l"><b>${W.ca[1]}%</b>　單次最長中斷時間</td></tr></tbody></table></div>
+<h2>各項資料的分級</h2><div class="scroll"><table><thead><tr><th class="l" rowspan="2">島</th><th colspan="3" class="gs">颱風</th><th class="gs">地震</th><th colspan="3" class="gs">海纜中斷</th></tr><tr><th class="gs">設計規範等<br>官方資料</th><th>NCC 與 NCDR<br>歷史災情</th><th>問卷 D4</th><th class="gs">建築物耐震<br>設計規範</th><th class="gs">連接方式</th><th>海纜中斷次數</th><th>問卷 D4</th></tr></thead><tbody>${PUBO.map(i=>`<tr>${nm(i)}${T(RKLV.TyB[i])}${T(RKLV.OF[i])}${T(RKLV.D4L[i])}${T(RKLV.QB[i])}<td>${HOW[RKLV.how[i]]}</td>${T(RKLV.CaB[i])}${RKLV.how[i]==='none'?'<td>—</td>':T(RKLV.D4L[i])}</tr>`).join('')}</tbody></table></div>
+<p class="note">須經樞紐島海纜轉接的島，計入樞紐島海纜的中斷次數${RKLV.hubUp?`，等級再提高 ${RKLV.hubUp} 級`:''}。基本設計風速與短週期設計水平譜加速度係數代表當地可能承受的外力強度，不代表設施是否已依規範建置。比重與分級由計畫團隊判定。</p></div>
 <div data-rv="vul"><h2>各島脆弱性<small>通訊設施受災害影響的難易程度，級數越高，越容易受影響</small></h2>
 <p>${sh?'脆弱性由韌性分數換算：韌性分數越高，表示設施越完善，脆弱性越低。三種災害採用同一個分數。':'脆弱性由與該災害相關的構面得分換算：得分越高，表示設施越完善，脆弱性越低。'}${RKLV.mu?'海纜中斷時，微波容量不足以承接尖峰用量的島，脆弱性再加 1 級。':''}</p>
 <div class="scroll"><table><thead><tr><th class="l">島</th>${sh?'<th>韌性分數</th>':'<th>颱風<br>構面得分</th><th>地震<br>構面得分</th><th>海纜中斷<br>構面得分</th>'}<th>微波容量</th>${VG.map(([n])=>`<th>${n==='三種災害相同'?'脆弱性':n.replace('颱風<br>地震','颱風、地震').replace('海纜<br>中斷','海纜中斷')+'<br>脆弱性'}</th>`).join('')}</tr></thead><tbody>${PUBO.map(i=>`<tr>${nm(i)}${sh?`<td><b>${m.ST[i].toFixed(1)}</b></td>`:`<td>${m.ST[i].toFixed(1)}</td><td>${m.SQ[i].toFixed(1)}</td><td>${m.SC[i].toFixed(1)}</td>`}<td${RKLV.mw[i]===2?' class="h2"':''}>${['—','足夠','不足'][RKLV.mw[i]]}</td>${VG.map(([,v,ca])=>T(ca&&!m.RC[i]?0:m[v][i])).join('')}</tr>`).join('')}</tbody></table></div>
 <h2>得分如何換算成脆弱性等級</h2>${LVT(['vty','veq','vca'].every(k=>String(c.cut[k])===String(c.cut.vty))?[['得分（三種災害相同）','vty']]:[['颱風','vty'],['地震','veq'],['海纜中斷','vca']],'脆弱性等級')}
 ${sh?rkUsed(c,'ty',r):['ty','eq','ca'].map(k=>rkUsed(c,k,r).replace('展開脆弱性採計','展開'+DIMN[k]+'脆弱性採計')).join('')}
-<h2>海纜全部中斷時，微波容量是否足夠</h2><p>海纜全部中斷時，對外只剩微波；線路條數足夠，不代表容量足夠。微波容量不足以承接尖峰用量的島，較難承受海纜中斷，因此脆弱性加 1 級，最高 5 級。加 1 級由計畫團隊判定，不是測量結果。</p></div>
+<h2>海纜全部中斷時，微波容量是否足夠</h2><p>海纜全部中斷時，對外只剩微波；線路條數足夠，不代表容量足夠。微波容量不足以承接尖峰用量的島，較難承受海纜中斷，${RKLV.mu?'因此脆弱性加 1 級，最高 5 級。加 1 級由計畫團隊判定，不是測量結果。':'因此降低 D2 聯外通訊中微波的得分，並反映在採計 D2 的脆弱性。'}</p></div>
 <div data-rv="exp"><h2>各島暴露性<small>通訊中斷時可能受影響的人口</small></h2><p>暴露性依常住人口分級，三種災害都相同。人口多的島，風險略為調高；人口少的島略為調低，最多增減 ${c.ew}%，避免人口多寡主導結果。</p>
 <div class="scroll"><table style="max-width:640px"><thead><tr><th class="l">島</th><th>暴露性</th><th>風險倍率</th></tr></thead><tbody>${PUBO.map(i=>`<tr>${nm(i)}${T(E[i])}<td>${ekT(m.EK[i])}</td></tr>`).join('')}</tbody></table></div><p class="note">只公開分級，不列人口數。常住人口採 109 年人口及住宅普查，沒有納入遊客。</p></div>
 <div data-rv="cmp"><h2>危害性較高的島，尚缺哪些設施</h2><p>危害性越高的島，設施應越完善。下表列出與颱風、地震直接相關的六項設施，檢視各島的缺口。這裡只看危害性，不看暴露性與韌性分數，因此列出的島可能與「優先補強順序」不同。</p>${gapTb()}
 <h2>逐項對照：危害性與設施現況</h2><p>選擇災害與設施項目，可檢視 12 島的分布。越往右危害性越高，越往下設施越不足；落在右下角色塊的島，表示危害性高、但設施低於基準。</p><div id="bdBox"></div></div>
-<div data-rv="act"><h2>優先補強順序<small>先看哪些島要先補強，再看要從哪個推動方向著手</small></h2><p>本頁列出各島與各推動方向的優先補強順序。島嶼依颱風、地震、海纜中斷分別排序，不合併為總順序；推動方向除分別排序外，第四節另列三種災害合計的順序。</p>
-<div class="scroll"><table id="rkSum"><thead><tr><th class="l">災害</th><th class="l">最需要優先補強的島<br><small>風險高</small></th><th class="l">須留意的島<br><small>影響人數較少，但設施受影響程度高</small></th><th class="l">最需要優先補強的推動方向<br><small>前兩名</small></th></tr></thead><tbody>${RKO.map((o,k)=>{const x=FX[k];return `<tr><td class="l"><b>${o.n}</b></td><td class="l"><b>${jn(x.ix.filter(i=>m[o.R][i]===3))||'沒有'}</b></td><td class="l">${jn(x.ix.filter(i=>m[o.L][i]===3&&m[o.R][i]<3))||'沒有'}</td><td class="l">${x.dir.slice(0,2).map(d=>pname(d.n)).join('、')||'—'}</td></tr>`}).join('')}</tbody></table></div>
-<div class="ex" id="rkFin"><p><b>這裡的順序只依風險排列，尚未納入財務可行性。</b>排在前面表示風險較高，不代表要馬上完成。實際投入時程仍須評估：</p><ul><li><b>經費：</b>建置費用、每年的維運費用，以及可用的預算與補助。</li><li><b>施作條件：</b>工期、用地與許可，以及業者的配合意願。</li><li><b>效益：</b>同樣的經費，投入哪一座島、哪一個推動方向能降低較多風險。</li></ul><p>因此，排在前面的島如果需要高額工程，可以先推動經費較低的措施，大型工程再分年編列預算；排在後面的島如果有經費低、短期可完成的項目，也可以提前辦理。</p></div>
+<div data-rv="act"><h2>優先補強順序<small>先看哪些島要先補強，再看要從哪個推動方向著手</small></h2><div class="ex" id="rkFin"><p><b>這裡的順序只依風險排列，尚未納入財務可行性。</b>排在前面表示風險較高，不代表要馬上完成。實際投入時程仍須評估：</p><ul><li><b>經費：</b>建置費用、每年的維運費用，以及可用的預算與補助。</li><li><b>施作條件：</b>工期、用地與許可，以及業者的配合意願。</li><li><b>效益：</b>同樣的經費，投入哪一座島、哪一個推動方向能降低較多風險。</li></ul><p>因此，排在前面的島如果需要高額工程，可以先推動經費較低的措施，大型工程再分年編列預算；排在後面的島如果有經費低、短期可完成的項目，也可以提前辦理。</p></div>
+<h2>依災害類型看優先順序</h2>
+<p>三種災害的成因不同，需要補強的島與方案也不同。下表先列出各災害的重點，以下第一至三節分別列出各島與各推動方向的完整順序，第四節為三種災害合計的推動方向順序。</p>
+<div class="scroll"><table id="rkSum"><thead><tr><th class="l">災害</th><th class="l">最需要優先補強的島<br><small>由高到低排列</small></th><th>風險</th><th class="l">須留意的島<br><small>影響人數較少，但設施受影響程度高</small></th><th class="l">最需要優先補強的推動方向<br><small>前兩名</small></th></tr></thead><tbody>${RKO.map((o,k)=>{const x=FX[k];return `<tr><td class="l"><b>${o.n}</b></td><td class="l">${(t=>t.a.length?`<b>${jn(t.a)}</b></td>${R(t.l)}`:'沒有</td><td>低</td>')(rkTop2(m,o,x.ix))}<td class="l">${jn(x.ix.filter(i=>m[o.L][i]===3&&!rkTop2(m,o,x.ix).a.includes(i)))||'沒有'}</td><td class="l">${x.dir.slice(0,2).map(d=>pname(d.n)).join('、')||'—'}</td></tr>`}).join('')}</tbody></table></div>
 <label class="chk"><input type="checkbox" class="exc"${exCommon?' checked':''}>推動方向不計入 12 島共通的兩項缺口：1-3 雲端核網、3-4 可攜式衛星終端</label>
 ${RKO.map((o,k)=>{const x=FX[k];return `<h2>${'一二三'[k]}、${o.n}</h2><p class="rklead">${rkSay(m,o,x)}</p>
 <div class="rkpg"><div><h3>各島補強順序</h3><div class="scroll"><table class="rkPr"><thead><tr><th>順序</th><th class="l">島</th><th>危害性</th><th>脆弱性</th><th>設施<br>受影響程度</th><th>暴露性</th><th>風險</th><th class="l">這座島最需要補強的方向</th></tr></thead><tbody>
 ${x.ix.map((i,q)=>`<tr${q&&m[o.R][i]!==m[o.R][x.ix[q-1]]?' class="nb"':''}><td>${q+1}</td>${nm(i)}<td>${lvTxt(m[o.H][i])}</td><td>${lvTxt(m[o.V][i])}</td>${R(m[o.L][i])}<td>${lvTxt(m.E[i])}</td>${R(m[o.R][i])}<td class="l">${Object.entries(x.f[i]).filter(z=>z[1]>0.05).sort((p,s)=>s[1]-p[1]).slice(0,2).map(z=>pname(+z[0])).join('、')||'—'}</td></tr>`).join('')}</tbody></table></div></div>
 <div><h3>推動方向補強順序</h3><div class="scroll"><table class="rkPd"><thead><tr><th>順序</th><th class="l">推動方向</th><th>加權失分<br><small>危害性越高，權重越高</small></th><th class="l">最需要補強的島</th></tr></thead><tbody>${x.dir.map((d,q)=>`<tr><td>${q+1}</td><td class="l"><b>${pname(d.n)}</b></td><td><b>−${d.s.toFixed(1)}</b></td><td class="l">${jn(d.top)}</td></tr>`).join('')}</tbody></table></div></div></div>
-${o.k==='eq'?'<p class="note">2016～2026 年的紀錄中，地震沒有造成離島通訊中斷。地震的排序依耐震設計規範的地震係數，表示可能遇到的搖晃強度，不是已經發生過的損害。</p>':o.k==='ca'&&x.ix.length<12?`<p class="note">${jn(NS.map((_,i)=>i).filter(i=>!x.ix.includes(i)))}平常不靠海纜連接，不列入海纜中斷的排序。</p>`:''}`}).join('')}
-<p class="note"><b>島的排序方式：</b>依風險數值由大到小排列，也就是「危害性 × 脆弱性 × 暴露性倍率」，粗線區分不同的風險等級。推動方向欄的「—」表示${exCommon?'扣除 12 島共通缺口後，':''}相關項目幾乎沒有失分。</p>
-<p class="note"><b>推動方向的排序方式：</b>只採計與該災害相關的構面，依各構面對該災害的權重，計算各島在該方向的失分，再依危害性加權後加總，不考慮人口多寡。第四節採用韌性分數的構面權重，兩者的失分數值不能直接比較。加權失分以公開的概略危害性分級計算，只用來比較先後。</p>
+${o.k==='eq'?'<p class="note">2016～2026 年的紀錄中，地震沒有造成離島通訊中斷。地震的排序依建築物耐震設計規範的短週期設計水平譜加速度係數，表示可能遇到的搖晃強度，不是已經發生過的損害。</p>':o.k==='ca'&&x.ix.length<12?`<p class="note">${jn(NS.map((_,i)=>i).filter(i=>!x.ix.includes(i)))}平常不靠海纜連接，不列入海纜中斷的排序。</p>`:''}`}).join('')}
+<div class="side n"><p class="note"><b>島的排序方式：</b>依風險數值由大到小排列，也就是「危害性 × 脆弱性 × 暴露性倍率」，粗線區分不同的風險等級。推動方向欄的「—」表示${exCommon?'扣除 12 島共通缺口後，':''}相關項目幾乎沒有失分。</p>
+<p class="note"><b>推動方向的排序方式：</b>只採計與該災害相關的構面，依各構面對該災害的權重，計算各島在該方向的失分，再依危害性加權後加總，不考慮人口多寡。第四節採用韌性分數的構面權重，兩者的失分數值不能直接比較。加權失分以公開的概略危害性分級計算，只用來比較先後。</p></div>
 <div id="rkDir"><h2>四、三種災害合計的推動方向補強順序</h2>
 <p>各島失分依危害性加權後加總，加權失分越多的方向排序越前，不考慮人口多寡。</p>
 <div class="scroll"><table><thead><tr><th>順序</th><th class="l">推動方向</th><th>加權失分<br><small>危害性越高，權重越高</small></th><th>原始失分<br><small>12 島直接加總</small></th><th class="l">最需要補強的島（危害性，原始失分）</th></tr></thead><tbody>
@@ -924,13 +1168,12 @@ ${PD.map((d,k)=>`<tr><td>${k+1}</td><td class="l"><b>${pname(d.n)}</b></td><td><
 </tbody></table></div>
 <p class="note">計算方式：每座島取三種災害中最高的危害性級數（低＝1 至高＝5），乘以該島在該方向的失分，除以 12 島的平均級數後加總。失分依目前的權重估算。方向 4 在問卷中沒有直接對應的題目，因此不列；不列不代表沒有缺口。</p></div></div>
 <div data-rv="evt"><h2>災害紀錄<small>2016～2026 年</small></h2><p>以下是有報導的災害，只作背景參考，不分級，也不影響風險結果。</p><div class="scroll"><table><thead><tr><th class="l">年份</th><th class="l">影響島嶼</th><th class="l">類型</th></tr></thead><tbody>${EXT.events.map(e=>`<tr><td class="l">${e.date}</td><td class="l">${e.isl.map(dn).join('、')}</td><td class="l">${e.type}</td></tr>`).join('')}</tbody></table></div></div>
-<div data-rv="cau"><h2>判讀結果的注意事項</h2><ul><li><b>官方通報災情只計次數：</b>任一鄉鎮的基地臺或市話列入通報就計 1 起，不論故障數量；沒有列入通報，也可能是沒有回報。</li><li><b>地震沒有通報，不代表沒有地震風險：</b>強震很少發生，十多年的紀錄不一定包含，因此地震危害性會低於只看地震係數的結果。</li><li><b>問卷 D4 只有一年資料：</b>可能受單一事件影響；問卷沒有詢問中斷由哪一種災害造成，因此同一起中斷會同時影響颱風與海纜中斷。</li><li><b>脆弱性沒有直接反映耐風與耐震能力：</b>問卷沒有詢問既有設施是否符合現行耐風、耐震標準。</li><li><b>人口少的島仍須改善：</b>人口少的島，風險會略為調低，但設施仍然容易受災害影響。</li><li><b>風險等級只代表相對優先：</b>不代表災害發生的機率或損失大小。</li><li><b>分級標準由計畫團隊判定，不是測量結果：</b>調整標準會改變部分島的等級。</li><li><b>D2 聯外通訊只看線路條數：</b>無法反映海纜中斷後微波容量是否足夠，因此海纜中斷風險另外納入微波容量；微波容量以整個區域合計判斷。</li><li><b>淹水潛勢不等於淹水機率：</b>淹水潛勢表示特定雨量下的淹水範圍，不表示該雨量多久發生一次。</li>${LOCKED?'':'<li><b>調整參數後的結果是近似值：</b>危害性只公開概略分級，調整參數後，接近分級標準的島可能和完整計算不同；採用正式參數時，等級與順序和正式結果相同。</li>'}</ul></div>
-<div data-rv="src"><h2>災害風險的資料來源</h2><p>內政部建築研究所設計風速建議值、日本氣象廳颱風路徑、經濟部水利署第三代淹水潛勢圖、建築物耐震設計規範、國家通訊傳播委員會與民生示警公開資料平台的通訊中斷通報、數位發展部海纜障礙資訊與通訊資源盤點、公開報導、109 年人口及住宅普查，由計畫團隊整理。</p></div>`;
+<div data-rv="cau"><h2>判讀結果的注意事項</h2><ul><li><b>NCC 與 NCDR 歷史災情只計次數：</b>任一鄉鎮的基地臺或市話列入通報就計 1 起，不論故障數量；沒有列入通報，也可能是沒有回報。</li><li><b>地震沒有通報，不代表沒有地震風險：</b>強震很少發生，十多年的紀錄不一定包含，因此地震危害性會低於只看建築物耐震設計規範的結果。</li><li><b>問卷 D4 只有一年資料：</b>可能受單一事件影響；問卷沒有詢問中斷由哪一種災害造成，因此同一起中斷會同時影響颱風與海纜中斷。</li><li><b>脆弱性沒有直接反映耐風與耐震能力：</b>問卷沒有詢問既有設施是否符合現行耐風、耐震標準。</li><li><b>人口少的島仍須改善：</b>人口少的島，風險會略為調低，但設施仍然容易受災害影響。</li><li><b>風險等級只代表相對優先：</b>不代表災害發生的機率或損失大小。</li><li><b>分級標準由計畫團隊判定，不是測量結果：</b>調整標準會改變部分島的等級。</li><li><b>微波容量以整個區域合計判斷：</b>沒有各島單獨的微波容量，因此假設同一區域的島共用；海纜全部中斷後，微波容量是否足夠已計入 D2 聯外通訊的得分。</li><li><b>淹水潛勢不等於淹水機率：</b>淹水潛勢表示特定雨量下的淹水範圍，不表示該雨量多久發生一次。</li>${LOCKED?'':'<li><b>調整參數後的結果是近似值：</b>危害性只公開概略分級，調整參數後，接近分級標準的島可能和完整計算不同；採用正式參數時，等級與順序和正式結果相同。</li>'}</ul></div>
+<div data-rv="src"><h2>災害風險的資料來源</h2><p>內政部建築研究所建築物耐風設計規範基本設計風速建議值、日本氣象廳颱風路徑、經濟部水利署第三代淹水潛勢圖、建築物耐震設計規範、國家通訊傳播委員會（NCC）即時災損查詢報表與國家災害防救科技中心（NCDR）民生示警公開資料、數位發展部海纜障礙資訊與通訊資源盤點、公開報導、109 年人口及住宅普查，由計畫團隊整理。</p></div>`;
   if(rkSel<0)rkSel=rkOrd(m,RKO[0])[0];rkWhy(m,r,c);rkShow();
   $('rkRes').onclick=e=>{const x=e.target.closest('tbody tr');if(!x)return;rkSel=+x.dataset.i;rkWhy(m,r,c);if($('rkWhy').getBoundingClientRect().top>innerHeight*0.7)$('rkWhy').scrollIntoView({block:'start'})};
   bdView(m,r);
   document.querySelectorAll('#risk .exc').forEach(el=>el.onchange=e=>{exCommon=e.target.checked;store.set('exc9',exCommon);upd()})}
-
 const lockAll=()=>document.querySelectorAll('#setScore input,#setD2 input,#setD2 select,#setD2 button,#t8 input,#t8 select,#t8 button,#t8 textarea,#rkAdj input,#rkAdj button').forEach(e=>e.disabled=true);
 $('exc6').onchange=e=>{exCommon=e.target.checked;store.set('exc9',exCommon);upd()};
 
